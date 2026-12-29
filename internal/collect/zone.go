@@ -47,10 +47,13 @@ func (f Feature) ToZone() (zone Zone, ok bool) {
 		return Zone{}, false // without an id we cannot update it later
 	}
 	zone.Kind = kindOf(zone.Use)
-	if size, ok := number(f.first("flaeche", "grundstuecksflaeche", "normflaeche", "grundstuecksgroesse")); ok && size > 0 {
+	if size, ok := number(f.first("flaeche", "grdstk_flaeche", "grundstuecksflaeche", "normflaeche", "grundstuecksgroesse")); ok && size > 0 {
 		zone.PlotSize = &size
 	}
 	zone.RefDate = date(f.first("stichtag"))
+	if zone.RefDate == nil {
+		zone.RefDate = startOfYear(f.first("jahrgang"))
+	}
 	return zone, true
 }
 
@@ -88,6 +91,9 @@ func (f Feature) nameUnder(names ...string) string {
 }
 
 func (f Feature) use() string {
+	if text := f.first("nutzung_kombiniert"); text != "" { // Hamburg: "EFH Ein- und Zweifamilienhäuser"
+		return text
+	}
 	var parts []string
 	for _, field := range f.Fields {
 		path := strings.ToLower(field.Path)
@@ -127,6 +133,18 @@ func number(text string) (float64, bool) {
 	}
 	n, err := strconv.ParseFloat(text, 64)
 	return n, err == nil
+}
+
+// startOfYear is for Hamburg, which sends only the year ("jahrgang"). Since
+// 2022 its official date is 1 January of that year. Before 2022 it was another
+// day, so there we return no date.
+func startOfYear(text string) *time.Time {
+	year, err := strconv.Atoi(text)
+	if err != nil || year < 2022 || year > 2100 {
+		return nil
+	}
+	t := time.Date(year, time.January, 1, 0, 0, 0, 0, time.UTC) // t = time
+	return &t
 }
 
 func date(text string) *time.Time {

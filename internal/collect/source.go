@@ -26,7 +26,7 @@ type Source struct {
 	Attribution string `json:"attribution"` // the licence says we must show this
 	URL         string `json:"-"`
 	Type        string `json:"-"` // name of the list to read; empty = find it, see findTypes
-	NewestOnly  bool   `json:"-"` // the service also returns old years
+	YearField   string `json:"-"` // set it if one list holds all years: we then ask only for the newest year
 }
 
 var Sources = []Source{
@@ -34,7 +34,11 @@ var Sources = []Source{
 		Key: "hamburg", State: "Hamburg", Title: "Land values Hamburg (BORIS.HH)",
 		Attribution: "Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung, dl-de/by-2-0",
 		URL:         "https://geodienste.hamburg.de/HH_WFS_Bodenrichtwerte",
-		NewestOnly:  true,
+		// Checked 29 Dec 2026: "alle" (= all) holds every year since 2010, more
+		// than 4 million objects. The lists with a year in the name, for example
+		// lgv_brw_zonen_2026, have no land value inside.
+		Type:      "app:lgv_brw_zoniert_alle",
+		YearField: "jahrgang",
 	},
 	{
 		Key: "niedersachsen", State: "Niedersachsen", Title: "Land values Niedersachsen (BORIS.NI)",
@@ -109,17 +113,28 @@ func (c Client) once(ctx context.Context, address string) (body []byte, retry bo
 // pageSize is how many objects we ask for in one request.
 const pageSize = 1000
 
-func (c Client) features(ctx context.Context, src Source, typeName string, box Box) (Page, error) {
-	body, err := c.get(ctx, src.URL, url.Values{
+// features asks for the objects in a box. year is only used if the source has a YearField.
+func (c Client) features(ctx context.Context, src Source, typeName string, year int, box Box) (Page, error) {
+	query := url.Values{
 		"SERVICE":   {"WFS"},
 		"VERSION":   {"2.0.0"},
 		"REQUEST":   {"GetFeature"},
 		"TYPENAMES": {typeName},
 		"COUNT":     {fmt.Sprint(pageSize)},
 		"SRSNAME":   {"urn:ogc:def:crs:EPSG::25832"},
-		"BBOX": {fmt.Sprintf("%.0f,%.0f,%.0f,%.0f,urn:ogc:def:crs:EPSG::25832",
-			box.MinX, box.MinY, box.MaxX, box.MaxY)},
-	})
+	}
+	if src.YearField == "" {
+		query.Set("BBOX", fmt.Sprintf("%.0f,%.0f,%.0f,%.0f,urn:ogc:def:crs:EPSG::25832",
+			box.MinX, box.MinY, box.MaxX, box.MaxY))
+	} else {
+		// WFS does not allow BBOX and FILTER together, so the box goes into the filter.
+		query.Set("FILTER", fmt.Sprintf(`<Filter xmlns="http://www.opengis.net/fes/2.0" xmlns:gml="http://www.opengis.net/gml/3.2"><And>`+
+			`<PropertyIsEqualTo><ValueReference>%s</ValueReference><Literal>%d</Literal></PropertyIsEqualTo>`+
+			`<BBOX><gml:Envelope srsName="urn:ogc:def:crs:EPSG::25832"><gml:lowerCorner>%.0f %.0f</gml:lowerCorner>`+
+			`<gml:upperCorner>%.0f %.0f</gml:upperCorner></gml:Envelope></BBOX></And></Filter>`,
+			src.YearField, year, box.MinX, box.MinY, box.MaxX, box.MaxY))
+	}
+	body, err := c.get(ctx, src.URL, query)
 	if err != nil {
 		return Page{}, err
 	}

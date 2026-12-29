@@ -46,6 +46,42 @@ func TestNiedersachsenFormat(t *testing.T) {
 	}
 }
 
+// One real record of Hamburg (29 Dec 2026), only the shape is shortened.
+const hamburg = `<?xml version='1.0' encoding='UTF-8'?>
+<wfs:FeatureCollection xmlns:wfs="w" xmlns:gml="g" numberMatched="unknown" numberReturned="0">
+<wfs:member><app:lgv_brw_zoniert_alle xmlns:app="a" gml:id="APP_LGV_BRW_ZONIERT_ALLE_9302180">
+ <app:jahrgang>2026</app:jahrgang><app:richtwertnummer>01137998</app:richtwertnummer>
+ <app:richtwert_euro>513.76</app:richtwert_euro><app:richtwert_dm>1004.83</app:richtwert_dm>
+ <app:nutzung>M</app:nutzung><app:nutzung_ergaenzung>EFH</app:nutzung_ergaenzung>
+ <app:nutzung_kombiniert>EFH Ein- und Zweifamilienhäuser</app:nutzung_kombiniert>
+ <app:grdstk_flaeche>700</app:grdstk_flaeche><app:stadtteil>Rahlstedt</app:stadtteil><app:gemeinde>Hamburg</app:gemeinde>
+ <app:normrichtwert>470.00</app:normrichtwert><app:bezirk>Wandsbek</app:bezirk>
+ <app:geom_zone><gml:Polygon srsName="urn:ogc:def:crs:EPSG::25832"><gml:exterior><gml:LinearRing>
+  <gml:posList>575270.826 5940061.530 575264.271 5940053.594 575261.142 5940070.000 575270.826 5940061.530</gml:posList>
+ </gml:LinearRing></gml:exterior></gml:Polygon></app:geom_zone>
+ <app:geom_brw_grdstk><gml:Point><gml:pos>575250.000 5940070.000</gml:pos></gml:Point></app:geom_brw_grdstk>
+</app:lgv_brw_zoniert_alle></wfs:member></wfs:FeatureCollection>`
+
+func TestHamburgFormat(t *testing.T) {
+	page, err := Parse([]byte(hamburg))
+	if err != nil || len(page.Features) != 1 {
+		t.Fatal(err, len(page.Features))
+	}
+	zone, ok := page.Features[0].ToZone()
+	if !ok || zone.Value != 513.76 || zone.Name != "Rahlstedt" || zone.Municipality != "Hamburg" ||
+		zone.Kind != "house" || zone.Use != "EFH Ein- und Zweifamilienhäuser" ||
+		zone.PlotSize == nil || *zone.PlotSize != 700 ||
+		zone.RefDate == nil || zone.RefDate.Format("2006-01-02") != "2026-01-01" {
+		t.Fatalf("%v %+v", ok, zone)
+	}
+	if _, srid, err := page.Features[0].WKT(); err != nil || srid != 25832 {
+		t.Fatal(srid, err)
+	}
+	if startOfYear("2020") != nil {
+		t.Error("before 2022 the official date was not 1 January")
+	}
+}
+
 func TestHoleAndMetres(t *testing.T) {
 	ring := func(x, y, size int) string {
 		return fmt.Sprintf("%d %d %d %d %d %d %d %d", x, y, x+size, y, x+size, y+size, x, y)
@@ -131,6 +167,42 @@ func fakeService(t *testing.T, requests *int) *httptest.Server {
 	}))
 }
 
+// yearService has one list with all years, like Hamburg. The newest year is last year.
+func yearService(t *testing.T) *httptest.Server {
+	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query() // q = query
+		if q.Get("BBOX") != "" {
+			t.Error("BBOX and FILTER are not allowed together")
+		}
+		fmt.Fprint(w, `<FeatureCollection numberMatched="unknown">`)
+		for back := 1; back <= 3; back++ {
+			year := time.Now().Year() - back
+			if strings.Contains(q.Get("FILTER"), fmt.Sprintf("<ValueReference>jahrgang</ValueReference><Literal>%d</Literal>", year)) {
+				fmt.Fprintf(w, `<member><Z id="Y%d"><g><Polygon><exterior><LinearRing><posList>565000 5935000 565700 5935000 565700 5935700 565000 5935000</posList></LinearRing></exterior></Polygon></g>
+					<jahrgang>%d</jahrgang><richtwert_euro>500</richtwert_euro></Z></member>`, year, year)
+			}
+		}
+		fmt.Fprint(w, `</FeatureCollection>`)
+	}))
+}
+
+func TestOnlyNewestYear(t *testing.T) {
+	conn := testDB(t)
+	service := yearService(t)
+	defer service.Close()
+	c := New(conn, []Source{{Key: "hamburg", State: "Hamburg", URL: service.URL, Type: "Z", YearField: "jahrgang"}})
+	c.client.Pause = time.Millisecond
+	c.Start(context.Background(), "hamburg")
+	c.Wait()
+	var ids string
+	if err := conn.QueryRow(`SELECT coalesce(string_agg(ext_id, ','), '') FROM zone`).Scan(&ids); err != nil {
+		t.Fatal(err)
+	}
+	if want := fmt.Sprintf("Y%d", time.Now().Year()-1); ids != want {
+		t.Fatalf("saved %q, want %q", ids, want)
+	}
+}
+
 // Needs a PostGIS database: TEST_DATABASE_URL=... go test ./...
 func testDB(t *testing.T) *sql.DB {
 	address := os.Getenv("TEST_DATABASE_URL")
@@ -157,7 +229,7 @@ func TestCollect(t *testing.T) {
 	requests := 0
 	service := fakeService(t, &requests)
 	defer service.Close()
-	c := New(conn, []Source{{Key: "hamburg", State: "Hamburg", URL: service.URL, NewestOnly: true}})
+	c := New(conn, []Source{{Key: "hamburg", State: "Hamburg", URL: service.URL}})
 	c.client.Pause = time.Millisecond
 
 	// An old zone that the service no longer has must disappear.

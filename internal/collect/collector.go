@@ -173,33 +173,44 @@ func (c *Collector) collect(ctx context.Context, src Source, jobID int64) (strin
 	if err != nil {
 		return "", err
 	}
-	// Use the first list that really contains zones with a value.
+	// The new year is published in spring, so in January the newest data is
+	// from last year. Try this year first, then go back.
+	years := []int{0}
+	if src.YearField != "" {
+		years = nil
+		for back := 0; back < 5; back++ {
+			years = append(years, time.Now().Year()-back)
+		}
+	}
+	// Use the first list and year that really contain zones with a value.
 	seenFields := ""
 	for _, typeName := range typeNames {
-		page, err := c.client.features(ctx, src, typeName, box)
-		if err != nil {
-			return "", fmt.Errorf("%s: %w", typeName, err)
-		}
-		usable := false
-		for _, feature := range page.Features {
-			_, ok := feature.ToZone()
-			usable = usable || ok && len(feature.Polygons) > 0
-		}
-		if usable {
-			return c.collectType(ctx, src, typeName, box, jobID)
-		}
-		if seenFields == "" && len(page.Features) > 0 {
-			var names []string
-			for _, field := range page.Features[0].Fields {
-				names = append(names, field.Path)
+		for _, year := range years {
+			page, err := c.client.features(ctx, src, typeName, year, box)
+			if err != nil {
+				return "", fmt.Errorf("%s: %w", typeName, err)
 			}
-			seenFields = fmt.Sprintf("; fields of %s: %s", typeName, strings.Join(names, ", "))
+			usable := false
+			for _, feature := range page.Features {
+				_, ok := feature.ToZone()
+				usable = usable || ok && len(feature.Polygons) > 0
+			}
+			if usable {
+				return c.collectType(ctx, src, typeName, year, box, jobID)
+			}
+			if seenFields == "" && len(page.Features) > 0 {
+				var names []string
+				for _, field := range page.Features[0].Fields {
+					names = append(names, field.Path)
+				}
+				seenFields = fmt.Sprintf("; fields of %s: %s", typeName, strings.Join(names, ", "))
+			}
 		}
 	}
 	return "", fmt.Errorf("no zones with a land value in: %s%s", strings.Join(typeNames, ", "), seenFields)
 }
 
-func (c *Collector) collectType(ctx context.Context, src Source, typeName string, start Box, jobID int64) (string, error) {
+func (c *Collector) collectType(ctx context.Context, src Source, typeName string, year int, start Box, jobID int64) (string, error) {
 	boxes := []Box{start}
 	skipped := map[string]bool{}
 	for len(boxes) > 0 {
@@ -218,7 +229,7 @@ func (c *Collector) collectType(ctx context.Context, src Source, typeName string
 		if !needed {
 			continue
 		}
-		page, err := c.client.features(ctx, src, typeName, box)
+		page, err := c.client.features(ctx, src, typeName, year, box)
 		if err != nil {
 			return "", err
 		}
@@ -238,13 +249,6 @@ func (c *Collector) collectType(ctx context.Context, src Source, typeName string
 	// Only now, after a complete run, remove what the source no longer has.
 	if _, err := c.db.ExecContext(ctx, `DELETE FROM zone WHERE source = $1 AND job_id <> $2`, src.Key, jobID); err != nil {
 		return "", err
-	}
-	if src.NewestOnly {
-		if _, err := c.db.ExecContext(ctx, `
-			DELETE FROM zone WHERE source = $1
-			AND ref_date < (SELECT max(ref_date) FROM zone WHERE source = $1)`, src.Key); err != nil {
-			return "", err
-		}
 	}
 	if len(skipped) > 0 {
 		return fmt.Sprintf("%d objects without value or shape were skipped", len(skipped)), nil
