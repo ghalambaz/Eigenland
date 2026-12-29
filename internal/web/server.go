@@ -327,24 +327,33 @@ func (s *Server) saveArea(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) saveValues(w http.ResponseWriter, r *http.Request) {
 	var in struct {
-		Interest          float64 `json:"interest"`
-		Repayment         float64 `json:"repayment"`
-		BuildingAttached  float64 `json:"buildingAttached"`
-		BuildingSeparate  float64 `json:"buildingSeparate"`
-		Basement          float64 `json:"basement"`
-		Garage            float64 `json:"garage"`
-		PlantedFlatRoof   float64 `json:"plantedFlatRoof"`
-		LandMarketFactor  float64 `json:"landMarketFactor"`
-		SideCostsPercent  float64 `json:"sideCostsPercent"`
-		OutsideWork       float64 `json:"outsideWork"`
-		MaxPaymentPercent float64 `json:"maxPaymentPercent"`
+		Interest           float64 `json:"interest"`
+		Repayment          float64 `json:"repayment"`
+		OldInterest        float64 `json:"oldInterest"`
+		GovernmentLoan     float64 `json:"governmentLoan"`
+		GovernmentInterest float64 `json:"governmentInterest"`
+		FreeMonths         float64 `json:"freeMonths"`
+		BuildingAttached   float64 `json:"buildingAttached"`
+		BuildingSeparate   float64 `json:"buildingSeparate"`
+		Basement           float64 `json:"basement"`
+		Garage             float64 `json:"garage"`
+		PlantedFlatRoof    float64 `json:"plantedFlatRoof"`
+		HeatPump           float64 `json:"heatPump"`
+		Solar              float64 `json:"solar"`
+		Workshop           float64 `json:"workshop"`
+		LandMarketFactor   float64 `json:"landMarketFactor"`
+		SideCostsPercent   float64 `json:"sideCostsPercent"`
+		OutsideWork        float64 `json:"outsideWork"`
+		MaxPaymentPercent  float64 `json:"maxPaymentPercent"`
 	}
 	if !readJSON(w, r, &in) {
 		return
 	}
 	if in.Interest < 0 || in.Interest > 20 || in.Repayment <= 0 || in.Repayment > 20 ||
+		in.OldInterest < 0 || in.OldInterest > 20 || in.GovernmentInterest < 0 || in.GovernmentInterest > 20 ||
+		in.GovernmentLoan < 0 || in.FreeMonths < 0 || in.FreeMonths > 60 ||
 		in.BuildingAttached <= 0 || in.BuildingSeparate <= 0 || in.Basement < 0 || in.Garage < 0 ||
-		in.PlantedFlatRoof < 0 || in.LandMarketFactor <= 0 || in.SideCostsPercent < 0 ||
+		in.PlantedFlatRoof < 0 || in.HeatPump < 0 || in.Solar < 0 || in.Workshop < 0 || in.LandMarketFactor <= 0 || in.SideCostsPercent < 0 ||
 		in.OutsideWork < 0 || in.MaxPaymentPercent <= 0 || in.MaxPaymentPercent > 100 {
 		fail(w, http.StatusBadRequest, "one of the values is not possible", nil)
 		return

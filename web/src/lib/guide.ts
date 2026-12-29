@@ -76,4 +76,32 @@ export const GUIDE = {
     ],
     tips: ['A carport is usually much cheaper than a garage.', 'You can build it later. Put the power cable for an electric car in the ground now.', 'Two families can share one double garage or carport.'],
   },
+  offer: {
+    options: [
+      { title: 'Offer from a bank', pros: ['A real number for your case, better than any rule', 'You can add the cheaper KfW part'], cons: ['An offer has an end date, and interest can change before you sign', 'A big loan can be possible and still too heavy every month'] },
+      { title: 'Rule of the app', pros: ['Works before you talk to a bank', 'Careful: it leaves money for normal life'], cons: ['Does not know your bank, your age or your job', 'Often lower than what a bank offers'] },
+    ],
+    tips: ['Ask: is the time without repayment also free of interest? Normally you still pay interest on the money that is already paid out (Bauzeitzinsen).', 'Ask for a long time without Bereitstellungszinsen. That is a fee for money you have not used yet, often 0.25% per month.', 'While you build, you may pay rent and loan interest at the same time.', 'KfW 297 is up to €100,000 per home, or €150,000 with the QNG label. The house must reach the energy level that KfW asks for.'],
+  },
+  heatPump: {
+    options: [
+      { title: 'Heat pump', pros: ['Standard in new one-family houses', 'Works well with floor heating and solar', 'No gas connection needed'], cons: ['Higher price at the start than gas', 'The outside unit makes some noise: plan its place well'] },
+      { title: 'Other heating', pros: ['District heating (Fernwärme) needs little space, if it is in your street'], cons: ['KfW loans for new houses do not allow gas or oil heating', 'The rules for gas change often: ask the builder'] },
+    ],
+    tips: ['First ask the builder: is the heat pump already in the price? Often yes. Then do not select it here, or you count it twice.', 'The big heat pump grant (KfW 458) is for old houses. For a new house, look at the KfW 297 loan.', 'Hamburg: since 2026 a heat pump needs no building permit.'],
+  },
+  solar: {
+    options: [
+      { title: 'With 10 kWp solar', pros: ['Lower electricity bill, also for the heat pump', 'A common size for a family house'], cons: ['Higher price at the start', 'Without a battery you sell much of the power cheaply'] },
+      { title: 'Only the minimum', pros: ['Cheaper now'], cons: ['Adding panels later costs more: scaffold and work again'] },
+    ],
+    tips: ['Hamburg: new houses need solar on at least 30% of the roof. So "no solar" is normally not possible there.', 'A 10 kWh battery costs about €6,000 more (ADAC, 2026).', 'Ask the builder what is already in the price.'],
+  },
+  workshop: {
+    options: [
+      { title: 'Separate building', pros: ['Noise and dust stay outside the house', 'Storage and work space together'], cons: ['Needs free land and may count for the GRZ', 'Needs its own foundation, power and some heating'] },
+      { title: 'In a garage or basement', pros: ['One building less', 'Easier to keep warm and dry'], cons: ['Noise and dust near the living rooms', 'Less space for the car or storage'] },
+    ],
+    tips: ['Ask the building office (Bauprüfung) before you buy: does this size need a permit? A small shed and a workshop can have different rules.', 'Hamburg allows garages and simple buildings at the border up to 3 m high and 9 m long. A room for longer stays or with a stove has other rules.', 'Put a strong power cable (400 V) in the ground while you build the house.', 'A hobby is normally fine. For a business at home, ask first.', 'Protect machines from rust: insulation and dry air are more important than size.'],
+  },
 } satisfies Record<string, Topic>;

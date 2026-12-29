@@ -81,6 +81,12 @@ func TestAPI(t *testing.T) {
 	call("PUT", "/api/admin/area", `{"label":"Paris","line":[[2,48],[3,48],[3,49]]}`, 400)
 	call("PUT", "/api/admin/area", `{"label":"none"}`, 400)
 	call("PUT", "/api/admin/values", `{"interest":4,"repayment":0}`, 400)
+	state = call("PUT", "/api/admin/values", `{"interest":4,"repayment":2,"buildingAttached":3000,"buildingSeparate":3500,
+		"landMarketFactor":1.3,"maxPaymentPercent":35,"heatPump":23000,"solar":14300,"workshop":20000,
+		"oldInterest":3.6,"governmentLoan":100000,"governmentInterest":2.7,"freeMonths":15}`, 200)
+	if state["values"].(map[string]any)["heatPump"] != 23000.0 || state["values"].(map[string]any)["freeMonths"] != 15.0 {
+		t.Fatal(state["values"])
+	}
 
 	w := httptest.NewRecorder()
 	r := httptest.NewRequest("PUT", "/api/admin/area", strings.NewReader("{}"))

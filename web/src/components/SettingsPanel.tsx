@@ -1,7 +1,8 @@
 import { RotateCcw, Save, X } from 'lucide-react';
 import { budgetOf, buildingCost, money, type Finance, type Values } from '../lib/calc';
+import ExtraFields from './ExtraFields';
 import Guide from './Guide';
-import { houseCount, LoanChoice, MoneyFields } from './LoanFields';
+import { houseCount, LoanChoice, MoneyFields, OfferFields } from './LoanFields';
 import Term from './Term';
 
 export default function SettingsPanel({ finance, values, testing, onChange, onSave, onReset, onClose }: {
@@ -19,7 +20,8 @@ export default function SettingsPanel({ finance, values, testing, onChange, onSa
     <div className="field"><label>House type</label><select value={String(finance.attached)} onChange={e => set({ attached: e.target.value === 'true' })}><option value="true">Attached (shares a wall)</option><option value="false">Separate</option></select></div><Guide id="type" about="house type" />
     <div className="row">{check('Garage', 'garage')}{check('Basement', 'basement')}{check('Flat roof', 'flatRoof')}</div>
     <Guide id="garage" about="garage" /><Guide id="basement" about="basement" /><Guide id="roof" about="roof" />
-    <h3 className="group">Loan</h3><LoanChoice finance={finance} onChange={set} /><MoneyFields finance={finance} onChange={set} /><Guide id="money" about="savings" />
+    <ExtraFields finance={finance} values={values} onChange={set} />
+    <h3 className="group">Loan</h3><LoanChoice finance={finance} onChange={set} /><MoneyFields finance={finance} onChange={set} /><Guide id="money" about="savings" /><OfferFields finance={finance} values={values} onChange={set} />
     <div className="stat-grid" style={{ margin: 0 }}>
       <div className="stat"><small>Budget <Term id="eigenkapital" /></small><strong>{money(budgetOf(finance, values).budget)}</strong></div>
       <div className="stat"><small>Building {houseCount(finance.loanFamilies)}, without land</small><strong>{money(buildingCost(finance, values).sum)}</strong></div>

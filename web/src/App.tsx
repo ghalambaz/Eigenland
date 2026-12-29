@@ -42,7 +42,7 @@ function Home({ user, onLogout }: { user: string; onLogout: () => void }) {
   const version = state && state.area.updatedAt + state.sources.map(s => s.lastOk).join();
   useEffect(() => { if (version) getDistricts().then(setDistricts).catch(e => setError(e.message)); }, [version]);
 
-  const values = state?.values ?? DEFAULT_VALUES, finance = draft ?? saved;
+  const values = { ...DEFAULT_VALUES, ...state?.values }, finance = draft ?? saved;
   if (wizard) return <Wizard initial={saved} values={values} onDone={f => { setSaved(f); setWizard(false); }} />;
 
   const settings = { finance, values, testing: draft !== null, onChange: setDraft, onSave: () => { setSaved(finance); setDraft(null); }, onReset: () => setDraft(null) };

@@ -67,8 +67,8 @@ export default function MapPage(props: {
           <tr><td>{finance.loanFamilies > 1 ? `Houses, ${finance.loanFamilies} × ` : 'House, '}{finance.houseSize} m²</td><td>{money(calc.house)}</td></tr>
           <tr><td>Side costs {values.sideCostsPercent}% <Term id="baunebenkosten" /></td><td>{money(calc.sideCosts)}</td></tr>
           <tr><td>Outside work</td><td>{money(calc.outsideWork)}</td></tr>
-          {calc.extras > 0 && <tr><td>Basement, garage, roof</td><td>{money(calc.extras)}</td></tr>}
-          <tr><td>Possible loan <Term id="tilgung" /></td><td>{money(calc.loan)}</td></tr></tbody></table>
+          {calc.extras > 0 && <tr><td>Your extras</td><td>{money(calc.extras)}</td></tr>}
+          <tr><td>{calc.hasOffer ? finance.offer.old ? 'Loan from your offer, with interest of today' : 'Loan from your bank offer' : 'Possible loan (rule)'} <Term id="tilgung" /></td><td>{money(calc.loan)}</td></tr></tbody></table>
         <p className="tiny">{zone.use && <>Use: {zone.use}<br /></>}{zone.plotSize && <>Value is for a typical plot of {zone.plotSize} m²<br /></>}Value from {day(zone.refDate)} · collected {day(source?.lastOk ?? null)}<br />Source: {source?.attribution}</p>
         <div className="demo-box"><b>Area score weights</b> <span className="tag warn">Not used yet</span>
           {['Land price', 'Transport', 'Supermarkets', 'Culture'].map((name, i) => <div className="weight-row" key={name}><span>{name}</span><b>{Math.round(weights[i])}%</b><input type="range" min="0" max="100" aria-label={name} value={weights[i]} onChange={e => setWeights(changeWeight(weights, i, +e.target.value))} /></div>)}</div>

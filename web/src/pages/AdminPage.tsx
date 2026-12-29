@@ -4,9 +4,12 @@ import { collectNow, saveValues, type AppState, type Districts } from '../api/cl
 import { BROKER_PERCENT, feePercent, NOTARY_PERCENT, PURCHASE_TAX, type Values } from '../lib/calc';
 
 const FIELDS: [keyof Values, string][] = [
-  ['interest', 'Interest (% per year)'], ['repayment', 'Repayment (% per year)'], ['maxPaymentPercent', 'Highest payment (% of net salary)'],
+  ['interest', 'Bank interest today (% per year)'], ['repayment', 'Repayment (% per year)'], ['maxPaymentPercent', 'Highest payment (% of net salary)'],
+  ['oldInterest', 'Bank interest of an old offer (% per year)'], ['governmentLoan', 'KfW part of the loan (€)'], ['governmentInterest', 'KfW interest (% per year)'],
+  ['freeMonths', 'Months without repayment while building'],
   ['buildingAttached', 'Attached house (€ per m²)'], ['buildingSeparate', 'Separate house (€ per m²)'], ['sideCostsPercent', 'Side costs (% of house)'],
   ['basement', 'Basement (€)'], ['garage', 'Garage (€)'], ['plantedFlatRoof', 'Planted flat roof (€)'],
+  ['heatPump', 'Heat pump (€)'], ['solar', 'Solar, 10 kWp without battery (€)'], ['workshop', 'Workshop building (€)'],
   ['outsideWork', 'Outside work (€)'], ['landMarketFactor', 'Real price ÷ official land value'],
 ];
 const time = (text: string | null) => text ? new Date(text).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'never';
