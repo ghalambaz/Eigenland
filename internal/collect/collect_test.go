@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"grund/internal/db"
+	"eigenland/internal/db"
 )
 
 // Same structure as the real service of Niedersachsen (checked 29 Dec 2026).

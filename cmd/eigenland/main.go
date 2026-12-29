@@ -1,4 +1,4 @@
-// Command grund starts the land finder: API, collectors and UI in one program.
+// Command eigenland starts the land finder: API, collectors and UI in one program.
 package main
 
 import (
@@ -11,9 +11,9 @@ import (
 	"syscall"
 	"time"
 
-	"grund/internal/collect"
-	"grund/internal/db"
-	"grund/internal/web"
+	"eigenland/internal/collect"
+	"eigenland/internal/db"
+	"eigenland/internal/web"
 )
 
 func env(name, fallback string) string {
@@ -34,7 +34,7 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	conn, err := db.Open(ctx, env("DATABASE_URL", "postgres://grund:grund@localhost:5432/grund?sslmode=disable"))
+	conn, err := db.Open(ctx, env("DATABASE_URL", "postgres://eigenland:eigenland@localhost:5432/eigenland?sslmode=disable"))
 	if err != nil {
 		return err
 	}
@@ -54,7 +54,7 @@ func run() error {
 		defer cancel()
 		_ = server.Shutdown(stopCtx)
 	}()
-	log.Printf("Grund listens on %s", server.Addr)
+	log.Printf("Eigenland listens on %s", server.Addr)
 	if err := server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}

@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"grund/internal/collect"
+	"eigenland/internal/collect"
 )
 
 type Server struct {

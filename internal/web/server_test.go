@@ -10,8 +10,8 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"grund/internal/collect"
-	"grund/internal/db"
+	"eigenland/internal/collect"
+	"eigenland/internal/db"
 )
 
 // Needs a PostGIS database: TEST_DATABASE_URL=... go test -p 1 ./...

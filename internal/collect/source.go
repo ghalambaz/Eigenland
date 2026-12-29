@@ -86,7 +86,7 @@ func (c Client) once(ctx context.Context, address string) (body []byte, retry bo
 	if err != nil {
 		return nil, false, err
 	}
-	req.Header.Set("User-Agent", "Grund/0.1 (private land finder)")
+	req.Header.Set("User-Agent", "Eigenland/0.1 (private land finder)")
 	res, err := c.HTTP.Do(req) // res = response
 	if err != nil {
 		return nil, true, err

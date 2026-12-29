@@ -4,9 +4,9 @@ services:
     # POSTGIS_IMAGE=imresamu/postgis:16-3.4
     image: ${POSTGIS_IMAGE:-postgis/postgis:16-3.4}
     environment:
-      POSTGRES_USER: grund
-      POSTGRES_PASSWORD: grund # the database is not reachable from outside
-      POSTGRES_DB: grund
+      POSTGRES_USER: eigenland
+      POSTGRES_PASSWORD: eigenland # the database is not reachable from outside
+      POSTGRES_DB: eigenland
     volumes:
       - db:/var/lib/postgresql/data
     restart: unless-stopped
@@ -14,7 +14,7 @@ services:
   app:
     build: .
     environment:
-      DATABASE_URL: postgres://grund:grund@db:5432/grund?sslmode=disable
+      DATABASE_URL: postgres://eigenland:eigenland@db:5432/eigenland?sslmode=disable
     ports:
       # Only this computer can open the app. There is no login yet (P3).
       - "127.0.0.1:${PORT:-8080}:8080"

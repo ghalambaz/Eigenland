@@ -11,12 +11,12 @@ COPY go.mod go.sum ./
 RUN go mod download
 COPY cmd cmd
 COPY internal internal
-RUN CGO_ENABLED=0 go build -o /grund ./cmd/grund
+RUN CGO_ENABLED=0 go build -o /eigenland ./cmd/eigenland
 
 FROM alpine:3
-RUN apk add --no-cache ca-certificates && adduser -D grund
-USER grund
-COPY --from=app /grund /grund
+RUN apk add --no-cache ca-certificates && adduser -D eigenland
+USER eigenland
+COPY --from=app /eigenland /eigenland
 COPY --from=ui /ui/dist /ui
 ENV UI_DIR=/ui LISTEN=0.0.0.0:8080
-CMD ["/grund"]
+CMD ["/eigenland"]

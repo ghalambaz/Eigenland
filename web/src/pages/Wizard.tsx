@@ -11,7 +11,7 @@ export default function Wizard({ initial, values, onDone }: { initial: Finance; 
   const number = (label: string, value: number, save: (n: number) => void) =>
     <div className="field"><label>{label}</label><input type="number" min="0" value={value} onChange={e => save(Math.max(0, +e.target.value))} /></div>;
   return <div className="wizard-wrap"><div className="wizard">
-    <div className="row" style={{ justifyContent: 'space-between' }}><div className="brand" style={{ padding: 0 }}><span className="brand-mark">g</span><span>grund</span></div><span className="tiny">SETUP · {step + 1} OF 5</span></div>
+    <div className="row" style={{ justifyContent: 'space-between' }}><div className="brand" style={{ padding: 0 }}><span className="brand-mark">e</span><span>eigenland</span></div><span className="tiny">SETUP · {step + 1} OF 5</span></div>
     <div className="progress"><span style={{ width: `${(step + 1) * 20}%` }} /></div>
     <h1>{TITLES[step]}</h1><p className="intro">You can change everything later in My settings.</p>
     {step === 0 && <>

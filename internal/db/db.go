@@ -10,7 +10,7 @@ import (
 
 	_ "github.com/lib/pq"
 
-	"grund/internal/geo"
+	"eigenland/internal/geo"
 )
 
 //go:embed schema.sql

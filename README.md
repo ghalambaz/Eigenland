@@ -1,4 +1,4 @@
-# Grund
+# Eigenland
 
 A map app to find land in Germany and see what a house there would cost you.
 It starts with Hamburg. The admin can move the collection area to any place in Germany.
@@ -34,7 +34,7 @@ browser ──▶ Go app (API + UI) ──▶ PostgreSQL + PostGIS
 
 | Folder | Content |
 | --- | --- |
-| `cmd/grund` | start of the program |
+| `cmd/eigenland` | start of the program |
 | `internal/db` | tables and first data |
 | `internal/collect` | collectors: `source.go` (list of services), `feature.go` (read the answer), `zone.go` (find the fields), `collector.go` (jobs) |
 | `internal/web` | HTTP API and map tiles |
@@ -49,17 +49,17 @@ field names, add them to `ToZone` in `zone.go`.
 ## Develop
 
 ```bash
-docker run --rm -d --name grund-dev-db -p 127.0.0.1:5432:5432 \
-  -e POSTGRES_USER=grund -e POSTGRES_PASSWORD=grund -e POSTGRES_DB=grund postgis/postgis:16-3.4
-go run ./cmd/grund                  # API on http://127.0.0.1:8080
+docker run --rm -d --name eigenland-dev-db -p 127.0.0.1:5432:5432 \
+  -e POSTGRES_USER=eigenland -e POSTGRES_PASSWORD=eigenland -e POSTGRES_DB=eigenland postgis/postgis:16-3.4
+go run ./cmd/eigenland                  # API on http://127.0.0.1:8080
 cd web && npm install && npm run dev  # UI on http://localhost:5173
 ```
 
 Tests: `go test ./...`. The database test needs an extra database whose name contains "test":
 
 ```bash
-docker exec grund-dev-db createdb -U grund grund_test
-TEST_DATABASE_URL='postgres://grund:grund@localhost:5432/grund_test?sslmode=disable' go test -p 1 ./...
+docker exec eigenland-dev-db createdb -U eigenland eigenland_test
+TEST_DATABASE_URL='postgres://eigenland:eigenland@localhost:5432/eigenland_test?sslmode=disable' go test -p 1 ./...
 ```
 
 ## Data and licences

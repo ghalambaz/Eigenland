@@ -13,3 +13,4 @@ button:disabled{opacity:.5;cursor:not-allowed}.search{border:1px solid #dfe5df;b
 .letter{white-space:pre-wrap;font-family:inherit;font-size:13px}
 input[type=range]{accent-color:#27745b}.tile>p,.note{margin:6px 0 14px}.panel .tiny{margin-top:12px}
 .map-card .maplibregl-ctrl-attrib{max-width:calc(100% - 205px);font-size:10px}
+.tagline{font:600 15px Manrope,sans-serif;color:#27745b;margin:0 0 22px}

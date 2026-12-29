@@ -1,4 +1,4 @@
-module grund
+module eigenland
 
 go 1.27
 

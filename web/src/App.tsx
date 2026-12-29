@@ -12,18 +12,18 @@ import Wizard from './pages/Wizard';
 const PAGES = [['Map', MapIcon], ['Plots', MapPin], ['Companies', Building2], ['Knowledge', BookOpen], ['Chat', MessageCircle], ['Settings', Settings], ['Admin', Shield]] as const;
 type Page = typeof PAGES[number][0];
 
-const Brand = () => <div className="brand"><span className="brand-mark">g</span><span>grund</span></div>;
+const Brand = () => <div className="brand"><span className="brand-mark">e</span><span>eigenland</span></div>;
 
 export default function App() {
-  const [login, setLogin] = useStored('grund.user', { name: '' });
-  if (!login.name) return <div className="wizard-wrap"><div className="wizard" style={{ maxWidth: 460 }}><Brand /><h1>Who are you?</h1>
+  const [login, setLogin] = useStored('eigenland.user', { name: '' });
+  if (!login.name) return <div className="wizard-wrap"><div className="wizard" style={{ maxWidth: 460 }}><Brand /><p className="tagline">Your own land. Your own house. In Germany.</p><h1>Who are you?</h1>
     <p className="intro">Each user has their own house and money settings. Real login with a password comes in phase P3.</p>
     <div className="choice-grid">{['Mohammad', 'Friend'].map(name => <button key={name} className="choice" onClick={() => setLogin({ name })}><b>{name}</b><div className="tiny">{name === 'Mohammad' ? 'Admin' : 'User'}</div></button>)}</div></div></div>;
   return <Home key={login.name} user={login.name} onLogout={() => setLogin({ name: '' })} />;
 }
 
 function Home({ user, onLogout }: { user: string; onLogout: () => void }) {
-  const key = `grund.settings.${user}`;
+  const key = `eigenland.settings.${user}`;
   const [saved, setSaved] = useStored<Finance>(key, DEFAULT_FINANCE);
   const [draft, setDraft] = useState<Finance | null>(null), [wizard, setWizard] = useState(!isStored(key));
   const [page, setPage] = useState<Page>('Map');
