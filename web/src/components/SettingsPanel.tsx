@@ -1,5 +1,6 @@
 import { RotateCcw, Save, X } from 'lucide-react';
 import { budgetOf, buildingCost, money, type Finance, type Values } from '../lib/calc';
+import Guide from './Guide';
 import { houseCount, LoanChoice, MoneyFields } from './LoanFields';
 import Term from './Term';
 
@@ -13,11 +14,12 @@ export default function SettingsPanel({ finance, values, testing, onChange, onSa
     <div className="panel-head"><div><div className="eyebrow">Your house and money</div><h2>My settings</h2></div>
       {onClose && <button className="btn" onClick={onClose} aria-label="Close"><X size={15} /></button>}</div>
     {testing && <span className="tag warn">Testing - not saved</span>}
-    <div className="field"><label>House size{finance.loanFamilies > 1 && ' (each)'} · {finance.houseSize} m²</label><input type="range" min="80" max="200" value={finance.houseSize} onChange={e => set({ houseSize: +e.target.value })} /></div>
-    <div className="field"><label>Plot size for {finance.loanFamilies > 1 ? 'each' : 'your'} house · {finance.plotSize} m²</label><input type="range" min="150" max="1200" step="10" value={finance.plotSize} onChange={e => set({ plotSize: +e.target.value })} /></div>
-    <div className="field"><label>House type</label><select value={String(finance.attached)} onChange={e => set({ attached: e.target.value === 'true' })}><option value="true">Attached (shares a wall)</option><option value="false">Separate</option></select></div>
+    <div className="field"><label>House size{finance.loanFamilies > 1 && ' (each)'} · {finance.houseSize} m²</label><input type="range" min="80" max="200" value={finance.houseSize} onChange={e => set({ houseSize: +e.target.value })} /></div><Guide id="houseSize" about="house size" />
+    <div className="field"><label>Plot size for {finance.loanFamilies > 1 ? 'each' : 'your'} house · {finance.plotSize} m²</label><input type="range" min="150" max="1200" step="10" value={finance.plotSize} onChange={e => set({ plotSize: +e.target.value })} /></div><Guide id="plotSize" about="plot size" />
+    <div className="field"><label>House type</label><select value={String(finance.attached)} onChange={e => set({ attached: e.target.value === 'true' })}><option value="true">Attached (shares a wall)</option><option value="false">Separate</option></select></div><Guide id="type" about="house type" />
     <div className="row">{check('Garage', 'garage')}{check('Basement', 'basement')}{check('Flat roof', 'flatRoof')}</div>
-    <h3 className="group">Loan</h3><LoanChoice finance={finance} onChange={set} /><MoneyFields finance={finance} onChange={set} />
+    <Guide id="garage" about="garage" /><Guide id="basement" about="basement" /><Guide id="roof" about="roof" />
+    <h3 className="group">Loan</h3><LoanChoice finance={finance} onChange={set} /><MoneyFields finance={finance} onChange={set} /><Guide id="money" about="savings" />
     <div className="stat-grid" style={{ margin: 0 }}>
       <div className="stat"><small>Budget <Term id="eigenkapital" /></small><strong>{money(budgetOf(finance, values).budget)}</strong></div>
       <div className="stat"><small>Building {houseCount(finance.loanFamilies)}, without land</small><strong>{money(buildingCost(finance, values).sum)}</strong></div>

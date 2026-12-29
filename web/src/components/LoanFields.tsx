@@ -1,3 +1,4 @@
+import Guide from './Guide';
 import { inLoan, netOf, type Family, type Finance } from '../lib/calc';
 
 type Props = { finance: Finance; onChange: (part: Partial<Finance>) => void };
@@ -14,9 +15,11 @@ export function LoanChoice(props: Props) {
     {finance.houses > 1 && <div className={`choice-grid ${finance.houses === 3 ? 'three' : ''}`}>{Array.from({ length: finance.houses }, (_, i) => i + 1).map(n =>
       <button key={n} type="button" className={`choice ${finance.loanFamilies === n ? 'selected' : ''}`} onClick={() => onChange({ loanFamilies: n })}>
         <b>{n === 1 ? 'Each family separately' : `${n} families together`}</b><div className="tiny">{n === 1 ? 'Your own loan for your own house' : `One loan for ${n} houses`}</div></button>)}</div>}
+    {finance.houses > 1 && <Guide id="loan" about="separate or together" />}
     {finance.loanFamilies > 1 && <p className="demo-note">With one loan together, the bank can normally ask <b>each</b> person for the <b>whole</b> debt if another family stops paying. Ask the bank and a lawyer first.</p>}
     {inLoan(finance).map((family, i) => <div className="row family-row" key={i}><b>{familyName(i)}</b>{[1, 2].map(n =>
       <button key={n} type="button" className={`btn ${family.applicants === n ? 'soft' : ''}`} aria-pressed={family.applicants === n} onClick={() => change(props, i, { applicants: n })}>{n === 1 ? '1 person' : '2 people (couple)'}</button>)}</div>)}
+    <Guide id="people" about="1 person or a couple" />
   </>;
 }
 
