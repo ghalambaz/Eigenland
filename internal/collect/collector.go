@@ -120,7 +120,13 @@ func (c *Collector) loop(ctx context.Context, src Source) {
 		if !c.again[src.Key] || ctx.Err() != nil {
 			delete(c.running, src.Key)
 			delete(c.again, src.Key)
+			last := len(c.running) == 0
 			c.mu.Unlock()
+			if last && ctx.Err() == nil {
+				if err := c.updateScores(ctx); err != nil {
+					log.Printf("area score: %v", err)
+				}
+			}
 			return
 		}
 		delete(c.again, src.Key)

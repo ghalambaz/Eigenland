@@ -1,3 +1,4 @@
+import type { Parts } from '../lib/score';
 import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import type { Values } from '../lib/calc';
 
@@ -14,12 +15,13 @@ export interface DistrictProps { id: string; name: string; state: string; value:
 export type Districts = FeatureCollection<MultiPolygon | Polygon, DistrictProps>;
 export interface Zone {
   id: string; source: string; state: string; name: string | null; municipality: string | null; value: number;
-  kind: 'house' | 'flat' | 'other'; use: string | null; plotSize: number | null; refDate: string | null;
+  kind: 'house' | 'flat' | 'other'; use: string | null; plotSize: number | null; refDate: string | null; priceScore: number | null;
 }
 export type PlaceKind = 'station' | 'bus' | 'supermarket' | 'kindergarten' | 'school' | 'culture';
 export interface Near { name: string | null; distance: number; modes: string | null; lines: string | null; perHour: number | null }
 export interface Place {
   inside: boolean; district: { id: string; name: string; state: string } | null; zones: Zone[];
+  score: { transport: number | null; shops: number | null; culture: number | null };
   near: Partial<Record<PlaceKind, Near[]>>; flood: { kind: 'legal' | 'planned' | 'risk'; name: string | null }[];
 }
 
@@ -59,3 +61,14 @@ export interface Note extends NoteInput { id: number; by: string | null; mine: b
 export const getNotes = () => call<Note[]>('/api/notes');
 export const saveNote = (data: NoteInput, id?: number) => call<void>(id ? `/api/notes/${id}` : '/api/notes', id ? 'PUT' : 'POST', data);
 export const deleteNote = (id: number) => call<void>(`/api/notes/${id}`, 'DELETE');
+
+export type Vote = 'yes' | 'maybe' | 'no';
+export interface PlotInput { address: string; price: number; size: number; link: string; note: string; lng: number | null; lat: number | null }
+export interface Plot extends PlotInput {
+  id: number; by: string | null; mine: boolean; createdAt: string; state: string | null; landValue: number | null; zoneName: string | null; refDate: string | null;
+  score: Parts; flood: ('legal' | 'planned' | 'risk')[]; votes: Record<string, Vote>;
+}
+export const getPlots = () => call<Plot[]>('/api/plots');
+export const savePlot = (data: PlotInput, id?: number) => call<void>(id ? `/api/plots/${id}` : '/api/plots', id ? 'PUT' : 'POST', data);
+export const deletePlot = (id: number) => call<void>(`/api/plots/${id}`, 'DELETE');
+export const votePlot = (id: number, vote: Vote) => call<void>(`/api/plots/${id}/vote`, 'PUT', { vote });

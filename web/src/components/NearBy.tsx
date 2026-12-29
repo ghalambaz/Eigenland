@@ -4,7 +4,7 @@ const ROWS: [PlaceKind, string, 'transport' | 'places'][] = [
   ['station', 'Train, S-Bahn, U-Bahn', 'transport'], ['bus', 'Bus, ferry', 'transport'], ['supermarket', 'Supermarket', 'places'],
   ['kindergarten', 'Kindergarten', 'places'], ['school', 'School', 'places'], ['culture', 'Culture', 'places'],
 ];
-const FLOOD = {
+export const FLOOD = {
   legal: 'Official flood area (Überschwemmungsgebiet). Building here is normally forbidden.',
   planned: 'Planned flood area (vorläufig gesichert). The same rules can already count.',
   risk: 'Flood risk area (Risikogebiet). Water can come here in a strong or very rare flood.',

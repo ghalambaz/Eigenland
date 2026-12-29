@@ -1,30 +1,10 @@
 // Screens from the first design. They still show sample data; each one gets
 // real data in its own phase, or is removed after the review.
 import { useState } from 'react';
-import { Copy, Plus, Send } from 'lucide-react';
-import { articles, glossary, letter, plots as samplePlots } from '../api/mock';
-import { buildingCost, feePercent, money, type Finance, type Values } from '../lib/calc';
+import { Copy, Send } from 'lucide-react';
+import { articles, glossary, letter } from '../api/mock';
 
 const Demo = ({ children }: { children: string }) => <p className="demo-note"><b>Demo screen.</b> {children}</p>;
-
-export function Plots({ user, finance, values }: { user: string; finance: Finance; values: Values }) {
-  const [plots, setPlots] = useState(samplePlots), [open, setOpen] = useState(false);
-  const add = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = new FormData(e.currentTarget), text = (key: string) => String(form.get(key) ?? '');
-    setPlots([...plots, { id: String(Date.now()), address: text('address'), price: +text('price'), size: +text('size'), link: text('link'), note: text('note'), votes: {} }]);
-    setOpen(false);
-  };
-  return <div className="content"><Demo>Sample plot. New plots are not saved yet (phase P6).</Demo>
-    <div className="row" style={{ justifyContent: 'space-between', marginBottom: 17 }}><h2 className="section-title">Saved plots</h2><button className="btn primary" onClick={() => setOpen(!open)}><Plus size={15} />Add plot</button></div>
-    {open && <form className="tile" style={{ marginBottom: 15 }} onSubmit={add}><div className="page-grid">
-      <div className="field"><label>Address</label><input name="address" required /></div><div className="field"><label>Price (€)</label><input name="price" type="number" min="1" required /></div><div className="field"><label>Size (m²)</label><input name="size" type="number" min="1" required /></div></div>
-      <div className="field"><label>Link</label><input name="link" type="url" placeholder="https://..." /></div><div className="field"><label>Note</label><textarea name="note" /></div><button className="btn primary">Add</button></form>}
-    <div className="page-grid">{plots.map(p => <div className="tile" key={p.id}><h3>{p.address}</h3>
-      <div className="stat-grid"><div className="stat"><small>Asking price</small><strong>{money(p.price)}</strong></div><div className="stat"><small>Size</small><strong>{p.size} m²</strong></div></div><p>{p.note}</p>
-      <p className="tiny">Your loan ({finance.loanFamilies} of {finance.houses} houses): {money(p.price * finance.loanFamilies / finance.houses * (1 + feePercent('Hamburg') / 100) + buildingCost(finance, values).sum)}</p>
-      <div className="row">{['yes', 'maybe', 'no'].map(v => <button key={v} className={`btn ${p.votes[user] === v ? 'soft' : ''}`} onClick={() => setPlots(plots.map(x => x.id === p.id ? { ...x, votes: { ...x.votes, [user]: v } } : x))}>{v}</button>)}</div></div>)}</div></div>;
-}
 
 export function Knowledge() {
   const [query, setQuery] = useState(''), [copied, setCopied] = useState(false);

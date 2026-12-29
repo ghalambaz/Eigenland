@@ -118,3 +118,50 @@ CREATE TABLE IF NOT EXISTS note (
     created_by bigint NOT NULL,             -- app_user.id
     updated_at timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE INDEX IF NOT EXISTS place_source ON place (source);
+
+-- Area score, 0 to 100 for each part. null = no data. The user's weights are not
+-- in here: the browser combines the parts, so a new weight needs no new data.
+ALTER TABLE zone ADD COLUMN IF NOT EXISTS s_price int, ADD COLUMN IF NOT EXISTS s_transport int,
+    ADD COLUMN IF NOT EXISTS s_shops int, ADD COLUMN IF NOT EXISTS s_culture int;
+
+-- 9999 = nothing found. Without it, least() ignores the empty value and gives full points.
+-- The rules, also explained in the app (web/src/lib/score.ts):
+-- transport: up to 60 points for the nearest station (all up to 400 m, none from 3 km) and
+--            up to 40 for one good stop (all up to 200 m with 12 departures per hour, none from 1 km)
+-- shops:     nearest supermarket: 100 up to 400 m, 0 from 2.5 km
+-- culture:   10 points for each place within 2 km
+CREATE OR REPLACE FUNCTION area_score(p geometry, OUT transport int, OUT shops int, OUT culture int) LANGUAGE sql STABLE AS $$
+SELECT
+    CASE WHEN EXISTS (SELECT 1 FROM public.place WHERE source = 'hvv') THEN round(
+        60 * (SELECT greatest(0, least(1, 1 - (coalesce(min(public.ST_DistanceSphere(geom, p)), 9999) - 400) / 2600))
+            FROM public.place WHERE kind = 'station' AND geom OPERATOR(public.&&) public.ST_Expand(p, 0.048, 0.028))
+      + 40 * coalesce((SELECT max(greatest(0, least(1, 1 - (public.ST_DistanceSphere(geom, p) - 200) / 800)) * least(1, per_hour / 12))
+            FROM public.place WHERE kind IN ('bus', 'station') AND geom OPERATOR(public.&&) public.ST_Expand(p, 0.016, 0.0095)), 0))::int END,
+    CASE WHEN EXISTS (SELECT 1 FROM public.place WHERE source = 'osm') THEN round(
+        100 * (SELECT greatest(0, least(1, 1 - (coalesce(min(public.ST_DistanceSphere(geom, p)), 9999) - 400) / 2100))
+            FROM public.place WHERE kind = 'supermarket' AND geom OPERATOR(public.&&) public.ST_Expand(p, 0.04, 0.023)))::int END,
+    CASE WHEN EXISTS (SELECT 1 FROM public.place WHERE source = 'osm') THEN least(100, 10 * (SELECT count(*)
+            FROM public.place WHERE kind = 'culture' AND geom OPERATOR(public.&&) public.ST_Expand(p, 0.032, 0.0185)
+              AND public.ST_DistanceSphere(geom, p) <= 2000))::int END
+$$;
+
+-- Plots for sale, typed in by the users. All users see them.
+CREATE TABLE IF NOT EXISTS plot (
+    id         bigserial PRIMARY KEY,
+    address    text NOT NULL,
+    price      numeric NOT NULL,            -- asking price in €
+    size       numeric NOT NULL,            -- m²
+    link       text NOT NULL,
+    note       text NOT NULL,
+    geom       geometry(Point, 4326),       -- null = place on the map not chosen yet
+    created_by bigint NOT NULL,             -- app_user.id
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS plot_vote (
+    plot_id bigint NOT NULL REFERENCES plot ON DELETE CASCADE,
+    user_id bigint NOT NULL,                -- app_user.id
+    vote    text NOT NULL,                  -- yes, maybe or no
+    PRIMARY KEY (plot_id, user_id)
+);

@@ -194,3 +194,32 @@ func TestTimetable(t *testing.T) {
 		t.Fatalf("%+v %v", s, *s.perHour)
 	}
 }
+
+// The scores must be there after the last collector, and follow the rules.
+func TestScores(t *testing.T) {
+	conn := testDB(t)
+	if _, err := conn.Exec(`
+		INSERT INTO zone (source, ext_id, state, value, kind, job_id, geom)
+		SELECT 'hamburg', 'z' || i, 'Hamburg', 100 * i, 'house', 1,
+		       ST_Multi(ST_Buffer(ST_SetSRID(ST_MakePoint(10 + i * 0.03, 53.55), 4326)::geography, 20)::geometry) FROM generate_series(1, 5) i;
+		INSERT INTO place (source, ext_id, kind, per_hour, job_id, geom) VALUES ('hvv', 'a', 'station', 6, 1, ST_SetSRID(ST_MakePoint(10.03, 53.55), 4326))`); err != nil {
+		t.Fatal(err)
+	}
+	columns := []string{"osm_id", "fclass", "name"}
+	shp, dbf := shapefile(columns, [][]string{{"1", "supermarket", "A"}, {"2", "library", "B"}, {"3", "museum", "C"}},
+		[][]byte{pointShape(10.03, 53.55), pointShape(10.03, 53.555), pointShape(10.031, 53.55)})
+	service := serveFile(zipOf(t, map[string][]byte{"pois_free_1.shp": shp, "pois_free_1.dbf": dbf, "pois_a_free_1.shp": make([]byte, 100), "pois_a_free_1.dbf": dbf}))
+	defer service.Close()
+	c := New(conn, []Source{{Key: "osm", Kind: "places", URL: service.URL}})
+	c.client.Pause = time.Millisecond
+	c.Start(context.Background(), "osm")
+	c.Wait()
+	var got string
+	if err := conn.QueryRow(`SELECT string_agg(concat_ws('/', s_price, s_transport, s_shops, s_culture), ' ' ORDER BY ext_id) FROM zone WHERE ext_id IN ('z1', 'z5')`).Scan(&got); err != nil {
+		t.Fatal(err)
+	}
+	// z1: cheapest; station next door with half of the best departures: 60 + 20. z5 is 8 km away.
+	if got != "100/80/100/20 0/0/0/0" {
+		t.Fatal(got)
+	}
+}

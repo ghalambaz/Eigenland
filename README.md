@@ -34,13 +34,15 @@ Delete everything, also the data: `docker compose down -v`.
 - Admin: choose districts, draw a line, or take all of Germany
 - Collectors: land values (Hamburg, Niedersachsen), public transport (hvv), supermarkets,
   schools and culture (OpenStreetMap), flood risk (Hamburg, Niedersachsen)
+- Area score with own weights: land price, transport, supermarkets, culture
+- Plots for sale with votes, price check, flood warning and own total cost
 - Companies (builders and banks) and notes, shared by all users
 - Users: everybody can add a name and a password (4 to 6 characters) on the first page. The
   first user is the admin. Forgotten? `make reset-password NAME=Mohammad`
 - Click a place: land value, source, date and the cost of your house
 - Setup, settings and price colors (saved for each user)
 
-Plots, Knowledge and Chat are demo screens with sample data.
+Knowledge and Chat are demo screens with sample data.
 
 ## How it works
 

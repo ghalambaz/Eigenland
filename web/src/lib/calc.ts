@@ -21,6 +21,7 @@ export interface Finance {
   houses: number; attached: boolean; houseSize: number; plotSize: number;
   basement: boolean; garage: boolean; flatRoof: boolean;
   heatPump: boolean; solar: boolean; workshop: boolean;
+  weights: number[]; // area score: land price, transport, supermarkets, culture; the sum is 100
   workshopTools: number; // € for foundation, power and machines of the workshop
   offer: Offer;
 }
@@ -55,7 +56,7 @@ export const DEFAULT_FINANCE: Finance = {
   ],
   loanFamilies: 1, estimated: false,
   houses: 2, attached: true, houseSize: 130, plotSize: 350, basement: false, garage: false, flatRoof: false,
-  heatPump: false, solar: false, workshop: false, workshopTools: 0,
+  heatPump: false, solar: false, workshop: false, workshopTools: 0, weights: [35, 35, 20, 10],
   offer: { on: false, total: 0, old: false, government: null, interest: null, governmentInterest: null, repayment: null, freeMonths: null },
 };
 

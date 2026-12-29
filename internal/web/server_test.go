@@ -29,7 +29,7 @@ func TestAPI(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer conn.Close()
-	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area, setting, place, flood, app_user, company, note;
+	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area, setting, place, flood, app_user, company, note, plot, plot_vote;
 		INSERT INTO collection_area SELECT 1, name, geom, with_margin(geom) FROM district WHERE id = 'DE600';
 		INSERT INTO zone (source, ext_id, state, name, value, kind, job_id, geom) VALUES
 		('hamburg', 'big', 'Hamburg', 'Big', 900, 'flat', 1, ST_Multi(ST_MakeEnvelope(10.1, 53.5, 10.2, 53.65, 4326))),
@@ -115,6 +115,8 @@ func TestAPI(t *testing.T) {
 	}
 	cookie = admin
 	testShared(t, conn, call, &cookie)
+	cookie = admin
+	testPlots(t, conn, handler, call, admin)
 	cookie = admin
 
 	if n := len(call("GET", "/api/districts", "", 200)["features"].([]any)); n != 400 {
@@ -237,4 +239,38 @@ func testShared(t *testing.T, conn *sql.DB, call func(method, path, body string,
 	if _, err := conn.Exec(`UPDATE app_user SET admin = (name = 'Mohammad'); DELETE FROM app_user WHERE name = 'Third'`); err != nil {
 		t.Fatal(err)
 	}
+}
+
+func testPlots(t *testing.T, conn *sql.DB, handler http.Handler, call func(method, path, body string, wantCode int) map[string]any, admin *http.Cookie) {
+	t.Helper()
+	call("POST", "/api/plots", `{"address":"A","price":0,"size":600,"link":"","note":"","lng":null,"lat":null}`, 400)
+	call("POST", "/api/plots", `{"address":"A","price":1,"size":600,"link":"javascript:x","note":"","lng":null,"lat":null}`, 400)
+	call("POST", "/api/plots", `{"address":"No place","price":200000,"size":500,"link":"","note":"","lng":null,"lat":null}`, 204)
+	call("POST", "/api/plots", `{"address":"Weg 1","price":300000,"size":600,"link":"https://example.com","note":"","lng":10.15,"lat":53.6}`, 204)
+	var id string
+	if err := conn.QueryRow(`SELECT id FROM plot WHERE address = 'Weg 1'`).Scan(&id); err != nil {
+		t.Fatal(err)
+	}
+	call("PUT", "/api/plots/"+id+"/vote", `{"vote":"perhaps"}`, 400)
+	call("PUT", "/api/plots/999999/vote", `{"vote":"yes"}`, 404)
+	call("PUT", "/api/plots/"+id+"/vote", `{"vote":"yes"}`, 204)
+	call("PUT", "/api/plots/"+id+"/vote", `{"vote":"maybe"}`, 204)
+	w, r := httptest.NewRecorder(), httptest.NewRequest("GET", "/api/plots", nil)
+	r.AddCookie(admin)
+	handler.ServeHTTP(w, r)
+	var plots []map[string]any
+	if err := json.Unmarshal(w.Body.Bytes(), &plots); err != nil || len(plots) != 2 {
+		t.Fatal(err, w.Body)
+	}
+	p, empty := plots[0], plots[1] // p = plot, newest first
+	score := p["score"].(map[string]any)
+	// Station at 111 m with 12 departures per hour: 60 + 40 points. A school is no supermarket: 0.
+	if p["landValue"] != 435.0 || p["state"] != "Hamburg" || p["votes"].(map[string]any)["Mohammad"] != "maybe" ||
+		p["flood"].([]any)[0] != "legal" || score["transport"] != 100.0 || score["shops"] != 0.0 || score["culture"] != 0.0 {
+		t.Fatal(p)
+	}
+	if empty["landValue"] != nil || empty["lng"] != nil || empty["score"].(map[string]any)["transport"] != nil {
+		t.Fatal(empty)
+	}
+	call("DELETE", "/api/plots/"+id, "", 204)
 }

@@ -45,6 +45,11 @@ func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.F
 	mux.HandleFunc("POST /api/companies", s.needs(false, s.saveCompany))
 	mux.HandleFunc("PUT /api/companies/{id}", s.needs(false, s.saveCompany))
 	mux.HandleFunc("DELETE /api/companies/{id}", s.needs(false, s.deleteCompany))
+	mux.HandleFunc("GET /api/plots", s.needs(false, s.plots))
+	mux.HandleFunc("POST /api/plots", s.needs(false, s.savePlot))
+	mux.HandleFunc("PUT /api/plots/{id}", s.needs(false, s.savePlot))
+	mux.HandleFunc("DELETE /api/plots/{id}", s.needs(false, s.deletePlot))
+	mux.HandleFunc("PUT /api/plots/{id}/vote", s.needs(false, s.votePlot))
 	mux.HandleFunc("GET /api/notes", s.needs(false, s.notes))
 	mux.HandleFunc("POST /api/notes", s.needs(false, s.saveNote))
 	mux.HandleFunc("PUT /api/notes/{id}", s.needs(false, s.saveNote))
@@ -230,7 +235,8 @@ func (s *Server) at(w http.ResponseWriter, r *http.Request) {
 			'zones', coalesce((SELECT json_agg(json_build_object(
 				'id', source || '/' || ext_id, 'source', source, 'state', state, 'name', name,
 				'municipality', municipality, 'value', value, 'kind', kind, 'use', use_text,
-				'plotSize', plot_size, 'refDate', ref_date)) FROM here), '[]'::json),
+				'plotSize', plot_size, 'refDate', ref_date, 'priceScore', s_price)) FROM here), '[]'::json),
+			'score', (SELECT json_build_object('transport', s.transport, 'shops', s.shops, 'culture', s.culture) FROM p, area_score(p.pt) s),
 			-- Distances are straight lines in metres. "near" = the 3 nearest of each kind within 5 km.
 			'near', coalesce((SELECT json_object_agg(kind, list) FROM (
 				SELECT kind, json_agg(json_build_object('name', name, 'distance', round(distance), 'modes', modes,
@@ -259,6 +265,7 @@ func (s *Server) tile(w http.ResponseWriter, r *http.Request) {
 		WITH box AS (SELECT ST_TileEnvelope($1, $2, $3) AS b),
 		shapes AS (
 			SELECT DISTINCT ON (z.geom) z.source || '/' || z.ext_id AS id, z.value::float8 AS value, z.state,
+			       z.s_price AS sp, z.s_transport AS st, z.s_shops AS ss, z.s_culture AS sc,
 			       ST_AsMVTGeom(ST_Transform(z.geom, 3857), box.b) AS geom
 			FROM zone z, box
 			WHERE z.kind = 'house' AND z.geom && ST_Transform(box.b, 4326)

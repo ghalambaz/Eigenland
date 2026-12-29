@@ -30,7 +30,9 @@ The full plan (phases P0-P9) is in Notion: "Grund — Land Finder by Building" (
 Done: P1 and P2 (map, collection area, land values), setup with separate or shared
 loans, cost calculation, pros/cons/tips (`web/src/lib/guide.ts`).
 Companies, notes and users with own settings are real and in the database.
-Demo screens with sample data: Plots, Knowledge, Chat.
+Area score: rules in `area_score` (`schema.sql`), calculated for all house zones by `score.go` after the
+last collector; the weights are in the user settings. Plots with votes: `plots.go`.
+Demo screens with sample data: Knowledge, Chat.
 
 Tested on this computer: Docker build and start, street map.
 
@@ -49,11 +51,11 @@ New collectors, tested only with small sample files, NOT yet with the real servi
 hvv timetable (`transport.go`), OpenStreetMap places (`places.go`), flood (`flood.go`).
 The field names and file formats were read from the real files on 29 Dec 2026.
 No flood data for Schleswig-Holstein: it is only published as a File Geodatabase.
-On "Near this place" the distances are straight lines. The area score is not built yet.
+On "Near this place" the distances are straight lines. 
 
 Do this first:
 1. Check with `make status` that hvv, osm and flood ended with "ok", and compare one place
    with hvv.de and one flood area with the official map.
 2. Mohammad drew an area on 29 Dec 2026 that replaced Hamburg. He must add Hamburg again.
 
-Open question for Mohammad: remove Chat for now, build the area score or Plots next?
+Open question for Mohammad: remove Chat for now, build the Knowledge base next?
