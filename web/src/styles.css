@@ -14,3 +14,8 @@ button:disabled{opacity:.5;cursor:not-allowed}.search{border:1px solid #dfe5df;b
 input[type=range]{accent-color:#27745b}.tile>p,.note{margin:6px 0 14px}.panel .tiny{margin-top:12px}
 .map-card .maplibregl-ctrl-attrib{max-width:calc(100% - 205px);font-size:10px}
 .tagline{font:600 15px Manrope,sans-serif;color:#27745b;margin:0 0 22px}
+
+.family{border:1px solid #e2e8e2;border-radius:12px;padding:6px 14px 10px;margin:12px 0;min-width:0}.family legend{font-weight:700;font-size:13px;padding:0 6px;display:flex;gap:8px;align-items:center}
+.family-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}.family .field label{display:grid;gap:6px}.family-row{margin:10px 0;font-size:13px}.family-row b{min-width:90px}
+.settings-panel .choice-grid{margin:0;grid-template-columns:1fr;gap:8px}.settings-panel .choice{padding:11px;font-size:13px}.settings-panel .choice.selected{padding:10px}.settings-panel .family,.settings-panel .family-row,.settings-panel .demo-note{margin:0}.group{font:700 14px Manrope,sans-serif;margin:8px 0 0}
+.settings-panel .family-row b{flex-basis:100%}

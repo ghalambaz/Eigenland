@@ -1,8 +1,14 @@
-// Pure calculation, no UI. All results are for ONE house and ONE household:
-// each house belongs to one household with its own loan.
+// Pure calculation, no UI. There is one house per family. The results are for
+// all houses in YOUR loan: 1 house if each family has its own loan, or 2-3
+// houses if families take one loan together. Budget and cost always cover the
+// same families, so they can be compared.
+
+export interface Family { applicants: number; netPerPerson: number[]; savings: number; otherLoans: number }
 
 export interface Finance {
-  applicants: number; netPerPerson: number[]; savings: number; otherLoans: number; estimated: boolean;
+  families: Family[]; // always 3; the first one is yours
+  loanFamilies: number; // how many families share your loan: 1 = only yours
+  estimated: boolean;
   houses: number; attached: boolean; houseSize: number; plotSize: number;
   basement: boolean; garage: boolean; flatRoof: boolean;
 }
@@ -20,7 +26,12 @@ export const DEFAULT_VALUES: Values = {
 };
 
 export const DEFAULT_FINANCE: Finance = {
-  applicants: 2, netPerPerson: [0, 0], savings: 0, otherLoans: 0, estimated: false,
+  families: [
+    { applicants: 2, netPerPerson: [0, 0], savings: 0, otherLoans: 0 },
+    { applicants: 2, netPerPerson: [0, 0], savings: 0, otherLoans: 0 },
+    { applicants: 2, netPerPerson: [0, 0], savings: 0, otherLoans: 0 },
+  ],
+  loanFamilies: 1, estimated: false,
   houses: 2, attached: true, houseSize: 130, plotSize: 350, basement: false, garage: false, flatRoof: false,
 };
 
@@ -37,30 +48,38 @@ export const feePercent = (state: string) => PURCHASE_TAX[state] + NOTARY_PERCEN
 export const money = (n: number) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
 
+export const netOf = (family: Family) => family.netPerPerson.slice(0, family.applicants).reduce((sum, n) => sum + (n || 0), 0);
+export const inLoan = (f: Finance) => f.families.slice(0, f.loanFamilies);
+
 export function budgetOf(f: Finance, v: Values) {
-  const householdNet = f.netPerPerson.slice(0, f.applicants).reduce((sum, n) => sum + (n || 0), 0);
-  const maxPayment = Math.max(0, (householdNet * v.maxPaymentPercent) / 100 - f.otherLoans);
+  const families = inLoan(f);
+  const net = families.reduce((sum, family) => sum + netOf(family), 0);
+  const otherLoans = families.reduce((sum, family) => sum + family.otherLoans, 0);
+  const savings = families.reduce((sum, family) => sum + family.savings, 0);
+  const maxPayment = Math.max(0, (net * v.maxPaymentPercent) / 100 - otherLoans);
   const loan = (maxPayment * 12) / ((v.interest + v.repayment) / 100);
-  return { householdNet, maxPayment, loan, budget: loan + f.savings };
+  return { maxPayment, loan, budget: loan + savings };
 }
 
 // Everything except the land. It is the same in every area.
 export function buildingCost(f: Finance, v: Values) {
-  const house = f.houseSize * (f.attached ? v.buildingAttached : v.buildingSeparate);
+  const n = f.loanFamilies; // n = number of houses in this loan
+  const house = n * f.houseSize * (f.attached ? v.buildingAttached : v.buildingSeparate);
   const sideCosts = (house * v.sideCostsPercent) / 100;
-  const extras = (f.basement ? v.basement : 0) + (f.garage ? v.garage : 0) + (f.flatRoof ? v.plantedFlatRoof : 0);
-  return { house, sideCosts, extras, outsideWork: v.outsideWork, sum: house + sideCosts + extras + v.outsideWork };
+  const extras = n * ((f.basement ? v.basement : 0) + (f.garage ? v.garage : 0) + (f.flatRoof ? v.plantedFlatRoof : 0));
+  const outsideWork = n * v.outsideWork;
+  return { house, sideCosts, extras, outsideWork, sum: house + sideCosts + extras + outsideWork };
 }
 
 // Total cost = landFactor × land value + building cost. The map uses the same
 // factor to color thousands of zones, so map and panel always agree.
 export const landFactor = (f: Finance, v: Values, state: string) =>
-  f.plotSize * v.landMarketFactor * (1 + feePercent(state) / 100);
+  f.loanFamilies * f.plotSize * v.landMarketFactor * (1 + feePercent(state) / 100);
 
 export function calculate(f: Finance, v: Values, landValue: number, state: string) {
   const money = budgetOf(f, v);
   const building = buildingCost(f, v);
-  const land = f.plotSize * landValue * v.landMarketFactor;
+  const land = f.loanFamilies * f.plotSize * landValue * v.landMarketFactor;
   const landWithFees = landFactor(f, v, state) * landValue;
   const total = landWithFees + building.sum;
   return {

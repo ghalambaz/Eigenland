@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
 // Keeps a value in this browser. Moves to the database with the login (P3).
-export function useStored<T>(key: string, fallback: T) {
+export function useStored<T>(key: string, fallback: T, upgrade = (old: Record<string, unknown>) => old) {
   const read = (): T => {
-    try { const text = localStorage.getItem(key); return text ? { ...(fallback as object), ...JSON.parse(text) } as T : fallback; }
+    try { const text = localStorage.getItem(key); return text ? { ...(fallback as object), ...upgrade(JSON.parse(text)) } as T : fallback; }
     catch { return fallback; }
   };
   const [value, setValue] = useState<T>(read);

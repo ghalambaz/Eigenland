@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { BookOpen, Building2, LogOut, Map as MapIcon, MapPin, MessageCircle, Settings, Shield } from 'lucide-react';
 import { getDistricts, getState, type AppState, type Districts } from './api/client';
 import SettingsPanel from './components/SettingsPanel';
-import { DEFAULT_FINANCE, DEFAULT_VALUES, type Finance } from './lib/calc';
+import { DEFAULT_FINANCE, DEFAULT_VALUES, type Family, type Finance } from './lib/calc';
 import { isStored, useStored } from './lib/store';
 import AdminPage from './pages/AdminPage';
 import { Chat, Companies, Knowledge, Plots } from './pages/DemoPages';
@@ -11,6 +11,13 @@ import Wizard from './pages/Wizard';
 
 const PAGES = [['Map', MapIcon], ['Plots', MapPin], ['Companies', Building2], ['Knowledge', BookOpen], ['Chat', MessageCircle], ['Settings', Settings], ['Admin', Shield]] as const;
 type Page = typeof PAGES[number][0];
+
+// Settings saved before families existed: put the old money values into family 1.
+function upgradeFinance(old: Record<string, unknown>) {
+  if (old.families) return old;
+  const { applicants, netPerPerson, savings, otherLoans, ...rest } = old as unknown as Family & Record<string, unknown>;
+  return { ...rest, families: [{ applicants, netPerPerson, savings, otherLoans }, ...DEFAULT_FINANCE.families.slice(1)] };
+}
 
 const Brand = () => <div className="brand"><span className="brand-mark">e</span><span>eigenland</span></div>;
 
@@ -24,7 +31,7 @@ export default function App() {
 
 function Home({ user, onLogout }: { user: string; onLogout: () => void }) {
   const key = `eigenland.settings.${user}`;
-  const [saved, setSaved] = useStored<Finance>(key, DEFAULT_FINANCE);
+  const [saved, setSaved] = useStored<Finance>(key, DEFAULT_FINANCE, upgradeFinance);
   const [draft, setDraft] = useState<Finance | null>(null), [wizard, setWizard] = useState(!isStored(key));
   const [page, setPage] = useState<Page>('Map');
   const [state, setState] = useState<AppState | null>(null), [districts, setDistricts] = useState<Districts | null>(null), [error, setError] = useState('');

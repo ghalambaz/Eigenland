@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import MapView from '../components/MapView';
 import SettingsPanel from '../components/SettingsPanel';
+import { houseCount } from '../components/LoanFields';
 import Term from '../components/Term';
 import { getPlace, type AppState, type Districts, type Place } from '../api/client';
 import { calculate, changeWeight, feePercent, money, type Finance, type Values } from '../lib/calc';
@@ -53,17 +54,17 @@ export default function MapPage(props: {
         : missing ? `No data: there is no data source for ${place.district.state} yet.` : place.zones.length ? 'No land value for houses here. This place has values for other uses only:' : 'No data: the source has no land value for this place.'}</p>}
       {place && !zone && place.zones.map(z => <p className="note" key={z.id}>{z.use ?? z.kind}: <b>{money(z.value)}/m²</b></p>)}
       {zone && calc && <>
-        <div className="score-ring"><div className="score" style={{ color: scoreText(calc.priceScore) }}>{calc.priceScore}</div><div><b>Price score{finance.estimated && ' · estimate'}</b><div className="score-label">Your budget pays {calc.priceScore}% of the cost</div></div></div>
-        <p className={`tag ${calc.missing ? 'warn' : ''}`} style={{ margin: '14px 0 0' }}>{calc.missing ? `${money(calc.missing)} missing` : 'Fits your budget'}</p>
+        <div className="score-ring"><div className="score" style={{ color: scoreText(calc.priceScore) }}>{calc.priceScore}</div><div><b>Price score{finance.estimated && ' · estimate'}</b><div className="score-label">{finance.loanFamilies > 1 ? `Budget of ${finance.loanFamilies} families` : 'Your budget'} pays {calc.priceScore}% of the cost</div></div></div>
+        <p className={`tag ${calc.missing ? 'warn' : ''}`} style={{ margin: '14px 0 0' }}>{calc.missing ? `${money(calc.missing)} missing` : 'Fits the budget'}</p>
         <div className="stat-grid">
           <div className="stat"><small>Official land value <Term id="bodenrichtwert" /></small><strong>{money(zone.value)}/m²</strong></div>
-          <div className="stat"><small>Total for your house</small><strong>{money(calc.total)}</strong></div>
-          <div className="stat"><small>Your budget <Term id="eigenkapital" /></small><strong>{money(calc.budget)}</strong></div>
+          <div className="stat"><small>Total for {houseCount(finance.loanFamilies)}</small><strong>{money(calc.total)}</strong></div>
+          <div className="stat"><small>{finance.loanFamilies > 1 ? 'Budget together' : 'Your budget'} <Term id="eigenkapital" /></small><strong>{money(calc.budget)}</strong></div>
           <div className="stat"><small>Area score</small><strong className="muted">No data</strong></div></div>
         <table className="breakdown"><tbody>
-          <tr><td>Land, {finance.plotSize} m² (value +{Math.round((values.landMarketFactor - 1) * 100)}%)</td><td>{money(calc.land)}</td></tr>
+          <tr><td>Land, {finance.loanFamilies > 1 && `${finance.loanFamilies} × `}{finance.plotSize} m² (value +{Math.round((values.landMarketFactor - 1) * 100)}%)</td><td>{money(calc.land)}</td></tr>
           <tr><td>Buying fees {feePercent(zone.state).toFixed(2)}% <Term id="grunderwerbsteuer" /></td><td>{money(calc.fees)}</td></tr>
-          <tr><td>House, {finance.houseSize} m²</td><td>{money(calc.house)}</td></tr>
+          <tr><td>{finance.loanFamilies > 1 ? `Houses, ${finance.loanFamilies} × ` : 'House, '}{finance.houseSize} m²</td><td>{money(calc.house)}</td></tr>
           <tr><td>Side costs {values.sideCostsPercent}% <Term id="baunebenkosten" /></td><td>{money(calc.sideCosts)}</td></tr>
           <tr><td>Outside work</td><td>{money(calc.outsideWork)}</td></tr>
           {calc.extras > 0 && <tr><td>Basement, garage, roof</td><td>{money(calc.extras)}</td></tr>}

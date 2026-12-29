@@ -22,7 +22,7 @@ export function Plots({ user, finance, values }: { user: string; finance: Financ
       <div className="field"><label>Link</label><input name="link" type="url" placeholder="https://..." /></div><div className="field"><label>Note</label><textarea name="note" /></div><button className="btn primary">Add</button></form>}
     <div className="page-grid">{plots.map(p => <div className="tile" key={p.id}><h3>{p.address}</h3>
       <div className="stat-grid"><div className="stat"><small>Asking price</small><strong>{money(p.price)}</strong></div><div className="stat"><small>Size</small><strong>{p.size} m²</strong></div></div><p>{p.note}</p>
-      <p className="tiny">Your part (1 of {finance.houses} houses): {money(p.price / finance.houses * (1 + feePercent('Hamburg') / 100) + buildingCost(finance, values).sum)}</p>
+      <p className="tiny">Your loan ({finance.loanFamilies} of {finance.houses} houses): {money(p.price * finance.loanFamilies / finance.houses * (1 + feePercent('Hamburg') / 100) + buildingCost(finance, values).sum)}</p>
       <div className="row">{['yes', 'maybe', 'no'].map(v => <button key={v} className={`btn ${p.votes[user] === v ? 'soft' : ''}`} onClick={() => setPlots(plots.map(x => x.id === p.id ? { ...x, votes: { ...x.votes, [user]: v } } : x))}>{v}</button>)}</div></div>)}</div></div>;
 }
 
