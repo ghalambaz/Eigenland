@@ -32,7 +32,12 @@ loans, cost calculation, pros/cons/tips (`web/src/lib/guide.ts`).
 Companies, notes and users with own settings are real and in the database.
 Area score: rules in `area_score` (`schema.sql`), calculated for all house zones by `score.go` after the
 last collector; the weights are in the user settings. Plots with votes: `plots.go`.
-Demo screens with sample data: Knowledge, Chat.
+Book (English, Farsi, German terms): text files in `internal/book/chapters`, format in `book.go`.
+Facts were checked on 29 Dec 2026 (`Checked` in `book.go`). "≈" = guide value without a source.
+Every fact change must be made in both languages; `book_test.go` compares their build.
+Ask AI (`internal/web/ask.go`): sends the whole English book and the question to the Claude API.
+Never send salary, savings or plots. The key is in `.env`; never read or print it.
+Not tested with the real Claude API yet, only with a test server.
 
 Tested on this computer: Docker build and start, street map.
 
@@ -56,6 +61,5 @@ On "Near this place" the distances are straight lines.
 Do this first:
 1. Check with `make status` that hvv, osm and flood ended with "ok", and compare one place
    with hvv.de and one flood area with the official map.
-2. Mohammad drew an area on 29 Dec 2026 that replaced Hamburg. He must add Hamburg again.
-
-Open question for Mohammad: remove Chat for now, build the Knowledge base next?
+2. Book, check again in January 2027: income tax reform (§ 35a: 15% or 20%?), new IFB Hamburg
+   rules (the old ones end on 31 Dec 2026), Hamburg green roof details, EU yes to EEG 2027.

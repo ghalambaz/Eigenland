@@ -11,6 +11,7 @@ import (
 	"syscall"
 	"time"
 
+	"eigenland/internal/book"
 	"eigenland/internal/collect"
 	"eigenland/internal/db"
 	"eigenland/internal/web"
@@ -40,12 +41,20 @@ func run() error {
 	}
 	defer conn.Close()
 
+	text, err := book.Load()
+	if err != nil {
+		return err
+	}
+	ai := web.Assistant{ // ai = artificial intelligence, for "Ask AI"
+		URL: "https://api.anthropic.com", Key: os.Getenv("ANTHROPIC_API_KEY"), Model: env("AI_MODEL", "claude-sonnet-5-6"),
+	}
+
 	collector := collect.New(conn, collect.Sources)
 	go collector.Run(ctx)
 
 	server := &http.Server{
 		Addr:              env("LISTEN", "127.0.0.1:9090"),
-		Handler:           web.New(ctx, conn, collector, os.DirFS(env("UI_DIR", "web/dist"))),
+		Handler:           web.New(ctx, conn, collector, os.DirFS(env("UI_DIR", "web/dist")), text, ai),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 	go func() {

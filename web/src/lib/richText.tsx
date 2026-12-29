@@ -1,28 +1,59 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Copy } from 'lucide-react';
 
-// Shows simple marks as nice text: "## " heading, "- " list, "> " quote,
-// **bold** and links. It builds React elements, so no HTML of a user can run.
-function inline(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*|https?:\/\/[^\s<>"]+[^\s<>".,;:!?)])/).map((part, i) =>
-    part.startsWith('**') && part.endsWith('**') && part.length > 4 ? <b key={i}>{part.slice(2, -2)}</b>
-      : /^https?:\/\//.test(part) ? <a key={i} href={part} target="_blank" rel="noreferrer">{part.replace(/^https?:\/\/(www\.)?/, '')}</a> : part);
+// A link to a chapter of the book, written as [[chapter-id]].
+export interface ChapterLinks { title: (id: string) => string | undefined; open: (id: string) => void }
+
+// Shows simple marks as nice text: "## " heading, "- " list, "1. " steps,
+// "> " quote, "| a | b |" table, ``` text to copy ```, **bold** and links. It
+// builds React elements, so no HTML of a user can run.
+function inline(text: string, links?: ChapterLinks): ReactNode[] {
+  return text.split(/(\*\*[^*]+\*\*|\[\[[a-z0-9-]+\]\]|https?:\/\/[^\s<>"]+[^\s<>".,;:!?)])/).map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return <b key={i}><bdi>{inline(part.slice(2, -2), links)}</bdi></b>;
+    if (/^https?:\/\//.test(part)) return <a key={i} href={part} target="_blank" rel="noreferrer">{part.replace(/^https?:\/\/(www\.)?/, '')}</a>;
+    const id = links && part.match(/^\[\[(.+)\]\]$/)?.[1], title = id && links.title(id);
+    return id && title ? <button key={i} type="button" className="chapter-link" onClick={() => links.open(id)}><bdi>{title}</bdi></button> : part;
+  });
 }
 
-export default function RichText({ text }: { text: string }) {
+function CopyBox({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  return <div className="copy-box" dir="ltr"><pre className="letter">{text}</pre><button type="button" className="btn" onClick={() => navigator.clipboard?.writeText(text).then(() => setCopied(true))}><Copy size={14} />{copied ? 'Copied' : 'Copy'}</button></div>;
+}
+
+const cellsOf = (row: string) => row.trim().replace(/^\||\|$/g, '').split('|').map(cell => cell.trim());
+
+export default function RichText({ text, dir = 'auto', links }: { text: string; dir?: 'auto' | 'ltr' | 'rtl'; links?: ChapterLinks }) {
   const blocks: ReactNode[] = [];
-  let list: string[] = [], words: string[] = [];
+  let list: string[] = [], steps: string[] = [], rows: string[] = [], words: string[] = [], box: string[] | null = null;
+  const show = (part: string) => inline(part, links);
   const flush = () => {
-    if (words.length) blocks.push(<p key={blocks.length} dir="auto">{words.flatMap((line, i) => i ? [<br key={`br${i}`} />, <span key={i}>{inline(line)}</span>] : [<span key={i}>{inline(line)}</span>])}</p>);
-    if (list.length) blocks.push(<ul key={blocks.length} dir="auto">{list.map((item, i) => <li key={i}>{inline(item)}</li>)}</ul>);
-    words = []; list = [];
+    const key = blocks.length;
+    if (words.length) blocks.push(<p key={key} dir={dir}>{words.flatMap((line, i) => i ? [<br key={`br${i}`} />, <span key={i}>{show(line)}</span>] : [<span key={i}>{show(line)}</span>])}</p>);
+    if (list.length) blocks.push(<ul key={key} dir={dir}>{list.map((item, i) => <li key={i}>{show(item)}</li>)}</ul>);
+    if (steps.length) blocks.push(<ol key={key} dir={dir}>{steps.map((item, i) => <li key={i}>{show(item)}</li>)}</ol>);
+    if (rows.length) {
+      const [head, ...body] = rows.filter(row => !/^[\s|:-]+$/.test(row) || !row.includes('-')).map(cellsOf);
+      if (head) blocks.push(<div key={key} className="table-wrap" dir={dir}><table className="book-table"><thead><tr>{head.map((cell, i) => <th key={i}>{show(cell)}</th>)}</tr></thead>
+        <tbody>{body.map((row, i) => <tr key={i}>{row.map((cell, j) => <td key={j}>{show(cell)}</td>)}</tr>)}</tbody></table></div>);
+    }
+    words = []; list = []; steps = []; rows = [];
   };
   for (const line of text.split('\n')) {
-    const mark = line.match(/^(##?|-|>)\s+(.*)$/);
+    if (line.startsWith('```')) {
+      if (box) { blocks.push(<CopyBox key={blocks.length} text={box.join('\n')} />); box = null; } else { flush(); box = []; }
+      continue;
+    }
+    if (box) { box.push(line); continue; }
+    const mark = line.match(/^(###?|#|-|>|\d+\.)\s+(.*)$/), sign = mark?.[1] ?? '';
     if (!line.trim()) flush();
-    else if (mark?.[1] === '-') { if (words.length) flush(); list.push(mark[2]); }
-    else if (mark) { flush(); blocks.push(mark[1] === '>' ? <blockquote key={blocks.length} dir="auto">{inline(mark[2])}</blockquote> : <h2 key={blocks.length} dir="auto">{inline(mark[2])}</h2>); }
-    else { if (list.length) flush(); words.push(line); }
+    else if (/^\|.*\|\s*$/.test(line)) { if (!rows.length) flush(); rows.push(line); }
+    else if (sign === '-') { if (!list.length) flush(); list.push(mark![2]); }
+    else if (/^\d/.test(sign)) { if (!steps.length) flush(); steps.push(mark![2]); }
+    else if (mark) { flush(); blocks.push(sign === '>' ? <blockquote key={blocks.length} dir={dir}>{show(mark[2])}</blockquote> : <h2 key={blocks.length} dir={dir}>{show(mark[2])}</h2>); }
+    else { if (!words.length) flush(); words.push(line); }
   }
+  if (box) blocks.push(<CopyBox key={blocks.length} text={box.join('\n')} />);
   flush();
   return <>{blocks}</>;
 }

@@ -42,7 +42,20 @@ Delete everything, also the data: `docker compose down -v`.
 - Click a place: land value, source, date and the cost of your house
 - Setup, settings and price colors (saved for each user)
 
-Knowledge and Chat are demo screens with sample data.
+- Book: 42 chapters about land, house types, costs, loans, taxes and contracts, in English and
+  Farsi with the German terms, with search, letters and a dictionary
+- Ask AI: answers questions from the book (needs a key, see below)
+
+### Ask AI
+
+Create a key on https://platform.claude.com and write it into the file `.env` in this folder:
+
+```
+ANTHROPIC_API_KEY=your-key
+```
+
+Then run `make start`. Without a key everything else works. Git ignores `.env`. Another
+model: `AI_MODEL=claude-opus-5-6` in the same file. Only the questions and the book are sent.
 
 ## How it works
 
@@ -59,6 +72,7 @@ browser ──▶ Go app (API + UI) ──▶ PostgreSQL + PostGIS
 | `internal/collect` | collectors: `source.go` (list of services), `feature.go` (read the answer), `zone.go` (find the fields), `collector.go` (jobs) |
 | `internal/web` | HTTP API and map tiles |
 | `internal/geo` | district borders |
+| `internal/book` | the book: one text file for each part, both languages |
 | `web` | UI (React, MapLibre) |
 
 ### Add a state

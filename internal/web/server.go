@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"eigenland/internal/book"
 	"eigenland/internal/collect"
 )
 
@@ -23,10 +24,13 @@ type Server struct {
 	ui        fs.FS
 	jobs      context.Context // lives as long as the app, not as one request
 	logins    logins
+	book      *book.Book
+	assistant Assistant
+	askText   string // rules and the whole book for the AI
 }
 
-func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.FS) http.Handler {
-	s := &Server{db: db, collector: collector, ui: ui, jobs: jobs, logins: newLogins()}
+func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.FS, text *book.Book, ai Assistant) http.Handler {
+	s := &Server{db: db, collector: collector, ui: ui, jobs: jobs, logins: newLogins(), book: text, assistant: ai, askText: askText(text)}
 	mux := http.NewServeMux() // mux = multiplexer, the router
 	mux.HandleFunc("GET /health", s.health)
 	mux.HandleFunc("GET /api/districts", s.districts)
@@ -54,6 +58,8 @@ func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.F
 	mux.HandleFunc("POST /api/notes", s.needs(false, s.saveNote))
 	mux.HandleFunc("PUT /api/notes/{id}", s.needs(false, s.saveNote))
 	mux.HandleFunc("DELETE /api/notes/{id}", s.needs(false, s.deleteNote))
+	mux.HandleFunc("GET /api/book", s.needs(false, s.readBook))
+	mux.HandleFunc("POST /api/ask", s.needs(false, s.ask))
 	// No login here: "make collect" uses it, and it only starts a download.
 	mux.HandleFunc("POST /api/admin/collect/{source}", s.collect)
 	mux.HandleFunc("GET /", s.page)

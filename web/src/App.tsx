@@ -1,18 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BookOpen, Building2, LogOut, NotebookPen, Map as MapIcon, MapPin, MessageCircle, Settings, Shield } from 'lucide-react';
-import { getDistricts, getLogin, getState, logout, saveSettings, type AppState, type Districts, type Login } from './api/client';
+import { getBook, getDistricts, getLogin, getState, logout, saveSettings, type AppState, type Book, type Districts, type Login, type Message } from './api/client';
 import LoginPage from './components/LoginPage';
 import SettingsPanel from './components/SettingsPanel';
 import { DEFAULT_FINANCE, DEFAULT_VALUES, type Family, type Finance } from './lib/calc';
 import AdminPage from './pages/AdminPage';
+import AskPage from './pages/AskPage';
+import BookPage from './pages/BookPage';
 import CompaniesPage from './pages/CompaniesPage';
-import { Chat, Knowledge } from './pages/DemoPages';
 import MapPage from './pages/MapPage';
 import NotesPage from './pages/NotesPage';
 import PlotsPage from './pages/PlotsPage';
 import Wizard from './pages/Wizard';
 
-const PAGES = [['Map', MapIcon], ['Plots', MapPin], ['Companies', Building2], ['Notes', NotebookPen], ['Knowledge', BookOpen], ['Chat', MessageCircle], ['Settings', Settings], ['Admin', Shield]] as const;
+const PAGES = [['Map', MapIcon], ['Plots', MapPin], ['Companies', Building2], ['Notes', NotebookPen], ['Book', BookOpen], ['Ask AI', MessageCircle], ['Settings', Settings], ['Admin', Shield]] as const;
 type Page = typeof PAGES[number][0];
 
 // Settings saved before families existed: put the old money values into family 1.
@@ -60,6 +61,11 @@ function Home({ login, me, onLogin, onLogout }: { login: Login; me: NonNullable<
   const [chosen, setChosen] = useState<{ id?: number; point: [number, number] } | null>(null);
   const [state, setState] = useState<AppState | null>(null), [districts, setDistricts] = useState<Districts | null>(null), [error, setError] = useState('');
 
+  const [library, setLibrary] = useState<{ book: Book; ai: boolean } | null>(null), [chapter, setChapter] = useState<string | null>(null);
+  const [talk, setTalk] = useState<Message[]>([]), [question, setQuestion] = useState('');
+  const reads = page === 'Book' || page === 'Ask AI';
+  useEffect(() => { if (reads && !library) getBook().then(setLibrary).catch(e => setError((e as Error).message)); }, [reads, library]);
+
   useEffect(() => { if (!me.settings && oldSettings(user)) save(saved).catch(e => setError((e as Error).message)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const load = useCallback((next?: AppState) => { (next ? Promise.resolve(next) : getState()).then(s => { setState(s); setError(''); }).catch(e => setError(e.message)); }, []);
   const running = state?.sources.some(s => s.status === 'running');
@@ -72,14 +78,16 @@ function Home({ login, me, onLogin, onLogout }: { login: Login; me: NonNullable<
 
   const settings = { finance, values, testing: draft !== null, onChange: setDraft, onSave: () => { save(finance).then(() => setDraft(null)).catch(e => setError((e as Error).message)); }, onReset: () => setDraft(null) };
   const pages = PAGES.filter(([name]) => name !== 'Admin' || me.admin);
-  const buttons = pages.map(([name, Icon]) => <button key={name} className={page === name ? 'active' : ''} onClick={() => { setView({ point: null }); setChosen(null); setPage(name); }}><Icon size={17} /><span>{name}</span></button>);
+  const buttons = pages.map(([name, Icon]) => <button key={name} className={page === name ? 'active' : ''} onClick={() => { setView({ point: null }); setChosen(null); if (page === 'Book') setChapter(null); setPage(name); }}><Icon size={17} /><span>{name}</span></button>);
   return <div className="app-shell">
     <aside className="sidebar"><Brand /><div className="nav">{buttons}</div><div className="sidebar-bottom"><div className="user-mini"><div className="avatar">{user[0]}</div><div className="user-copy"><b style={{ fontSize: 13 }}>{user}</b><small>{me.admin ? 'Admin' : 'User'}</small></div></div></div></aside>
     <main className="main">
       <div className="topbar"><div><div className="eyebrow">{state?.area.label ?? '...'}{running && ' · collecting data ...'}</div><h1>{page}</h1></div><button className="btn" onClick={onLogout}><LogOut size={15} />Switch user</button></div>
       {error && <p className="tag warn" style={{ margin: '14px 30px 0' }}>{error}</p>}
       {page === 'Settings' ? <div className="content" style={{ maxWidth: 650 }}><SettingsPanel {...settings} /><button className="btn" style={{ marginTop: 14 }} onClick={() => setWizard(true)}>Start the setup again</button></div>
-        : page === 'Plots' ? <PlotsPage user={user} finance={finance} values={values} start={chosen} onStartUsed={() => setChosen(null)} onShow={(point, plotId) => { setView({ point, plotId }); setPage('Map'); }} /> : page === 'Companies' ? <CompaniesPage /> : page === 'Notes' ? <NotesPage /> : page === 'Knowledge' ? <Knowledge /> : page === 'Chat' ? <Chat />
+        : page === 'Plots' ? <PlotsPage user={user} finance={finance} values={values} start={chosen} onStartUsed={() => setChosen(null)} onShow={(point, plotId) => { setView({ point, plotId }); setPage('Map'); }} /> : page === 'Companies' ? <CompaniesPage /> : page === 'Notes' ? <NotesPage /> : reads ? !library ? <div className="empty">Loading ...</div>
+          : page === 'Book' ? <BookPage book={library.book} open={chapter} onOpen={setChapter} onAsk={text => { setQuestion(text); setPage('Ask AI'); }} />
+          : <AskPage {...library} talk={talk} onTalk={setTalk} draft={question} onDraft={setQuestion} onOpen={id => { setChapter(id); setPage('Book'); }} />
         : !state || !districts ? <div className="empty">Loading ...</div>
         : page === 'Admin' && me.admin ? <AdminPage login={login} onLogin={onLogin} state={state} districts={districts} values={values} onState={load} />
         : <MapPage state={state} districts={districts} {...settings} view={view} onPlot={(point, id) => { setChosen({ point, id }); setPage('Plots'); }} />}

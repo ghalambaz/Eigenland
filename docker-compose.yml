@@ -15,6 +15,9 @@ services:
     build: .
     environment:
       DATABASE_URL: postgres://eigenland:eigenland@db:5432/eigenland?sslmode=disable
+      # For "Ask AI". Write the key into the file .env, never into this file.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-claude-sonnet-5-6}
     ports:
       # Only this computer can open the app. There is no login yet (P3).
       - "127.0.0.1:${PORT:-9090}:9090"

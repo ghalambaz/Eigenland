@@ -72,3 +72,10 @@ export const getPlots = () => call<Plot[]>('/api/plots');
 export const savePlot = (data: PlotInput, id?: number) => call<void>(id ? `/api/plots/${id}` : '/api/plots', id ? 'PUT' : 'POST', data);
 export const deletePlot = (id: number) => call<void>(`/api/plots/${id}`, 'DELETE');
 export const votePlot = (id: number, vote: Vote) => call<void>(`/api/plots/${id}/vote`, 'PUT', { vote });
+
+export interface Title { de: string; en: string; fa: string }
+export interface Chapter { id: string; title: Title; keys: string; sources: { title: string; url: string }[]; text: { en: string; fa: string } }
+export interface Book { checked: string; parts: { title: Title; chapters: Chapter[] }[]; words: Title[] }
+export const getBook = () => call<{ book: Book; ai: boolean }>('/api/book');
+export interface Message { role: 'user' | 'assistant'; content: string }
+export const ask = (messages: Message[]) => call<{ answer: string }>('/api/ask', 'POST', { messages }).then(r => r.answer);

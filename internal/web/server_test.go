@@ -11,6 +11,7 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"eigenland/internal/book"
 	"eigenland/internal/collect"
 	"eigenland/internal/db"
 )
@@ -41,7 +42,11 @@ func TestAPI(t *testing.T) {
 		t.Fatal(err)
 	}
 	collector := collect.New(conn, nil) // no sources: the test never uses the internet
-	handler := New(t.Context(), conn, collector, fstest.MapFS{"index.html": {Data: []byte("ui")}})
+	text, err := book.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler := New(t.Context(), conn, collector, fstest.MapFS{"index.html": {Data: []byte("ui")}}, text, Assistant{})
 
 	var cookie *http.Cookie
 	call := func(method, path, body string, wantCode int) map[string]any {
@@ -206,6 +211,10 @@ func testShared(t *testing.T, conn *sql.DB, call func(method, path, body string,
 	call("POST", "/api/companies", strings.Replace(good, "https://example.com", "javascript:alert(1)", 1), 400)
 	call("POST", "/api/companies", strings.Replace(good, "builder", "shop", 1), 400)
 	call("POST", "/api/companies", good, 204)
+	if got := call("GET", "/api/book", "", 200); got["ai"] != false || len(got["book"].(map[string]any)["parts"].([]any)) != 10 {
+		t.Fatal("bad book")
+	}
+	call("POST", "/api/ask", `{"messages":[{"role":"user","content":"Hi"}]}`, 503) // no key
 	call("POST", "/api/notes", `{"title":" ","body":"","published":true}`, 400)
 	call("POST", "/api/notes", `{"title":"Secret draft","body":"x","published":false}`, 204)
 	var companyID, noteID string
