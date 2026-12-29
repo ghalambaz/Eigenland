@@ -7,7 +7,7 @@ The full plan (phases P0-P9) is in Notion: "Grund — Land Finder by Building" (
 ## Work on this computer
 
 - Develop and run everything here, in this folder.
-- Start or update: `docker compose up --build -d`, then open http://localhost:9090
+- Start or update: `make start` (= `docker compose up --build -d`), then open http://localhost:9090
 - Port 9090, because Kuberion uses 8080. Never stop or change Kuberion's containers.
 - After each change: run the tests, rebuild, check http://localhost:9090/health and
   `docker compose logs app --tail 30`, then tell Mohammad what to look at.
@@ -29,13 +29,20 @@ Done: P1 and P2 (map, collection area, land values), setup with separate or shar
 loans, cost calculation, pros/cons/tips (`web/src/lib/guide.ts`).
 Demo screens with sample data: Plots, Companies, Knowledge, Chat.
 
-Never tested, do this first:
-1. Docker build and start.
-2. Hamburg collector with the real service. Its field names are not known. If it fails,
-   read them from the service and fix `internal/collect/source.go` and `zone.go`.
-   Compare 3 values with https://www.geoportal-hamburg.de/boris
-3. Niedersachsen collector with a full run (only one real record was checked).
-4. Street map in the background.
+Tested on this computer: Docker build and start, street map.
+
+Hamburg collector: works with the real service. The list `lgv_brw_zoniert_alle` holds all
+years since 2010, so we ask only for the newest year (`YearField` in `source.go`).
+6 prices were compared with the official service on 29 Dec 2026: all the same.
+A full run has about 267,000 objects. Do not rebuild while it runs: it stops the run.
+
+Loan: rule or bank offer (`budgetOf` and `calculateOffer` in `web/src/lib/calc.ts`). All
+default values with their sources are in `DEFAULT_VALUES`; the admin can change them.
+Extras: heat pump, solar, workshop.
+
+Do this first:
+1. Check that the first full Hamburg run ended with "ok" (`make status`).
+2. Niedersachsen collector with a full run (only one real record was checked).
 
 Open question for Mohammad: remove Companies and Chat for now, hide the area score,
 build Plots next?
