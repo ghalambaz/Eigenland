@@ -6,13 +6,17 @@ It starts with Hamburg. The admin can move the collection area to any place in G
 ## Run
 
 ```bash
-docker compose up --build
+make start     # build and start, also after a code change
+make collect   # collect the land values of Hamburg now
+make status    # last collector runs and number of saved values
+make logs      # follow the app log
+make stop      # stop the app, the data stays
 ```
 
 Open http://localhost:9090. The first start needs a few minutes. If port 9090 is
-used, start with `PORT=9091 docker compose up --build`.
+used, add the port to every command: `make start PORT=9091`.
 
-Stop: `Ctrl+C`. Delete everything, also the data: `docker compose down -v`.
+Delete everything, also the data: `docker compose down -v`.
 
 ## What works (phases P1 and P2)
 
