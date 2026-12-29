@@ -34,13 +34,28 @@ async function call<T>(path: string, method = 'GET', body?: unknown): Promise<T>
   return res.status === 202 || res.status === 204 ? (undefined as T) : res.json();
 }
 
-export interface Login { pinSet: boolean; loggedIn: boolean }
+export interface Login { users: { name: string; admin: boolean }[]; me: { name: string; admin: boolean; settings?: Record<string, unknown> | null } | null }
 export const getLogin = () => call<Login>('/api/login');
-export const sendPin = (pin: string) => call<Login>('/api/login', 'POST', { pin });
+export const sendLogin = (name: string, password: string) => call<Login>('/api/login', 'POST', { name, password });
+export const addUser = (name: string, password: string) => call<Login>('/api/users', 'POST', { name, password });
 export const logout = () => call<void>('/api/logout', 'POST');
+export const saveSettings = (settings: object) => call<void>('/api/settings', 'PUT', settings);
 export const getState = () => call<AppState>('/api/state');
 export const getDistricts = () => call<Districts>('/api/districts');
 export const getPlace = (lng: number, lat: number) => call<Place>(`/api/at?lng=${lng}&lat=${lat}`);
 export const saveArea = (area: { label: string; districts?: string[]; line?: [number, number][]; add?: boolean }) => call<AppState>('/api/admin/area', 'PUT', area);
 export const saveValues = (values: Values) => call<AppState>('/api/admin/values', 'PUT', values);
 export const collectNow = (source: string) => call<void>(`/api/admin/collect/${source}`, 'POST');
+export const setAdmin = (name: string, admin: boolean) => call<Login>('/api/admin/users', 'PUT', { name, admin });
+
+export interface CompanyInput { name: string; kind: 'builder' | 'bank'; area: string; price: number | null; included: string; status: string; link: string; note: string }
+export interface Company extends CompanyInput { id: number; by: string | null; mine: boolean; updatedAt: string }
+export const getCompanies = () => call<Company[]>('/api/companies');
+export const saveCompany = (data: CompanyInput, id?: number) => call<void>(id ? `/api/companies/${id}` : '/api/companies', id ? 'PUT' : 'POST', data);
+export const deleteCompany = (id: number) => call<void>(`/api/companies/${id}`, 'DELETE');
+
+export interface NoteInput { title: string; body: string; published: boolean }
+export interface Note extends NoteInput { id: number; by: string | null; mine: boolean; canDelete: boolean; updatedAt: string }
+export const getNotes = () => call<Note[]>('/api/notes');
+export const saveNote = (data: NoteInput, id?: number) => call<void>(id ? `/api/notes/${id}` : '/api/notes', id ? 'PUT' : 'POST', data);
+export const deleteNote = (id: number) => call<void>(`/api/notes/${id}`, 'DELETE');

@@ -2,7 +2,7 @@
 // real data in its own phase, or is removed after the review.
 import { useState } from 'react';
 import { Copy, Plus, Send } from 'lucide-react';
-import { articles, companies, glossary, letter, plots as samplePlots } from '../api/mock';
+import { articles, glossary, letter, plots as samplePlots } from '../api/mock';
 import { buildingCost, feePercent, money, type Finance, type Values } from '../lib/calc';
 
 const Demo = ({ children }: { children: string }) => <p className="demo-note"><b>Demo screen.</b> {children}</p>;
@@ -24,14 +24,6 @@ export function Plots({ user, finance, values }: { user: string; finance: Financ
       <div className="stat-grid"><div className="stat"><small>Asking price</small><strong>{money(p.price)}</strong></div><div className="stat"><small>Size</small><strong>{p.size} m²</strong></div></div><p>{p.note}</p>
       <p className="tiny">Your loan ({finance.loanFamilies} of {finance.houses} houses): {money(p.price * finance.loanFamilies / finance.houses * (1 + feePercent('Hamburg') / 100) + buildingCost(finance, values).sum)}</p>
       <div className="row">{['yes', 'maybe', 'no'].map(v => <button key={v} className={`btn ${p.votes[user] === v ? 'soft' : ''}`} onClick={() => setPlots(plots.map(x => x.id === p.id ? { ...x, votes: { ...x.votes, [user]: v } } : x))}>{v}</button>)}</div></div>)}</div></div>;
-}
-
-export function Companies() {
-  const [type, setType] = useState('All');
-  return <div className="content"><Demo>These companies are invented (phase P7).</Demo>
-    <div className="row" style={{ justifyContent: 'space-between' }}><h2 className="section-title">Companies and banks</h2><select className="btn" value={type} onChange={e => setType(e.target.value)}><option>All</option><option>Builder</option><option>Bank</option></select></div>
-    <div className="page-grid" style={{ marginTop: 17 }}>{companies.filter(c => type === 'All' || c.type === type).map(c => <div className="tile" key={c.id}><span className="tag">{c.type}</span><h3 style={{ marginTop: 12 }}>{c.name}</h3><p>{c.area}</p>
-      <div className="stat"><small>Price per m² · {c.date}</small><strong>{c.price ? `${money(c.price)}/m²` : 'Consultation'}</strong></div><p><b>Includes:</b> {c.included}</p><p><b>Status:</b> {c.status}</p></div>)}</div></div>;
 }
 
 export function Knowledge() {

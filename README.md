@@ -20,9 +20,8 @@ make backup                                              # saves a zip file in b
 make restore FILE=backups/eigenland-2026-12-29-180000.zip  # replaces all data
 ```
 
-Inside: collected land values, collection area, collector runs and general values.
-Not inside: the personal settings (salary, savings, house), because they are in the
-browser until the login exists (P3). On a new computer: `make start` first, then `make restore`.
+Inside: all collected data, collection area, collector runs, general values, companies, notes, users and their
+settings (also salary and savings, readable). Keep the zip file private. On a new computer: `make start` first, then `make restore`.
 
 Open http://localhost:9090. The first start needs a few minutes. If port 9090 is
 used, add the port to every command: `make start PORT=9091`.
@@ -35,11 +34,13 @@ Delete everything, also the data: `docker compose down -v`.
 - Admin: choose districts, draw a line, or take all of Germany
 - Collectors: land values (Hamburg, Niedersachsen), public transport (hvv), supermarkets,
   schools and culture (OpenStreetMap), flood risk (Hamburg, Niedersachsen)
-- Admin login with a PIN. Forgotten? `make reset-pin`
+- Companies (builders and banks) and notes, shared by all users
+- Users: everybody can add a name and a password (4 to 6 characters) on the first page. The
+  first user is the admin. Forgotten? `make reset-password NAME=Mohammad`
 - Click a place: land value, source, date and the cost of your house
-- Setup, settings and price colors (stored in the browser until the login exists)
+- Setup, settings and price colors (saved for each user)
 
-Plots, Companies, Knowledge and Chat are demo screens with sample data.
+Plots, Knowledge and Chat are demo screens with sample data.
 
 ## How it works
 

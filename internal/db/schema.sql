@@ -84,9 +84,37 @@ CREATE TABLE IF NOT EXISTS flood (
 );
 CREATE INDEX IF NOT EXISTS flood_geom ON flood USING gist (geom);
 
--- The PIN of the admin. Not part of the backup.
-CREATE TABLE IF NOT EXISTS admin_pin (
-    id   int PRIMARY KEY CHECK (id = 1),
-    salt bytea NOT NULL,
-    hash bytea NOT NULL
+-- The users of the first page. The first one is the admin.
+CREATE TABLE IF NOT EXISTS app_user (
+    id       bigserial PRIMARY KEY,
+    name     text NOT NULL,
+    salt     bytea NOT NULL,
+    hash     bytea,                         -- null = the next login sets a new password
+    admin    boolean NOT NULL DEFAULT false,
+    settings jsonb                          -- house and money settings; null = setup not done
+);
+CREATE UNIQUE INDEX IF NOT EXISTS app_user_name ON app_user (lower(name));
+
+-- Builders and banks, added by the users. All users see them.
+CREATE TABLE IF NOT EXISTS company (
+    id         bigserial PRIMARY KEY,
+    name       text NOT NULL,
+    kind       text NOT NULL,               -- builder or bank
+    area       text NOT NULL,
+    price      numeric,                     -- € per m² of house, only builders
+    included   text NOT NULL,
+    status     text NOT NULL,
+    link       text NOT NULL,
+    note       text NOT NULL,
+    created_by bigint NOT NULL,             -- app_user.id
+    updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS note (
+    id         bigserial PRIMARY KEY,
+    title      text NOT NULL,
+    body       text NOT NULL,
+    published  boolean NOT NULL,            -- false = draft, only the author sees it
+    created_by bigint NOT NULL,             -- app_user.id
+    updated_at timestamptz NOT NULL DEFAULT now()
 );

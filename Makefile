@@ -4,10 +4,10 @@ export PORT
 URL := http://localhost:$(PORT)
 
 .DEFAULT_GOAL := help
-.PHONY: help start collect status logs stop backup restore reset-pin
+.PHONY: help start collect status logs stop backup restore reset-password
 
 help: ## Show this list
-	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  make %-9s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  make %-15s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 start: ## Build and start the app (also after a code change)
 	docker compose up --build -d
@@ -32,7 +32,7 @@ logs: ## Follow the app log (stop with Ctrl+C)
 stop: ## Stop the app (your data stays)
 	docker compose stop
 
-# The backup has everything the app collected and the admin changed. The
+# The backup has everything the app collected, the admin changed and the users saved. The
 # district borders are not inside: the app creates them itself.
 DB := docker compose exec -T db
 RUNNING := SELECT count(*) FROM job WHERE status = 'running'
@@ -43,7 +43,7 @@ backup: ## Save the data to a zip file in backups/
 	if [ "$$running" != "0" ]; then echo "A collector is running. Wait until it is finished (make status), then try again."; exit 1; fi
 	@mkdir -p backups; tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
 	file=backups/eigenland-$$(date +%Y-%m-%d-%H%M%S).zip; \
-	$(DB) pg_dump -U eigenland -d eigenland --data-only -t collection_area -t zone -t job -t setting -t place -t flood > "$$tmp/eigenland.sql" && \
+	$(DB) pg_dump -U eigenland -d eigenland --data-only -t collection_area -t zone -t job -t setting -t place -t flood -t app_user -t company -t note > "$$tmp/eigenland.sql" && \
 	python3 -m zipfile -c "$$file" "$$tmp/eigenland.sql" && \
 	echo "Saved: $$file ($$(du -h "$$file" | cut -f1))"
 
@@ -55,11 +55,14 @@ restore: ## Replace the data with a backup: make restore FILE=backups/....zip
 	printf "This replaces ALL data in the app with $(FILE). Write yes to continue: "; read answer; \
 	[ "$$answer" = "yes" ] || { echo "Stopped. Nothing was changed."; exit 1; }; \
 	docker compose stop app || exit 1; \
-	{ echo "TRUNCATE collection_area, zone, job, setting, place, flood;"; cat "$$tmp/eigenland.sql"; } | \
+	tables=$$(sed -n 's/^COPY public\.\([a-z_]*\) .*/\1/p' "$$tmp/eigenland.sql" | paste -sd, -); \
+	{ echo "TRUNCATE $$tables;"; cat "$$tmp/eigenland.sql"; } | \
 		$(DB) psql -U eigenland -d eigenland -q -v ON_ERROR_STOP=1 --single-transaction > /dev/null; result=$$?; \
 	docker compose start app; \
 	if [ $$result -eq 0 ]; then echo "Restored. Reload the page in your browser."; else echo "Restore failed. Your old data is still there."; exit 1; fi
 
-reset-pin: ## Forget the admin PIN: the next login sets a new one
-	@$(DB) psql -U eigenland -d eigenland -qc "DELETE FROM admin_pin"
-	@echo "Done. Open the app, choose Mohammad and set a new PIN."
+reset-password: ## Forgot a password? make reset-password NAME=Mohammad
+	@test -n "$(NAME)" || { echo "Which user? Example: make reset-password NAME=Mohammad"; exit 1; }
+	@echo "UPDATE app_user SET hash = NULL WHERE lower(name) = lower(:'name') RETURNING name AS reset" | \
+		$(DB) psql -U eigenland -d eigenland -v name="$(NAME)"
+	@echo "If the name is in the list above: choose it in the app and enter a new password (4 to 6 characters)."

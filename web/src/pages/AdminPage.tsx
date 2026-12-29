@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import AreaEditor from '../components/AreaEditor';
-import { collectNow, saveValues, type AppState, type Districts } from '../api/client';
+import UserList from '../components/UserList';
+import { collectNow, saveValues, type AppState, type Districts, type Login } from '../api/client';
 import { SH_MAP } from './MapPage';
 import { BROKER_PERCENT, feePercent, NOTARY_PERCENT, PURCHASE_TAX, type Values } from '../lib/calc';
 
@@ -15,10 +16,11 @@ const FIELDS: [keyof Values, string][] = [
 ];
 const time = (text: string | null) => text ? new Date(text).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'never';
 
-export default function AdminPage({ state, districts, values, onState }: { state: AppState; districts: Districts; values: Values; onState: (s?: AppState) => void }) {
+export default function AdminPage({ login, onLogin, state, districts, values, onState }: { login: Login; onLogin: (login: Login) => void; state: AppState; districts: Districts; values: Values; onState: (s?: AppState) => void }) {
   const [tab, setTab] = useState('Areas'), [form, setForm] = useState(values), [message, setMessage] = useState('');
   return <div className="content">
-    <div className="row" style={{ marginBottom: 17 }}>{['Areas', 'Data sources', 'General values'].map(t => <button key={t} className={`btn ${tab === t ? 'soft' : ''}`} onClick={() => { setTab(t); setMessage(''); setForm(values); }}>{t}</button>)}</div>
+    <div className="row" style={{ marginBottom: 17 }}>{['Areas', 'Data sources', 'General values', 'Users'].map(t => <button key={t} className={`btn ${tab === t ? 'soft' : ''}`} onClick={() => { setTab(t); setMessage(''); setForm(values); }}>{t}</button>)}</div>
+    {tab === 'Users' && <UserList login={login} onLogin={onLogin} />}
     {tab === 'Areas' && <AreaEditor state={state} districts={districts} onSaved={onState} />}
     {tab === 'Data sources' && <div className="tile"><h2 className="section-title">Data sources</h2>
       <p>The app collects again once a month, and directly after you change the area.</p>

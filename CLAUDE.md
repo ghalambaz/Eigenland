@@ -21,15 +21,16 @@ The full plan (phases P0-P9) is in Notion: "Grund — Land Finder by Building" (
 - In Go code, explain each short variable name where it is declared: `wg // wg = wait group`
 - Never invent a number. If there is no data, show "No data". Show source and date.
 - No scraping of ImmoScout24. Use official open data.
-- The PIN protects only the admin changes (area, general values). Reading needs no login and
-  the personal settings are in the browser, so the app must still listen only on 127.0.0.1.
+- Users log in with a short password (4-6 characters, Mohammad's wish). Everybody can add a user
+  and the map can be read without a login, so the app must still listen only on 127.0.0.1.
 - Never store land values of Schleswig-Holstein: copying needs a written permission.
 
 ## State (29 Dec 2026)
 
 Done: P1 and P2 (map, collection area, land values), setup with separate or shared
 loans, cost calculation, pros/cons/tips (`web/src/lib/guide.ts`).
-Demo screens with sample data: Plots, Companies, Knowledge, Chat.
+Companies, notes and users with own settings are real and in the database.
+Demo screens with sample data: Plots, Knowledge, Chat.
 
 Tested on this computer: Docker build and start, street map.
 
@@ -55,4 +56,4 @@ Do this first:
    with hvv.de and one flood area with the official map.
 2. Mohammad drew an area on 29 Dec 2026 that replaced Hamburg. He must add Hamburg again.
 
-Open question for Mohammad: remove Companies and Chat for now, build the area score or Plots next?
+Open question for Mohammad: remove Chat for now, build the area score or Plots next?

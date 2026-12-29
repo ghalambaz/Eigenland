@@ -7,7 +7,7 @@ import { budgetOf, buildingCost, money, type Finance, type Values } from '../lib
 
 const TITLES = ['How many houses are you planning?', 'Who applies for the loan?', 'Income and savings', 'Your house', 'Your estimate'];
 
-export default function Wizard({ initial, values, onDone }: { initial: Finance; values: Values; onDone: (f: Finance) => void }) {
+export default function Wizard({ initial, values, error, onDone }: { initial: Finance; values: Values; error: string; onDone: (f: Finance) => void }) {
   const [step, setStep] = useState(0), [f, setF] = useState(initial);
   const set = (part: Partial<Finance>) => setF({ ...f, ...part });
   const budget = budgetOf(f, values), building = buildingCost(f, values), left = budget.budget - building.sum;
@@ -36,6 +36,7 @@ export default function Wizard({ initial, values, onDone }: { initial: Finance; 
       <div className="stat"><small>Building {houseCount(f.loanFamilies)}, without land</small><strong>{money(building.sum)}</strong></div><div className="stat"><small>{left >= 0 ? 'Left for land and fees' : 'Missing before land'}</small><strong>{money(Math.abs(left))}</strong></div></div>
       <p className="tiny">An estimate, not a bank offer. The map shows what is realistic in each area.</p></>}
     {(step === 2 || step === 3) && <div className="livebar"><b>Budget {money(budget.budget)}</b><span>Building {houseCount(f.loanFamilies)}, without land: {money(building.sum)}</span></div>}
+    {error && <p className="tag warn">{error}</p>}
     <div className="wizard-footer"><button className="btn" disabled={step === 0} onClick={() => setStep(step - 1)}><ArrowLeft size={15} />Back</button>
       <button className="btn primary" onClick={() => step === 4 ? onDone(f) : setStep(step + 1)}>{step === 4 ? 'Show on map' : 'Next'}<ArrowRight size={15} /></button></div>
   </div></div>;

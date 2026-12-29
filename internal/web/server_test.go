@@ -1,6 +1,7 @@
 package web
 
 import (
+	"database/sql"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -28,7 +29,7 @@ func TestAPI(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer conn.Close()
-	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area, setting, place, flood, admin_pin;
+	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area, setting, place, flood, app_user, company, note;
 		INSERT INTO collection_area SELECT 1, name, geom, with_margin(geom) FROM district WHERE id = 'DE600';
 		INSERT INTO zone (source, ext_id, state, name, value, kind, job_id, geom) VALUES
 		('hamburg', 'big', 'Hamburg', 'Big', 900, 'flat', 1, ST_Multi(ST_MakeEnvelope(10.1, 53.5, 10.2, 53.65, 4326))),
@@ -85,22 +86,36 @@ func TestAPI(t *testing.T) {
 		t.Fatal(place["flood"])
 	}
 
-	// Without the PIN nobody can change the area. The first login sets the PIN.
+	// Without a login nobody can change something. The first user is the admin.
 	call("PUT", "/api/admin/area", `{"label":"München","districts":["DE212"]}`, 401)
-	call("PUT", "/api/admin/values", `{}`, 401)
-	if state := call("GET", "/api/login", "", 200); state["pinSet"] != false || state["loggedIn"] != false {
-		t.Fatal(state)
+	call("PUT", "/api/settings", `{}`, 401)
+	call("POST", "/api/users", `{"name":"Mohammad","password":"abc"}`, 400)
+	call("POST", "/api/users", `{"name":"Mohammad","password":"abcdefg"}`, 400)
+	call("POST", "/api/users", `{"name":"<b>","password":"abcd"}`, 400)
+	call("POST", "/api/users", `{"name":" Mohammad ","password":"ab-c1"}`, 200)
+	admin := cookie
+	call("PUT", "/api/settings", `[1]`, 400)
+	call("PUT", "/api/settings", `{"houseSize":140}`, 204)
+	call("POST", "/api/users", `{"name":"mohammad","password":"other"}`, 409)
+	call("POST", "/api/users", `{"name":"علی رضا","password":"رمزمن"}`, 200)
+	friend := call("GET", "/api/login", "", 200)
+	me := friend["me"].(map[string]any)
+	if len(friend["users"].([]any)) != 2 || me["name"] != "علی رضا" || me["admin"] != false || me["settings"] != nil {
+		t.Fatal(friend)
 	}
-	call("POST", "/api/login", `{"pin":"12"}`, 400)
-	call("POST", "/api/login", `{"pin":"8642"}`, 200)
-	if state := call("GET", "/api/login", "", 200); state["pinSet"] != true || state["loggedIn"] != true {
-		t.Fatal(state)
+	if text, _ := json.Marshal(friend["users"]); strings.Contains(string(text), "houseSize") {
+		t.Fatal("a user can see the settings of another user")
 	}
-	mine := cookie
-	cookie = &http.Cookie{Name: cookieName, Value: "guess"}
-	call("PUT", "/api/admin/values", `{}`, 401)
-	call("POST", "/api/login", `{"pin":"1111"}`, 403)
-	cookie = mine
+	call("PUT", "/api/admin/values", `{}`, 403)
+	call("POST", "/api/login", `{"name":"Mohammad","password":"wrong"}`, 403)
+	call("POST", "/api/login", `{"name":"nobody","password":"wrong"}`, 403)
+	back := call("POST", "/api/login", `{"name":"Mohammad","password":"ab-c1"}`, 200)
+	if back["me"].(map[string]any)["settings"].(map[string]any)["houseSize"] != 140.0 {
+		t.Fatal(back)
+	}
+	cookie = admin
+	testShared(t, conn, call, &cookie)
+	cookie = admin
 
 	if n := len(call("GET", "/api/districts", "", 200)["features"].([]any)); n != 400 {
 		t.Fatal(n)
@@ -143,13 +158,19 @@ func TestAPI(t *testing.T) {
 		t.Fatal(state["values"])
 	}
 
-	for range 4 { // together with the wrong PIN above: 5 failures
-		call("POST", "/api/login", `{"pin":"1111"}`, 403)
-		call("GET", "/api/login", "", 200)
+	for range 5 {
+		call("POST", "/api/login", `{"name":"Mohammad","password":"wrong"}`, 403)
 	}
-	call("POST", "/api/login", `{"pin":"8642"}`, 429)
+	call("POST", "/api/login", `{"name":"Mohammad","password":"ab-c1"}`, 429)
+	call("POST", "/api/login", `{"name":"علی رضا","password":"رمزمن"}`, 200)                       // the lock is only for one user
+	if _, err := conn.Exec(`UPDATE app_user SET hash = NULL WHERE name = 'علی رضا'`); err != nil { // make reset-password
+		t.Fatal(err)
+	}
+	call("POST", "/api/login", `{"name":"علی رضا","password":"new1"}`, 200)
+	call("POST", "/api/login", `{"name":"علی رضا","password":"new2"}`, 403)
+	cookie = admin
 	call("POST", "/api/logout", "", 204)
-	cookie = mine // an old cookie is worthless after the logout
+	cookie = admin // an old cookie is worthless after the logout
 	call("PUT", "/api/admin/values", `{}`, 401)
 
 	w := httptest.NewRecorder()
@@ -158,5 +179,62 @@ func TestAPI(t *testing.T) {
 	handler.ServeHTTP(w, r)
 	if w.Code != http.StatusForbidden {
 		t.Fatal("another website could change data:", w.Code)
+	}
+}
+
+// Companies, notes and admin rights. At the start the cookie belongs to the admin.
+func testShared(t *testing.T, conn *sql.DB, call func(method, path, body string, wantCode int) map[string]any, cookie **http.Cookie) {
+	t.Helper()
+	admin := *cookie
+	login := func(name, password string) *http.Cookie {
+		call("POST", "/api/login", `{"name":"`+name+`","password":"`+password+`"}`, 200)
+		return *cookie
+	}
+	friend := login("علی رضا", "رمزمن")
+	// list reads a list as text, because call returns only objects.
+	list := func(path string) string {
+		var text string
+		query := map[string]string{"company": "SELECT coalesce(string_agg(name || status, ','), '') FROM company", "note": "SELECT coalesce(string_agg(title, ','), '') FROM note"}[path]
+		if err := conn.QueryRow(query).Scan(&text); err != nil {
+			t.Fatal(err)
+		}
+		return text
+	}
+	good := `{"name":"Haus AG","kind":"builder","area":"","price":3100,"included":"","status":"Contacted","link":"https://example.com","note":""}`
+	call("POST", "/api/companies", strings.Replace(good, "https://example.com", "javascript:alert(1)", 1), 400)
+	call("POST", "/api/companies", strings.Replace(good, "builder", "shop", 1), 400)
+	call("POST", "/api/companies", good, 204)
+	call("POST", "/api/notes", `{"title":" ","body":"","published":true}`, 400)
+	call("POST", "/api/notes", `{"title":"Secret draft","body":"x","published":false}`, 204)
+	var companyID, noteID string
+	if err := conn.QueryRow(`SELECT (SELECT id FROM company), (SELECT id FROM note)`).Scan(&companyID, &noteID); err != nil {
+		t.Fatal(err)
+	}
+
+	// A third user is not the owner and not an admin.
+	call("POST", "/api/users", `{"name":"Third","password":"1234"}`, 200)
+	call("PUT", "/api/companies/"+companyID, good, 404)
+	call("DELETE", "/api/companies/"+companyID, "", 404)
+	call("PUT", "/api/notes/"+noteID, `{"title":"hacked","body":"","published":true}`, 404)
+	call("PUT", "/api/admin/users", `{"name":"Third","admin":true}`, 403)
+
+	*cookie = admin
+	call("PUT", "/api/companies/"+companyID, strings.Replace(good, "Contacted", "Chosen", 1), 204) // the admin may
+	call("DELETE", "/api/notes/"+noteID, "", 404)                                                  // but a draft is private
+	if list("company") != "Haus AGChosen" || list("note") != "Secret draft" {
+		t.Fatal(list("company"), list("note"))
+	}
+	*cookie = friend
+	call("PUT", "/api/notes/"+noteID, `{"title":"Public","body":"## Hi","published":true}`, 204)
+	*cookie = admin
+	call("PUT", "/api/notes/"+noteID, `{"title":"hacked","body":"","published":true}`, 404) // only the author writes
+	call("DELETE", "/api/notes/"+noteID, "", 204)
+
+	call("PUT", "/api/admin/users", `{"name":"Mohammad","admin":false}`, 409) // the last admin
+	call("PUT", "/api/admin/users", `{"name":"Third","admin":true}`, 200)
+	call("PUT", "/api/admin/users", `{"name":"Mohammad","admin":false}`, 200)
+	call("PUT", "/api/admin/values", `{}`, 403)
+	if _, err := conn.Exec(`UPDATE app_user SET admin = (name = 'Mohammad'); DELETE FROM app_user WHERE name = 'Third'`); err != nil {
+		t.Fatal(err)
 	}
 }

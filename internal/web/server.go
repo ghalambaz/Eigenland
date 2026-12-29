@@ -22,11 +22,11 @@ type Server struct {
 	collector *collect.Collector
 	ui        fs.FS
 	jobs      context.Context // lives as long as the app, not as one request
-	login     login
+	logins    logins
 }
 
 func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.FS) http.Handler {
-	s := &Server{db: db, collector: collector, ui: ui, jobs: jobs, login: login{sessions: map[string]time.Time{}}}
+	s := &Server{db: db, collector: collector, ui: ui, jobs: jobs, logins: newLogins()}
 	mux := http.NewServeMux() // mux = multiplexer, the router
 	mux.HandleFunc("GET /health", s.health)
 	mux.HandleFunc("GET /api/districts", s.districts)
@@ -38,7 +38,18 @@ func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.F
 	mux.HandleFunc("GET /api/login", s.loginState)
 	mux.HandleFunc("POST /api/login", s.doLogin)
 	mux.HandleFunc("POST /api/logout", s.doLogout)
-	// No PIN here: "make collect" uses it, and it only starts a download.
+	mux.HandleFunc("POST /api/users", s.addUser)
+	mux.HandleFunc("PUT /api/settings", s.needs(false, s.saveSettings))
+	mux.HandleFunc("PUT /api/admin/users", s.needs(true, s.setAdmin))
+	mux.HandleFunc("GET /api/companies", s.needs(false, s.companies))
+	mux.HandleFunc("POST /api/companies", s.needs(false, s.saveCompany))
+	mux.HandleFunc("PUT /api/companies/{id}", s.needs(false, s.saveCompany))
+	mux.HandleFunc("DELETE /api/companies/{id}", s.needs(false, s.deleteCompany))
+	mux.HandleFunc("GET /api/notes", s.needs(false, s.notes))
+	mux.HandleFunc("POST /api/notes", s.needs(false, s.saveNote))
+	mux.HandleFunc("PUT /api/notes/{id}", s.needs(false, s.saveNote))
+	mux.HandleFunc("DELETE /api/notes/{id}", s.needs(false, s.deleteNote))
+	// No login here: "make collect" uses it, and it only starts a download.
 	mux.HandleFunc("POST /api/admin/collect/{source}", s.collect)
 	mux.HandleFunc("GET /", s.page)
 	return sameSite(mux)
