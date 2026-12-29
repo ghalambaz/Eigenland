@@ -69,6 +69,22 @@ func TestAPI(t *testing.T) {
 	call("GET", "/api/tiles/10/540/330", "", 200)
 	call("GET", "/api/tiles/99/0/0", "", 400)
 
+	// Add Stade (as a district), then a drawn line: Hamburg and its zones stay.
+	stade := "/api/at?lng=9.35&lat=53.55"
+	if call("GET", stade, "", 200)["inside"] != false {
+		t.Fatal("Stade must be outside at the start")
+	}
+	call("PUT", "/api/admin/area", `{"label":"Hamburg + Stade","districts":["DE939"],"add":true}`, 200)
+	call("PUT", "/api/admin/area", `{"label":"Hamburg + more","line":[[12.2,51.2],[12.6,51.2],[12.6,51.5],[12.2,51.5]],"add":true}`, 200)
+	for _, path := range []string{stade, "/api/at?lng=12.4&lat=51.35", "/api/at?lng=10.15&lat=53.6"} {
+		if call("GET", path, "", 200)["inside"] != true {
+			t.Fatal("must be inside after adding:", path)
+		}
+	}
+	if zones := call("GET", "/api/at?lng=10.15&lat=53.6", "", 200)["zones"].([]any); len(zones) != 2 {
+		t.Fatal("adding an area must keep the old zones", zones)
+	}
+
 	// Move to Munich: old zones go away, and the missing source is shown.
 	state = call("PUT", "/api/admin/area", `{"label":"München","districts":["DE212"]}`, 200)
 	if missing := state["missingStates"].([]any); len(missing) != 1 || missing[0] != "Bayern" {

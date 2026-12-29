@@ -257,11 +257,13 @@ func readJSON(w http.ResponseWriter, r *http.Request, into any) bool {
 }
 
 // saveArea sets the collection area from district ids or from a drawn line.
+// With "add" the new part is joined to the current area.
 func (s *Server) saveArea(w http.ResponseWriter, r *http.Request) {
 	var in struct { // in = input
 		Label     string       `json:"label"`
 		Districts []string     `json:"districts"`
 		Line      [][2]float64 `json:"line"`
+		Add       bool         `json:"add"`
 	}
 	if !readJSON(w, r, &in) {
 		return
@@ -286,6 +288,11 @@ func (s *Server) saveArea(w http.ResponseWriter, r *http.Request) {
 	} else {
 		arg = in.Districts
 	}
+	geom := "s.g" // geom = geometry
+	if in.Add {
+		geom = "ST_Union(collection_area.geom, s.g)"
+		collectGeom = "ST_Multi(ST_CollectionExtract(ST_Union(collection_area.collect_geom, " + collectGeom + "), 3))"
+	}
 	argJSON, err := json.Marshal(arg)
 	if err != nil {
 		fail(w, http.StatusBadRequest, "could not read the area", err)
@@ -299,7 +306,7 @@ func (s *Server) saveArea(w http.ResponseWriter, r *http.Request) {
 	defer tx.Rollback()
 	res, err := tx.ExecContext(r.Context(), `
 		UPDATE collection_area SET label = $1, updated_at = now(),
-			geom = ST_Multi(ST_CollectionExtract(s.g, 3)), collect_geom = `+collectGeom+`
+			geom = ST_Multi(ST_CollectionExtract(`+geom+`, 3)), collect_geom = `+collectGeom+`
 		FROM (`+shape+`) s
 		WHERE id = 1 AND s.g IS NOT NULL AND NOT ST_IsEmpty(ST_CollectionExtract(s.g, 3))`, in.Label, string(argJSON))
 	if err != nil {

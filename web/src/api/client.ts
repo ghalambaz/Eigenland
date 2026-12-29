@@ -32,6 +32,6 @@ async function call<T>(path: string, method = 'GET', body?: unknown): Promise<T>
 export const getState = () => call<AppState>('/api/state');
 export const getDistricts = () => call<Districts>('/api/districts');
 export const getPlace = (lng: number, lat: number) => call<Place>(`/api/at?lng=${lng}&lat=${lat}`);
-export const saveArea = (area: { label: string; districts?: string[]; line?: [number, number][] }) => call<AppState>('/api/admin/area', 'PUT', area);
+export const saveArea = (area: { label: string; districts?: string[]; line?: [number, number][]; add?: boolean }) => call<AppState>('/api/admin/area', 'PUT', area);
 export const saveValues = (values: Values) => call<AppState>('/api/admin/values', 'PUT', values);
 export const collectNow = (source: string) => call<void>(`/api/admin/collect/${source}`, 'POST');
