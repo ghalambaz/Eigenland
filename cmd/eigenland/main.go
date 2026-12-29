@@ -44,7 +44,7 @@ func run() error {
 	go collector.Run(ctx)
 
 	server := &http.Server{
-		Addr:              env("LISTEN", "127.0.0.1:8080"),
+		Addr:              env("LISTEN", "127.0.0.1:9090"),
 		Handler:           web.New(ctx, conn, collector, os.DirFS(env("UI_DIR", "web/dist"))),
 		ReadHeaderTimeout: 10 * time.Second,
 	}

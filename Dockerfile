@@ -18,5 +18,5 @@ RUN apk add --no-cache ca-certificates && adduser -D eigenland
 USER eigenland
 COPY --from=app /eigenland /eigenland
 COPY --from=ui /ui/dist /ui
-ENV UI_DIR=/ui LISTEN=0.0.0.0:8080
+ENV UI_DIR=/ui LISTEN=0.0.0.0:9090
 CMD ["/eigenland"]

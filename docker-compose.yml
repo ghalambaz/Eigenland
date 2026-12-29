@@ -17,7 +17,7 @@ services:
       DATABASE_URL: postgres://eigenland:eigenland@db:5432/eigenland?sslmode=disable
     ports:
       # Only this computer can open the app. There is no login yet (P3).
-      - "127.0.0.1:${PORT:-8080}:8080"
+      - "127.0.0.1:${PORT:-9090}:9090"
     depends_on:
       - db
     restart: unless-stopped

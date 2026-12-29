@@ -9,8 +9,8 @@ It starts with Hamburg. The admin can move the collection area to any place in G
 docker compose up --build
 ```
 
-Open http://localhost:8080. The first start needs a few minutes. If port 8080 is
-used, start with `PORT=8090 docker compose up --build`.
+Open http://localhost:9090. The first start needs a few minutes. If port 9090 is
+used, start with `PORT=9091 docker compose up --build`.
 
 Stop: `Ctrl+C`. Delete everything, also the data: `docker compose down -v`.
 
@@ -51,7 +51,7 @@ field names, add them to `ToZone` in `zone.go`.
 ```bash
 docker run --rm -d --name eigenland-dev-db -p 127.0.0.1:5432:5432 \
   -e POSTGRES_USER=eigenland -e POSTGRES_PASSWORD=eigenland -e POSTGRES_DB=eigenland postgis/postgis:16-3.4
-go run ./cmd/eigenland                  # API on http://127.0.0.1:8080
+go run ./cmd/eigenland                  # API on http://127.0.0.1:9090
 cd web && npm install && npm run dev  # UI on http://localhost:5173
 ```
 
