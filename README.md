@@ -13,6 +13,17 @@ make logs      # follow the app log
 make stop      # stop the app, the data stays
 ```
 
+### Backup
+
+```bash
+make backup                                              # saves a zip file in backups/
+make restore FILE=backups/eigenland-2026-12-29-180000.zip  # replaces all data
+```
+
+Inside: collected land values, collection area, collector runs and general values.
+Not inside: the personal settings (salary, savings, house), because they are in the
+browser until the login exists (P3). On a new computer: `make start` first, then `make restore`.
+
 Open http://localhost:9090. The first start needs a few minutes. If port 9090 is
 used, add the port to every command: `make start PORT=9091`.
 

@@ -4,7 +4,7 @@ export PORT
 URL := http://localhost:$(PORT)
 
 .DEFAULT_GOAL := help
-.PHONY: help start collect status logs stop
+.PHONY: help start collect status logs stop backup restore
 
 help: ## Show this list
 	@awk -F ':.*## ' '/^[a-z]+:.*## / {printf "  make %-9s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -30,3 +30,31 @@ logs: ## Follow the app log (stop with Ctrl+C)
 
 stop: ## Stop the app (your data stays)
 	docker compose stop
+
+# The backup has everything the app collected and the admin changed. The
+# district borders are not inside: the app creates them itself.
+DB := docker compose exec -T db
+RUNNING := SELECT count(*) FROM job WHERE status = 'running'
+
+backup: ## Save the data to a zip file in backups/
+	@command -v python3 >/dev/null || { echo "Please install python3 first."; exit 1; }
+	@running=$$($(DB) psql -U eigenland -d eigenland -tAc "$(RUNNING)") || exit 1; \
+	if [ "$$running" != "0" ]; then echo "A collector is running. Wait until it is finished (make status), then try again."; exit 1; fi
+	@mkdir -p backups; tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
+	file=backups/eigenland-$$(date +%Y-%m-%d-%H%M%S).zip; \
+	$(DB) pg_dump -U eigenland -d eigenland --data-only -t collection_area -t zone -t job -t setting > "$$tmp/eigenland.sql" && \
+	python3 -m zipfile -c "$$file" "$$tmp/eigenland.sql" && \
+	echo "Saved: $$file ($$(du -h "$$file" | cut -f1))"
+
+restore: ## Replace the data with a backup: make restore FILE=backups/....zip
+	@test -f "$(FILE)" || { echo "Which file? Example: make restore FILE=backups/eigenland-2026-12-29-180000.zip"; ls backups/*.zip 2>/dev/null; exit 1; }
+	@command -v python3 >/dev/null || { echo "Please install python3 first."; exit 1; }
+	@tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
+	python3 -m zipfile -e "$(FILE)" "$$tmp" 2>/dev/null && test -s "$$tmp/eigenland.sql" || { echo "This is not an Eigenland backup."; exit 1; }; \
+	printf "This replaces ALL data in the app with $(FILE). Write yes to continue: "; read answer; \
+	[ "$$answer" = "yes" ] || { echo "Stopped. Nothing was changed."; exit 1; }; \
+	docker compose stop app || exit 1; \
+	{ echo "TRUNCATE collection_area, zone, job, setting;"; cat "$$tmp/eigenland.sql"; } | \
+		$(DB) psql -U eigenland -d eigenland -q -v ON_ERROR_STOP=1 --single-transaction > /dev/null; result=$$?; \
+	docker compose start app; \
+	if [ $$result -eq 0 ]; then echo "Restored. Reload the page in your browser."; else echo "Restore failed. Your old data is still there."; exit 1; fi
