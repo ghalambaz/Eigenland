@@ -32,3 +32,4 @@ input[type=range]{accent-color:#27745b}.tile>p,.note{margin:6px 0 14px}.panel .t
 .story-card{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid #e5e9e5;padding:24px 0;color:inherit}.story-card h3{font:700 21px Manrope,sans-serif;margin:11px 0 6px;overflow-wrap:anywhere}.story-card p{font:16px/1.6 Georgia,serif;color:#66736b;margin:0}.story-card:hover h3{color:#27745b}
 .write-title,.write-body{display:block;width:100%;border:0;background:none;outline:none;color:inherit}.write-title{font:800 36px/1.2 Manrope,sans-serif;letter-spacing:-1px;margin:16px 0}.write-body{font:18px/1.75 Georgia,serif;min-height:320px;resize:none;overflow:hidden}.tools{margin-top:20px;padding-bottom:12px;border-bottom:1px solid #e5e9e5}
 @media(max-width:720px){.mobile-bottom button span{font-size:8px}}
+.story-text ul{list-style:disc;margin:0 0 20px;padding-inline-start:26px}.tile a,.note a{color:#27745b;font-weight:600;text-decoration:underline}
