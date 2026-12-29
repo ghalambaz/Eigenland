@@ -1,8 +1,70 @@
-import {useEffect,useRef} from 'react'; import maplibregl,{Map as MLMap} from 'maplibre-gl'; import type {Area} from '../api/mock';
-export default function MapView({areas,mode,selected,onSelect}:{areas:Area[];mode:'price'|'area';selected:string|null;onSelect:(id:string)=>void}){
- const ref=useRef<HTMLDivElement>(null),map=useRef<MLMap|null>(null),latest=useRef({areas,mode,selected,onSelect});latest.current={areas,mode,selected,onSelect};
- useEffect(()=>{if(!ref.current||map.current)return;const m=new maplibregl.Map({container:ref.current,style:'https://tiles.openfreemap.org/styles/positron',center:[10.02,53.56],zoom:9.4,attributionControl:true});map.current=m;m.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
- m.on('load',()=>{const make=()=>({type:'FeatureCollection' as const,features:latest.current.areas.map(a=>({type:'Feature' as const,properties:{id:a.id,name:a.name,score:latest.current.mode==='price'?Math.min(100,Math.round(100*a.value/700)):a.areaScore},geometry:{type:'Polygon' as const,coordinates:[[[a.lng-.035,a.lat-.021],[a.lng+.035,a.lat-.021],[a.lng+.035,a.lat+.021],[a.lng-.035,a.lat+.021],[a.lng-.035,a.lat-.021]]]}}))});m.addSource('areas',{type:'geojson',data:make()});m.addLayer({id:'area-fill',type:'fill',source:'areas',paint:{'fill-color':['interpolate',['linear'],['get','score'],0,'#d75a55',50,'#d75a55',75,'#e7bd54',100,'#4c9a70'],'fill-opacity':.43}});m.addLayer({id:'area-line',type:'line',source:'areas',paint:{'line-color':['case',['==',['get','id'],latest.current.selected],'#24302c','#ffffff'],'line-width':['case',['==',['get','id'],latest.current.selected],3,1.3]}});m.addLayer({id:'area-label',type:'symbol',source:'areas',layout:{'text-field':['concat',['get','name'],'\\n',['to-string',['get','score']]],'text-size':11,'text-font':['Open Sans Regular']},paint:{'text-color':'#26332e','text-halo-color':'#fff','text-halo-width':1.5}});m.on('click','area-fill',e=>{const id=e.features?.[0]?.properties?.id;if(id)latest.current.onSelect(id)});m.on('mouseenter','area-fill',()=>m.getCanvas().style.cursor='pointer');m.on('mouseleave','area-fill',()=>m.getCanvas().style.cursor='');});
- return()=>{m.remove();map.current=null}},[]);
- useEffect(()=>{const m=map.current;if(!m?.getSource('areas'))return;const src=m.getSource('areas') as maplibregl.GeoJSONSource;src.setData({type:'FeatureCollection',features:areas.map(a=>({type:'Feature',properties:{id:a.id,name:a.name,score:mode==='price'?Math.min(100,Math.round(100*a.value/700)):a.areaScore},geometry:{type:'Polygon',coordinates:[[[a.lng-.035,a.lat-.021],[a.lng+.035,a.lat-.021],[a.lng+.035,a.lat+.021],[a.lng-.035,a.lat+.021],[a.lng-.035,a.lat-.021]]]}}))});if(m.getLayer('area-line'))m.setPaintProperty('area-line','line-color',['case',['==',['get','id'],selected],'#24302c','#ffffff']);},[areas,mode,selected]);
- return <div ref={ref} className="map-canvas" aria-label="Interactive map of Hamburg districts"/>}
+import { useEffect, useRef, useState } from 'react';
+import maplibregl, { Map as MLMap, type ExpressionSpecification, type GeoJSONSource, type VectorTileSource } from 'maplibre-gl';
+import type { AppState, Districts } from '../api/client';
+import { budgetOf, buildingCost, landFactor, PURCHASE_TAX, type Finance, type Values } from '../lib/calc';
+import { firstLabel, loadBasemap } from '../lib/basemap';
+
+// The same formula as calculate(), but as a map expression: budget / total × 100.
+function scoreColor(finance: Finance, values: Values): ExpressionSpecification {
+  const factor = ['match', ['get', 'state'],
+    ...Object.keys(PURCHASE_TAX).flatMap(state => [state, landFactor(finance, values, state)]), 0];
+  const total = ['+', ['*', ['get', 'value'], factor], buildingCost(finance, values).sum];
+  return ['interpolate', ['linear'], ['/', ['*', 100, budgetOf(finance, values).budget], total],
+    50, '#d75a55', 75, '#e7bd54', 100, '#4c9a70'] as unknown as ExpressionSpecification;
+}
+const NO_DATA = '#aab2ad';
+
+export default function MapView({ state, districts, finance, values, selected, onPick }: {
+  state: AppState; districts: Districts; finance: Finance; values: Values; selected: string | null; onPick: (lng: number, lat: number) => void;
+}) {
+  const box = useRef<HTMLDivElement>(null), pick = useRef(onPick);
+  pick.current = onPick;
+  const [map, setMap] = useState<MLMap | null>(null);
+  const start = useRef(state);
+
+  useEffect(() => {
+    let made: MLMap | undefined, closed = false;
+    loadBasemap().then(style => {
+      if (closed || !box.current) return;
+      const m = made = new maplibregl.Map({ container: box.current, style, bounds: start.current.area.bounds, fitBoundsOptions: { padding: 25 }, maxBounds: [-25, 38, 45, 64], attributionControl: false });
+      m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: ['Borders © EuroGeographics', ...start.current.sources.filter(s => s.inArea).map(s => s.attribution)] }));
+      m.on('load', () => {
+        const below = firstLabel(m);
+        const none = { type: 'FeatureCollection' as const, features: [] };
+        m.addSource('districts', { type: 'geojson', data: none });
+        m.addSource('area', { type: 'geojson', data: none });
+        m.addSource('zones', { type: 'vector', tiles: [`${location.origin}/api/tiles/{z}/{x}/{y}`], minzoom: 8, maxzoom: 14 });
+        // Far away: one color per district. Close: one color per zone.
+        m.addLayer({ id: 'outside', type: 'fill', source: 'districts', filter: ['!', ['get', 'active']], paint: { 'fill-color': '#7d8781', 'fill-opacity': .22 } }, below);
+        m.addLayer({ id: 'district-fill', type: 'fill', source: 'districts', maxzoom: 8, filter: ['get', 'active'], paint: { 'fill-opacity': .55 } }, below);
+        m.addLayer({ id: 'zone-fill', type: 'fill', source: 'zones', 'source-layer': 'zones', minzoom: 8, paint: { 'fill-opacity': .55 } }, below);
+        m.addLayer({ id: 'zone-line', type: 'line', source: 'zones', 'source-layer': 'zones', minzoom: 11, paint: { 'line-color': '#fff', 'line-width': 1 } }, below);
+        m.addLayer({ id: 'district-line', type: 'line', source: 'districts', paint: { 'line-color': '#fff', 'line-width': .8 } }, below);
+        m.addLayer({ id: 'area-line', type: 'line', source: 'area', paint: { 'line-color': '#27745b', 'line-width': 2.5 } }, below);
+        m.addLayer({ id: 'zone-selected', type: 'line', source: 'zones', 'source-layer': 'zones', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': '#24302c', 'line-width': 3 } });
+        m.on('click', e => pick.current(e.lngLat.lng, e.lngLat.lat));
+        m.getCanvas().style.cursor = 'pointer';
+        setMap(m);
+      });
+    });
+    return () => { closed = true; made?.remove(); setMap(null); };
+  }, []);
+
+  useEffect(() => { (map?.getSource('districts') as GeoJSONSource | undefined)?.setData(districts); }, [map, districts]);
+  useEffect(() => { (map?.getSource('area') as GeoJSONSource | undefined)?.setData(state.area.geometry); }, [map, state.area.geometry]);
+  // New data on the server: change the address, so the map loads the tiles again.
+  const version = state.area.updatedAt + state.sources.map(s => s.lastOk).join();
+  useEffect(() => {
+    (map?.getSource('zones') as VectorTileSource | undefined)?.setTiles([`${location.origin}/api/tiles/{z}/{x}/{y}?v=${encodeURIComponent(version)}`]);
+  }, [map, version]);
+  useEffect(() => {
+    if (!map) return;
+    const color = scoreColor(finance, values);
+    map.setPaintProperty('zone-fill', 'fill-color', color);
+    map.setPaintProperty('district-fill', 'fill-color', ['case', ['==', ['get', 'value'], null], NO_DATA, color]);
+  }, [map, finance, values]);
+  useEffect(() => { map?.setFilter('zone-selected', ['==', ['get', 'id'], selected ?? '']); }, [map, selected]);
+
+  return <div ref={box} className="map-canvas" aria-label={`Map of ${state.area.label}`} />;
+}

@@ -1,0 +1,193 @@
+package collect
+
+import (
+	"bytes"
+	"context"
+	"encoding/xml"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"regexp"
+	"sort"
+	"strings"
+	"time"
+)
+
+// Source is one land value service of one German state. The services are WFS:
+// an HTTP API where you ask for all map objects inside a rectangle.
+//
+// To add a state: add one Source here. The core does not change.
+type Source struct {
+	Key         string `json:"key"`
+	State       string `json:"state"`
+	Title       string `json:"title"`
+	Attribution string `json:"attribution"` // the licence says we must show this
+	URL         string `json:"-"`
+	Type        string `json:"-"` // name of the list to read; empty = find it, see findTypes
+	NewestOnly  bool   `json:"-"` // the service also returns old years
+}
+
+var Sources = []Source{
+	{
+		Key: "hamburg", State: "Hamburg", Title: "Land values Hamburg (BORIS.HH)",
+		Attribution: "Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung, dl-de/by-2-0",
+		URL:         "https://geodienste.hamburg.de/HH_WFS_Bodenrichtwerte",
+		NewestOnly:  true,
+	},
+	{
+		Key: "niedersachsen", State: "Niedersachsen", Title: "Land values Niedersachsen (BORIS.NI)",
+		Attribution: "Landesamt für Geoinformation und Landesvermessung Niedersachsen (LGLN)",
+		URL:         "https://opendata.lgln.niedersachsen.de/doorman/noauth/boris_wfs",
+		Type:        "boris:BR_BodenrichtwertZonal",
+	},
+}
+
+// Box is a rectangle in metres (EPSG:25832).
+type Box struct{ MinX, MinY, MaxX, MaxY float64 }
+
+func (b Box) split() []Box {
+	midX, midY := (b.MinX+b.MaxX)/2, (b.MinY+b.MaxY)/2
+	return []Box{
+		{b.MinX, b.MinY, midX, midY}, {midX, b.MinY, b.MaxX, midY},
+		{b.MinX, midY, midX, b.MaxY}, {midX, midY, b.MaxX, b.MaxY},
+	}
+}
+
+// Client talks to the services: one request at a time, with a short pause.
+type Client struct {
+	HTTP  *http.Client
+	Pause time.Duration
+}
+
+func (c Client) get(ctx context.Context, base string, query url.Values) ([]byte, error) {
+	var last error
+	for try := 1; try <= 3; try++ {
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(c.Pause * time.Duration(try*try)):
+		}
+		body, retry, err := c.once(ctx, base+"?"+query.Encode())
+		if err == nil {
+			return body, nil
+		}
+		last = err
+		if !retry {
+			break
+		}
+	}
+	return nil, last
+}
+
+func (c Client) once(ctx context.Context, address string) (body []byte, retry bool, err error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil) // req = request
+	if err != nil {
+		return nil, false, err
+	}
+	req.Header.Set("User-Agent", "Grund/0.1 (private land finder)")
+	res, err := c.HTTP.Do(req) // res = response
+	if err != nil {
+		return nil, true, err
+	}
+	defer res.Body.Close()
+	const limit = 200 << 20 // 200 MB
+	body, err = io.ReadAll(io.LimitReader(res.Body, limit+1))
+	if err != nil {
+		return nil, true, err
+	}
+	if len(body) > limit {
+		return nil, false, errors.New("answer is larger than 200 MB")
+	}
+	if res.StatusCode != http.StatusOK {
+		return nil, res.StatusCode >= 500 || res.StatusCode == 429, fmt.Errorf("service answered %s", res.Status)
+	}
+	return body, false, nil
+}
+
+// pageSize is how many objects we ask for in one request.
+const pageSize = 1000
+
+func (c Client) features(ctx context.Context, src Source, typeName string, box Box) (Page, error) {
+	body, err := c.get(ctx, src.URL, url.Values{
+		"SERVICE":   {"WFS"},
+		"VERSION":   {"2.0.0"},
+		"REQUEST":   {"GetFeature"},
+		"TYPENAMES": {typeName},
+		"COUNT":     {fmt.Sprint(pageSize)},
+		"SRSNAME":   {"urn:ogc:def:crs:EPSG::25832"},
+		"BBOX": {fmt.Sprintf("%.0f,%.0f,%.0f,%.0f,urn:ogc:def:crs:EPSG::25832",
+			box.MinX, box.MinY, box.MaxX, box.MaxY)},
+	})
+	if err != nil {
+		return Page{}, err
+	}
+	return Parse(body)
+}
+
+var (
+	landValueType = regexp.MustCompile(`(?i)brw|bodenrichtwert`)
+	oldType       = regexp.MustCompile(`(?i)lagetyp|uek|verfahren|umrechnung`)
+	yearInName    = regexp.MustCompile(`(19|20)\d{2}`)
+)
+
+// findTypes reads the list of contents of a service and returns the land value
+// lists, best first: zones before others, then the newest year.
+func (c Client) findTypes(ctx context.Context, src Source) (best, all []string, err error) {
+	if src.Type != "" {
+		return []string{src.Type}, nil, nil
+	}
+	body, err := c.get(ctx, src.URL, url.Values{"SERVICE": {"WFS"}, "REQUEST": {"GetCapabilities"}})
+	if err != nil {
+		return nil, nil, fmt.Errorf("read list of contents: %w", err)
+	}
+	dec := xml.NewDecoder(bytes.NewReader(body)) // dec = decoder
+	inType := false
+	for {
+		token, err := dec.Token()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return nil, nil, fmt.Errorf("list of contents is not valid XML: %w", err)
+		}
+		switch el := token.(type) { // el = element
+		case xml.StartElement:
+			if el.Name.Local == "FeatureType" {
+				inType = true
+			} else if inType && el.Name.Local == "Name" {
+				var name string
+				if err := dec.DecodeElement(&name, &el); err != nil {
+					return nil, nil, err
+				}
+				all = append(all, strings.TrimSpace(name))
+			}
+		case xml.EndElement:
+			if el.Name.Local == "FeatureType" {
+				inType = false
+			}
+		}
+	}
+	for _, name := range all {
+		if landValueType.MatchString(name) && !oldType.MatchString(name) {
+			best = append(best, name)
+		}
+	}
+	rank := func(name string) string { // a higher text is better
+		zonal := "0"
+		if strings.Contains(strings.ToLower(name), "zon") {
+			zonal = "1"
+		}
+		year := yearInName.FindString(name)
+		if year == "" {
+			year = "9999" // no year in the name = usually the current list
+		}
+		return zonal + year
+	}
+	sort.SliceStable(best, func(i, j int) bool { return rank(best[i]) > rank(best[j]) })
+	if len(best) == 0 {
+		return nil, all, fmt.Errorf("no land value list found; the service offers: %s", strings.Join(all, ", "))
+	}
+	return best, all, nil
+}

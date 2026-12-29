@@ -1,0 +1,37 @@
+import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
+import type { Values } from '../lib/calc';
+
+export interface Source {
+  key: string; state: string; title: string; attribution: string;
+  status: 'none' | 'running' | 'ok' | 'failed'; message: string; zones: number;
+  lastOk: string | null; finishedAt: string | null; inArea: boolean;
+}
+export interface AppState {
+  area: { label: string; geometry: MultiPolygon; bounds: [number, number, number, number]; updatedAt: string };
+  sources: Source[]; missingStates: string[]; values: Values | null;
+}
+export interface DistrictProps { id: string; name: string; state: string; value: number | null; active: boolean }
+export type Districts = FeatureCollection<MultiPolygon | Polygon, DistrictProps>;
+export interface Zone {
+  id: string; source: string; state: string; name: string | null; municipality: string | null; value: number;
+  kind: 'house' | 'flat' | 'other'; use: string | null; plotSize: number | null; refDate: string | null;
+}
+export interface Place { inside: boolean; district: { id: string; name: string; state: string } | null; zones: Zone[] }
+
+async function call<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+  const res = await fetch(path, {
+    method, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) {
+    const problem = await res.json().catch(() => null);
+    throw new Error(problem?.error ?? `Server answered ${res.status}`);
+  }
+  return res.status === 202 ? (undefined as T) : res.json();
+}
+
+export const getState = () => call<AppState>('/api/state');
+export const getDistricts = () => call<Districts>('/api/districts');
+export const getPlace = (lng: number, lat: number) => call<Place>(`/api/at?lng=${lng}&lat=${lat}`);
+export const saveArea = (area: { label: string; districts?: string[]; line?: [number, number][] }) => call<AppState>('/api/admin/area', 'PUT', area);
+export const saveValues = (values: Values) => call<AppState>('/api/admin/values', 'PUT', values);
+export const collectNow = (source: string) => call<void>(`/api/admin/collect/${source}`, 'POST');

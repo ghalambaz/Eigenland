@@ -1,0 +1,385 @@
+// Package web is the HTTP API and serves the built UI.
+package web
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"io/fs"
+	"log"
+	"net/http"
+	"path"
+	"strconv"
+	"strings"
+	"time"
+
+	"grund/internal/collect"
+)
+
+type Server struct {
+	db        *sql.DB
+	collector *collect.Collector
+	ui        fs.FS
+	jobs      context.Context // lives as long as the app, not as one request
+}
+
+func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.FS) http.Handler {
+	s := &Server{db: db, collector: collector, ui: ui, jobs: jobs}
+	mux := http.NewServeMux() // mux = multiplexer, the router
+	mux.HandleFunc("GET /health", s.health)
+	mux.HandleFunc("GET /api/districts", s.districts)
+	mux.HandleFunc("GET /api/state", s.state)
+	mux.HandleFunc("GET /api/at", s.at)
+	mux.HandleFunc("GET /api/tiles/{z}/{x}/{y}", s.tile)
+	mux.HandleFunc("PUT /api/admin/area", s.saveArea)
+	mux.HandleFunc("PUT /api/admin/values", s.saveValues)
+	mux.HandleFunc("POST /api/admin/collect/{source}", s.collect)
+	mux.HandleFunc("GET /", s.page)
+	return sameSite(mux)
+}
+
+// sameSite blocks changes that another website tries to send through your
+// browser. There is no login yet (phase P3), so this is important.
+func sameSite(next http.Handler) http.Handler {
+	return http.NewCrossOriginProtection().Handler(next)
+}
+
+func fail(w http.ResponseWriter, code int, message string, err error) {
+	if err != nil {
+		log.Printf("%s: %v", message, err)
+	}
+	send(w, code, map[string]string{"error": message})
+}
+
+func send(w http.ResponseWriter, code int, value any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(code)
+	_ = json.NewEncoder(w).Encode(value)
+}
+
+func (s *Server) health(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+	defer cancel()
+	var version string
+	if err := s.db.QueryRowContext(ctx, `SELECT postgis_lib_version()`).Scan(&version); err != nil {
+		fail(w, http.StatusServiceUnavailable, "database does not answer", err)
+		return
+	}
+	send(w, http.StatusOK, map[string]string{"status": "ok", "postgis": version})
+}
+
+// queryJSON sends the result of a query that builds the whole JSON itself.
+func (s *Server) queryJSON(w http.ResponseWriter, r *http.Request, query string, args ...any) {
+	var body []byte
+	if err := s.db.QueryRowContext(r.Context(), query, args...).Scan(&body); err != nil {
+		fail(w, http.StatusInternalServerError, "database error", err)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	_, _ = w.Write(body)
+}
+
+// districts returns all district borders. "active" = touches the collection
+// area. "value" is the median land value for houses, or null without data.
+func (s *Server) districts(w http.ResponseWriter, r *http.Request) {
+	s.queryJSON(w, r, `
+		SELECT json_build_object('type', 'FeatureCollection', 'features', json_agg(json_build_object(
+			'type', 'Feature',
+			'properties', json_build_object('id', d.id, 'name', d.name, 'state', d.state, 'value', v.value,
+				'active', ST_Intersects(d.geom, a.geom) AND
+				          ST_Area(ST_Intersection(d.geom, a.geom)::geography) > 10000),
+			'geometry', ST_AsGeoJSON(d.geom, 5)::json) ORDER BY d.id))
+		FROM district d CROSS JOIN collection_area a
+		LEFT JOIN LATERAL (
+			SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY z.value) AS value
+			FROM zone z WHERE z.kind = 'house' AND z.state = d.state
+			  AND ST_Intersects(d.geom, ST_PointOnSurface(z.geom))) v ON true
+		WHERE a.id = 1`)
+}
+
+// state returns what the UI needs at start: area, sources and general values.
+func (s *Server) state(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	var label string
+	var geometry json.RawMessage
+	var bounds json.RawMessage
+	var updated time.Time
+	err := s.db.QueryRowContext(ctx, `
+		SELECT label, ST_AsGeoJSON(geom, 5)::json, updated_at, (
+			-- The view ignores small far parts: Hamburg owns an island in the North Sea.
+			SELECT json_build_array(ST_XMin(e), ST_YMin(e), ST_XMax(e), ST_YMax(e)) FROM (
+				SELECT ST_Extent(part.geom) e FROM ST_Dump(a.geom) part
+				WHERE ST_Area(part.geom) > 0.05 * ST_Area(a.geom)) x)
+		FROM collection_area a WHERE id = 1`).Scan(&label, &geometry, &updated, &bounds)
+	if err != nil {
+		fail(w, http.StatusInternalServerError, "database error", err)
+		return
+	}
+
+	type sourceState struct {
+		collect.Source
+		Status   string     `json:"status"` // none, running, ok or failed
+		Message  string     `json:"message"`
+		Zones    int        `json:"zones"`
+		LastOK   *time.Time `json:"lastOk"`
+		InArea   bool       `json:"inArea"`
+		Finished *time.Time `json:"finishedAt"`
+	}
+	sources := []sourceState{}
+	covered := map[string]bool{}
+	for _, src := range s.collector.Sources() {
+		covered[src.State] = true
+		item := sourceState{Source: src}
+		err := s.db.QueryRowContext(ctx, `
+			SELECT coalesce(j.status, 'none'), coalesce(j.message, ''), j.finished_at,
+			       (SELECT count(*) FROM zone WHERE source = $1),
+			       (SELECT max(finished_at) FROM job WHERE source = $1 AND status = 'ok')
+			FROM (SELECT 1) one LEFT JOIN LATERAL
+			     (SELECT * FROM job WHERE source = $1 ORDER BY id DESC LIMIT 1) j ON true`,
+			src.Key).Scan(&item.Status, &item.Message, &item.Finished, &item.Zones, &item.LastOK)
+		if err != nil {
+			fail(w, http.StatusInternalServerError, "database error", err)
+			return
+		}
+		sources = append(sources, item)
+	}
+
+	missing := []string{} // states in the area that have no source yet
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT DISTINCT d.state FROM district d, collection_area a
+		WHERE ST_Intersects(d.geom, a.geom)
+		  AND ST_Area(ST_Intersection(d.geom, a.geom)::geography) > 10000 ORDER BY 1`)
+	if err != nil {
+		fail(w, http.StatusInternalServerError, "database error", err)
+		return
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var state string
+		if err := rows.Scan(&state); err != nil {
+			fail(w, http.StatusInternalServerError, "database error", err)
+			return
+		}
+		if !covered[state] {
+			missing = append(missing, state)
+		}
+		for i := range sources {
+			if sources[i].State == state {
+				sources[i].InArea = true
+			}
+		}
+	}
+	if err := rows.Err(); err != nil {
+		fail(w, http.StatusInternalServerError, "database error", err)
+		return
+	}
+
+	var values json.RawMessage
+	err = s.db.QueryRowContext(ctx, `SELECT value FROM setting WHERE key = 'values'`).Scan(&values)
+	if errors.Is(err, sql.ErrNoRows) {
+		values = json.RawMessage("null") // the UI uses its defaults
+	} else if err != nil {
+		fail(w, http.StatusInternalServerError, "database error", err)
+		return
+	}
+	send(w, http.StatusOK, map[string]any{
+		"area":          map[string]any{"label": label, "geometry": geometry, "bounds": bounds, "updatedAt": updated},
+		"sources":       sources,
+		"missingStates": missing,
+		"values":        values,
+	})
+}
+
+// at answers a click on the map.
+func (s *Server) at(w http.ResponseWriter, r *http.Request) {
+	lng, errLng := strconv.ParseFloat(r.URL.Query().Get("lng"), 64)
+	lat, errLat := strconv.ParseFloat(r.URL.Query().Get("lat"), 64)
+	if errLng != nil || errLat != nil || lng < -180 || lng > 180 || lat < -90 || lat > 90 {
+		fail(w, http.StatusBadRequest, "lng and lat must be numbers", nil)
+		return
+	}
+	s.queryJSON(w, r, `
+		WITH p AS (SELECT ST_SetSRID(ST_MakePoint($1, $2), 4326) AS pt),
+		here AS (
+			SELECT z.* FROM zone z, p WHERE ST_Intersects(z.geom, p.pt)
+			ORDER BY z.kind = 'house' DESC, z.kind = 'flat' DESC, ST_Area(z.geom), z.ext_id)
+		SELECT json_build_object(
+			'inside', EXISTS (SELECT 1 FROM collection_area a, p WHERE ST_Intersects(a.geom, p.pt)),
+			'district', (SELECT json_build_object('id', d.id, 'name', d.name, 'state', d.state)
+			             FROM district d, p WHERE ST_Intersects(d.geom, p.pt) LIMIT 1),
+			'zones', coalesce((SELECT json_agg(json_build_object(
+				'id', source || '/' || ext_id, 'source', source, 'state', state, 'name', name,
+				'municipality', municipality, 'value', value, 'kind', kind, 'use', use_text,
+				'plotSize', plot_size, 'refDate', ref_date)) FROM here), '[]'::json))`, lng, lat)
+}
+
+// tile returns the house zones as a vector tile, the format the map uses.
+// The tile holds the land value; the browser calculates the color from it,
+// so a change of the house size recolors the map without a new request.
+func (s *Server) tile(w http.ResponseWriter, r *http.Request) {
+	z, errZ := strconv.Atoi(r.PathValue("z"))
+	x, errX := strconv.Atoi(r.PathValue("x"))
+	y, errY := strconv.Atoi(r.PathValue("y"))
+	if errZ != nil || errX != nil || errY != nil || z < 7 || z > 16 || x < 0 || y < 0 || x >= 1<<z || y >= 1<<z {
+		fail(w, http.StatusBadRequest, "bad tile number", nil)
+		return
+	}
+	var body []byte
+	err := s.db.QueryRowContext(r.Context(), `
+		WITH box AS (SELECT ST_TileEnvelope($1, $2, $3) AS b),
+		shapes AS (
+			SELECT DISTINCT ON (z.geom) z.source || '/' || z.ext_id AS id, z.value::float8 AS value, z.state,
+			       ST_AsMVTGeom(ST_Transform(z.geom, 3857), box.b) AS geom
+			FROM zone z, box
+			WHERE z.kind = 'house' AND z.geom && ST_Transform(box.b, 4326)
+			ORDER BY z.geom, z.value)
+		SELECT coalesce(ST_AsMVT(shapes, 'zones'), '') FROM shapes WHERE geom IS NOT NULL`, z, x, y).Scan(&body)
+	if err != nil {
+		if r.Context().Err() == nil { // moving the map cancels old requests
+			fail(w, http.StatusInternalServerError, "database error", err)
+		}
+		return
+	}
+	w.Header().Set("Content-Type", "application/vnd.mapbox-vector-tile")
+	w.Header().Set("Cache-Control", "no-cache")
+	_, _ = w.Write(body)
+}
+
+func readJSON(w http.ResponseWriter, r *http.Request, into any) bool {
+	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)) // dec = decoder
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(into); err != nil {
+		fail(w, http.StatusBadRequest, "could not read the request", err)
+		return false
+	}
+	return true
+}
+
+// saveArea sets the collection area from district ids or from a drawn line.
+func (s *Server) saveArea(w http.ResponseWriter, r *http.Request) {
+	var in struct { // in = input
+		Label     string       `json:"label"`
+		Districts []string     `json:"districts"`
+		Line      [][2]float64 `json:"line"`
+	}
+	if !readJSON(w, r, &in) {
+		return
+	}
+	in.Label = strings.TrimSpace(in.Label)
+	if in.Label == "" || len(in.Label) > 200 || (len(in.Districts) == 0) == (len(in.Line) == 0) {
+		fail(w, http.StatusBadRequest, "send a label and either districts or a line", nil)
+		return
+	}
+	collectGeom := "with_margin(s.g)"
+	shape, arg := `SELECT ST_Union(geom) g FROM district WHERE id IN (SELECT jsonb_array_elements_text($2::jsonb))`, any(nil)
+	if len(in.Line) > 0 {
+		if len(in.Line) < 3 {
+			fail(w, http.StatusBadRequest, "a drawn area needs at least 3 points", nil)
+			return
+		}
+		arg = map[string]any{"type": "Polygon", "coordinates": [][][2]float64{append(in.Line, in.Line[0])}}
+		collectGeom = "ST_Multi(ST_CollectionExtract(s.g, 3))"
+		// Cut away what is outside Germany.
+		shape = `SELECT ST_Intersection(ST_CollectionExtract(ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON($2::text), 4326)), 3),
+		         (SELECT ST_Union(geom) FROM district)) g`
+	} else {
+		arg = in.Districts
+	}
+	argJSON, err := json.Marshal(arg)
+	if err != nil {
+		fail(w, http.StatusBadRequest, "could not read the area", err)
+		return
+	}
+	tx, err := s.db.BeginTx(r.Context(), nil) // tx = transaction
+	if err != nil {
+		fail(w, http.StatusInternalServerError, "database error", err)
+		return
+	}
+	defer tx.Rollback()
+	res, err := tx.ExecContext(r.Context(), `
+		UPDATE collection_area SET label = $1, updated_at = now(),
+			geom = ST_Multi(ST_CollectionExtract(s.g, 3)), collect_geom = `+collectGeom+`
+		FROM (`+shape+`) s
+		WHERE id = 1 AND s.g IS NOT NULL AND NOT ST_IsEmpty(ST_CollectionExtract(s.g, 3))`, in.Label, string(argJSON))
+	if err != nil {
+		fail(w, http.StatusBadRequest, "this area is not valid", err)
+		return
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		fail(w, http.StatusBadRequest, "this area is empty or not in Germany", nil)
+		return
+	}
+	if _, err := tx.ExecContext(r.Context(), `
+		DELETE FROM zone z USING collection_area a WHERE NOT ST_Intersects(z.geom, a.collect_geom)`); err != nil {
+		fail(w, http.StatusInternalServerError, "database error", err)
+		return
+	}
+	if err := tx.Commit(); err != nil {
+		fail(w, http.StatusInternalServerError, "database error", err)
+		return
+	}
+	if err := s.collector.StartDue(s.jobs); err != nil {
+		log.Printf("start collectors: %v", err)
+	}
+	s.state(w, r)
+}
+
+func (s *Server) saveValues(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Interest          float64 `json:"interest"`
+		Repayment         float64 `json:"repayment"`
+		BuildingAttached  float64 `json:"buildingAttached"`
+		BuildingSeparate  float64 `json:"buildingSeparate"`
+		Basement          float64 `json:"basement"`
+		Garage            float64 `json:"garage"`
+		PlantedFlatRoof   float64 `json:"plantedFlatRoof"`
+		LandMarketFactor  float64 `json:"landMarketFactor"`
+		SideCostsPercent  float64 `json:"sideCostsPercent"`
+		OutsideWork       float64 `json:"outsideWork"`
+		MaxPaymentPercent float64 `json:"maxPaymentPercent"`
+	}
+	if !readJSON(w, r, &in) {
+		return
+	}
+	if in.Interest < 0 || in.Interest > 20 || in.Repayment <= 0 || in.Repayment > 20 ||
+		in.BuildingAttached <= 0 || in.BuildingSeparate <= 0 || in.Basement < 0 || in.Garage < 0 ||
+		in.PlantedFlatRoof < 0 || in.LandMarketFactor <= 0 || in.SideCostsPercent < 0 ||
+		in.OutsideWork < 0 || in.MaxPaymentPercent <= 0 || in.MaxPaymentPercent > 100 {
+		fail(w, http.StatusBadRequest, "one of the values is not possible", nil)
+		return
+	}
+	body, _ := json.Marshal(in)
+	if _, err := s.db.ExecContext(r.Context(), `
+		INSERT INTO setting (key, value) VALUES ('values', $1::jsonb)
+		ON CONFLICT (key) DO UPDATE SET value = excluded.value`, string(body)); err != nil {
+		fail(w, http.StatusInternalServerError, "database error", err)
+		return
+	}
+	s.state(w, r)
+}
+
+func (s *Server) collect(w http.ResponseWriter, r *http.Request) {
+	if !s.collector.Start(s.jobs, r.PathValue("source")) {
+		fail(w, http.StatusNotFound, "unknown source", nil)
+		return
+	}
+	w.WriteHeader(http.StatusAccepted)
+}
+
+// page serves the built UI.
+func (s *Server) page(w http.ResponseWriter, r *http.Request) {
+	name := strings.TrimPrefix(path.Clean(r.URL.Path), "/")
+	if strings.HasPrefix(name, "api/") {
+		fail(w, http.StatusNotFound, "unknown address", nil)
+		return
+	}
+	if name != "" {
+		if info, err := fs.Stat(s.ui, name); err == nil && !info.IsDir() {
+			http.ServeFileFS(w, r, s.ui, name)
+			return
+		}
+	}
+	w.Header().Set("Cache-Control", "no-cache")
+	http.ServeFileFS(w, r, s.ui, "index.html")
+}

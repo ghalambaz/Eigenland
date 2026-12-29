@@ -1,0 +1,61 @@
+CREATE EXTENSION IF NOT EXISTS postgis;
+
+-- All districts of Germany. Filled from internal/geo/districts.json at start.
+CREATE TABLE IF NOT EXISTS district (
+    id    text PRIMARY KEY,
+    name  text NOT NULL,
+    state text NOT NULL,
+    geom  geometry(MultiPolygon, 4326) NOT NULL
+);
+CREATE INDEX IF NOT EXISTS district_geom ON district USING gist (geom);
+
+-- The line the admin draws. There is always exactly one row (id = 1).
+CREATE TABLE IF NOT EXISTS collection_area (
+    id         int PRIMARY KEY CHECK (id = 1),
+    label      text NOT NULL,
+    geom       geometry(MultiPolygon, 4326) NOT NULL,
+    -- Where we keep data: the free district borders are simplified and can be
+    -- 1-2 km off, so for chosen districts we also collect 2.5 km around them.
+    -- For a drawn line this is the same as geom.
+    collect_geom geometry(MultiPolygon, 4326) NOT NULL,
+    updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE OR REPLACE FUNCTION with_margin(g geometry) RETURNS geometry LANGUAGE sql IMMUTABLE AS
+$$ SELECT ST_Multi(ST_Transform(ST_Buffer(ST_Transform(g, 25832), 2500, 2), 4326)) $$;
+
+-- One row per official land value (Bodenrichtwert). The same place can have
+-- several values, for example one for houses and one for blocks of flats.
+CREATE TABLE IF NOT EXISTS zone (
+    source       text NOT NULL,
+    ext_id       text NOT NULL,             -- id given by the source
+    state        text NOT NULL,
+    name         text,
+    municipality text,
+    value        numeric NOT NULL,          -- € per m²
+    kind         text NOT NULL,             -- house, flat or other
+    use_text     text,                      -- original text of the source
+    plot_size    numeric,                   -- m² of the typical plot
+    ref_date     date,                      -- Stichtag
+    geom         geometry(MultiPolygon, 4326) NOT NULL,
+    job_id       bigint NOT NULL,
+    PRIMARY KEY (source, ext_id)
+);
+CREATE INDEX IF NOT EXISTS zone_geom ON zone USING gist (geom);
+
+-- One row per run of a collector.
+CREATE TABLE IF NOT EXISTS job (
+    id          bigserial PRIMARY KEY,
+    source      text NOT NULL,
+    status      text NOT NULL,              -- running, ok or failed
+    message     text NOT NULL DEFAULT '',
+    zones       int NOT NULL DEFAULT 0,
+    started_at  timestamptz NOT NULL DEFAULT now(),
+    finished_at timestamptz
+);
+
+-- General values that the admin can change (interest, building prices, ...).
+CREATE TABLE IF NOT EXISTS setting (
+    key   text PRIMARY KEY,
+    value jsonb NOT NULL
+);

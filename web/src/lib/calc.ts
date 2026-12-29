@@ -1,19 +1,78 @@
-export type FeeState = 'Hamburg' | 'Niedersachsen' | 'Schleswig-Holstein';
-export interface FinanceInput { applicants:number; netPerPerson:number[]; savings:number; otherLoans:number; houses:number; attached:boolean; houseSize:number; plotSize:number; basement:boolean; garage:boolean; flatRoof:boolean; }
-export interface CostOptions { basement:number; garage:number; plantedFlatRoof:number; buildingAttached:number; buildingSeparate:number; }
-export const DEFAULT_OPTIONS:CostOptions={basement:80000,garage:25000,plantedFlatRoof:15000,buildingAttached:3000,buildingSeparate:3500};
-export const FEE_RATES:Record<FeeState,number>={Hamburg:.1107,Niedersachsen:.1057,'Schleswig-Holstein':.1207};
-export const money=(n:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
-export function calculate(input:FinanceInput, officialValue:number, state:FeeState, options:CostOptions=DEFAULT_OPTIONS){
- const householdNet=input.netPerPerson.slice(0,input.applicants).reduce((a,b)=>a+(Number(b)||0),0);
- const maxPayment=Math.max(0,householdNet*.35-input.otherLoans);
- const loan=maxPayment*12/.062;
- const budget=loan+input.savings;
- const land=input.plotSize*officialValue*1.3;
- const landWithFees=land*(1+FEE_RATES[state]);
- const house=input.houseSize*(input.attached?options.buildingAttached:options.buildingSeparate)*input.houses;
- const extras=(input.basement?options.basement*input.houses:0)+(input.garage?options.garage*input.houses:0)+(input.flatRoof?options.plantedFlatRoof*input.houses:0);
- const total=landWithFees+house*1.25+30000+extras;
- return {householdNet,maxPayment,loan,budget,land,landWithFees,house,extras,total,missing:Math.max(0,total-budget),priceScore:Math.min(100,Math.round(budget/total*100))};
+// Pure calculation, no UI. All results are for ONE house and ONE household:
+// each house belongs to one household with its own loan.
+
+export interface Finance {
+  applicants: number; netPerPerson: number[]; savings: number; otherLoans: number; estimated: boolean;
+  houses: number; attached: boolean; houseSize: number; plotSize: number;
+  basement: boolean; garage: boolean; flatRoof: boolean;
 }
-export function normalizeWeights(weights:number[],changedIndex:number,value:number){const next=[...weights];next[changedIndex]=Math.max(0,Math.min(100,value));const rest=next.reduce((s,n,i)=>i===changedIndex?s:s+n,0);if(rest===0){next.forEach((_,i)=>{if(i!==changedIndex)next[i]=(100-next[changedIndex])/(next.length-1)});}else{next.forEach((n,i)=>{if(i!==changedIndex)next[i]=n/rest*(100-next[changedIndex])});}return next.map(n=>Math.round(n*10)/10);}
+
+export interface Values {
+  interest: number; repayment: number; maxPaymentPercent: number;
+  buildingAttached: number; buildingSeparate: number; basement: number; garage: number; plantedFlatRoof: number;
+  landMarketFactor: number; sideCostsPercent: number; outsideWork: number;
+}
+
+export const DEFAULT_VALUES: Values = {
+  interest: 4.2, repayment: 2, maxPaymentPercent: 35,
+  buildingAttached: 3000, buildingSeparate: 3500, basement: 80000, garage: 25000, plantedFlatRoof: 15000,
+  landMarketFactor: 1.3, sideCostsPercent: 25, outsideWork: 30000,
+};
+
+export const DEFAULT_FINANCE: Finance = {
+  applicants: 2, netPerPerson: [0, 0], savings: 0, otherLoans: 0, estimated: false,
+  houses: 2, attached: true, houseSize: 130, plotSize: 350, basement: false, garage: false, flatRoof: false,
+};
+
+// Grunderwerbsteuer in percent, checked 29 Dec 2026.
+export const PURCHASE_TAX: Record<string, number> = {
+  'Baden-Württemberg': 5, Bayern: 3.5, Berlin: 6, Brandenburg: 6.5, Bremen: 5.5, Hamburg: 5.5, Hessen: 6,
+  'Mecklenburg-Vorpommern': 6, Niedersachsen: 5, 'Nordrhein-Westfalen': 6.5, 'Rheinland-Pfalz': 5, Saarland: 6.5,
+  Sachsen: 5.5, 'Sachsen-Anhalt': 5, 'Schleswig-Holstein': 6.5, Thüringen: 5,
+};
+export const NOTARY_PERCENT = 2;
+export const BROKER_PERCENT = 3.57;
+export const feePercent = (state: string) => PURCHASE_TAX[state] + NOTARY_PERCENT + BROKER_PERCENT;
+
+export const money = (n: number) =>
+  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+
+export function budgetOf(f: Finance, v: Values) {
+  const householdNet = f.netPerPerson.slice(0, f.applicants).reduce((sum, n) => sum + (n || 0), 0);
+  const maxPayment = Math.max(0, (householdNet * v.maxPaymentPercent) / 100 - f.otherLoans);
+  const loan = (maxPayment * 12) / ((v.interest + v.repayment) / 100);
+  return { householdNet, maxPayment, loan, budget: loan + f.savings };
+}
+
+// Everything except the land. It is the same in every area.
+export function buildingCost(f: Finance, v: Values) {
+  const house = f.houseSize * (f.attached ? v.buildingAttached : v.buildingSeparate);
+  const sideCosts = (house * v.sideCostsPercent) / 100;
+  const extras = (f.basement ? v.basement : 0) + (f.garage ? v.garage : 0) + (f.flatRoof ? v.plantedFlatRoof : 0);
+  return { house, sideCosts, extras, outsideWork: v.outsideWork, sum: house + sideCosts + extras + v.outsideWork };
+}
+
+// Total cost = landFactor × land value + building cost. The map uses the same
+// factor to color thousands of zones, so map and panel always agree.
+export const landFactor = (f: Finance, v: Values, state: string) =>
+  f.plotSize * v.landMarketFactor * (1 + feePercent(state) / 100);
+
+export function calculate(f: Finance, v: Values, landValue: number, state: string) {
+  const money = budgetOf(f, v);
+  const building = buildingCost(f, v);
+  const land = f.plotSize * landValue * v.landMarketFactor;
+  const landWithFees = landFactor(f, v, state) * landValue;
+  const total = landWithFees + building.sum;
+  return {
+    ...money, ...building, land, fees: landWithFees - land, total,
+    missing: Math.max(0, total - money.budget),
+    priceScore: Math.min(100, Math.round((money.budget / total) * 100)),
+  };
+}
+
+// Change one weight and spread the rest, so the sum stays 100.
+export function changeWeight(weights: number[], index: number, value: number) {
+  const rest = weights.reduce((sum, n, i) => (i === index ? sum : sum + n), 0);
+  return weights.map((n, i) =>
+    i === index ? value : rest === 0 ? (100 - value) / (weights.length - 1) : (n / rest) * (100 - value));
+}

@@ -1,0 +1,72 @@
+# Grund
+
+A map app to find land in Germany and see what a house there would cost you.
+It starts with Hamburg. The admin can move the collection area to any place in Germany.
+
+## Run
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:8080. The first start needs a few minutes. If port 8080 is
+used, start with `PORT=8090 docker compose up --build`.
+
+Stop: `Ctrl+C`. Delete everything, also the data: `docker compose down -v`.
+
+## What works (phases P1 and P2)
+
+- Map of Germany with 400 districts, Hamburg as the first collection area
+- Admin: choose districts, draw a line, or take all of Germany
+- Collectors for the official land values of Hamburg and Niedersachsen
+- Click a place: land value, source, date and the cost of your house
+- Setup, settings and price colors (stored in the browser until the login exists)
+
+Plots, Companies, Knowledge and Chat are demo screens with sample data.
+
+## How it works
+
+```
+browser ──▶ Go app (API + UI) ──▶ PostgreSQL + PostGIS
+                 │
+                 └── collectors ──▶ land value services of the states (WFS)
+```
+
+| Folder | Content |
+| --- | --- |
+| `cmd/grund` | start of the program |
+| `internal/db` | tables and first data |
+| `internal/collect` | collectors: `source.go` (list of services), `feature.go` (read the answer), `zone.go` (find the fields), `collector.go` (jobs) |
+| `internal/web` | HTTP API and map tiles |
+| `internal/geo` | district borders |
+| `web` | UI (React, MapLibre) |
+
+### Add a state
+
+Add one entry to `Sources` in `internal/collect/source.go`. If the state uses new
+field names, add them to `ToZone` in `zone.go`.
+
+## Develop
+
+```bash
+docker run --rm -d --name grund-dev-db -p 127.0.0.1:5432:5432 \
+  -e POSTGRES_USER=grund -e POSTGRES_PASSWORD=grund -e POSTGRES_DB=grund postgis/postgis:16-3.4
+go run ./cmd/grund                  # API on http://127.0.0.1:8080
+cd web && npm install && npm run dev  # UI on http://localhost:5173
+```
+
+Tests: `go test ./...`. The database test needs an extra database whose name contains "test":
+
+```bash
+docker exec grund-dev-db createdb -U grund grund_test
+TEST_DATABASE_URL='postgres://grund:grund@localhost:5432/grund_test?sslmode=disable' go test -p 1 ./...
+```
+
+## Data and licences
+
+- Hamburg: Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung (dl-de/by-2-0)
+- Niedersachsen: Landesamt für Geoinformation und Landesvermessung Niedersachsen (LGLN)
+- District borders: © EuroGeographics (Eurostat GISCO, NUTS 2024, via Nuts2json). They are simplified and can be 1-2 km off, so the app also collects 2.5 km around chosen districts.
+- Map background: OpenFreeMap, © OpenStreetMap contributors
+
+The official land value is not the selling price. The results are estimates, not a bank offer.

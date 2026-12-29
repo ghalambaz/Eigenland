@@ -1,0 +1,92 @@
+package web
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"strings"
+	"testing"
+	"testing/fstest"
+
+	"grund/internal/collect"
+	"grund/internal/db"
+)
+
+// Needs a PostGIS database: TEST_DATABASE_URL=... go test -p 1 ./...
+func TestAPI(t *testing.T) {
+	address := os.Getenv("TEST_DATABASE_URL")
+	if address == "" {
+		t.Skip("TEST_DATABASE_URL is not set")
+	}
+	if u, err := url.Parse(address); err != nil || !strings.Contains(u.Path, "test") {
+		t.Fatal("the test deletes data: the database name must contain \"test\"")
+	}
+	conn, err := db.Open(t.Context(), address)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area, setting;
+		INSERT INTO collection_area SELECT 1, name, geom, with_margin(geom) FROM district WHERE id = 'DE600';
+		INSERT INTO zone (source, ext_id, state, name, value, kind, job_id, geom) VALUES
+		('hamburg', 'big', 'Hamburg', 'Big', 900, 'flat', 1, ST_Multi(ST_MakeEnvelope(10.1, 53.5, 10.2, 53.65, 4326))),
+		('hamburg', 'house', 'Hamburg', 'House', 435, 'house', 1, ST_Multi(ST_MakeEnvelope(10.1, 53.5, 10.2, 53.65, 4326)))`); err != nil {
+		t.Fatal(err)
+	}
+	collector := collect.New(conn, nil) // no sources: the test never uses the internet
+	handler := New(t.Context(), conn, collector, fstest.MapFS{"index.html": {Data: []byte("ui")}})
+
+	call := func(method, path, body string, wantCode int) map[string]any {
+		t.Helper()
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, httptest.NewRequest(method, path, strings.NewReader(body)))
+		if w.Code != wantCode {
+			t.Fatalf("%s %s: %d %s", method, path, w.Code, w.Body)
+		}
+		var out map[string]any
+		_ = json.Unmarshal(w.Body.Bytes(), &out)
+		return out
+	}
+
+	state := call("GET", "/api/state", "", 200)
+	if state["area"].(map[string]any)["label"] != "Hamburg" {
+		t.Fatal(state)
+	}
+	place := call("GET", "/api/at?lng=10.15&lat=53.6", "", 200)
+	zones := place["zones"].([]any)
+	if place["inside"] != true || len(zones) != 2 || zones[0].(map[string]any)["value"] != 435.0 {
+		t.Fatal("the house value must come first", place)
+	}
+	if place := call("GET", "/api/at?lng=11.57&lat=48.14", "", 200); place["inside"] != false ||
+		place["district"].(map[string]any)["state"] != "Bayern" {
+		t.Fatal(place)
+	}
+	if n := len(call("GET", "/api/districts", "", 200)["features"].([]any)); n != 400 {
+		t.Fatal(n)
+	}
+	call("GET", "/api/tiles/10/540/330", "", 200)
+	call("GET", "/api/tiles/99/0/0", "", 400)
+
+	// Move to Munich: old zones go away, and the missing source is shown.
+	state = call("PUT", "/api/admin/area", `{"label":"München","districts":["DE212"]}`, 200)
+	if missing := state["missingStates"].([]any); len(missing) != 1 || missing[0] != "Bayern" {
+		t.Fatal(missing)
+	}
+	if zones := call("GET", "/api/at?lng=10.15&lat=53.6", "", 200)["zones"].([]any); len(zones) != 0 {
+		t.Fatal(zones)
+	}
+	call("PUT", "/api/admin/area", `{"label":"Leipzig","line":[[12.2,51.2],[12.6,51.2],[12.6,51.5],[12.2,51.5]]}`, 200)
+	call("PUT", "/api/admin/area", `{"label":"Paris","line":[[2,48],[3,48],[3,49]]}`, 400)
+	call("PUT", "/api/admin/area", `{"label":"none"}`, 400)
+	call("PUT", "/api/admin/values", `{"interest":4,"repayment":0}`, 400)
+
+	w := httptest.NewRecorder()
+	r := httptest.NewRequest("PUT", "/api/admin/area", strings.NewReader("{}"))
+	r.Header.Set("Sec-Fetch-Site", "cross-site")
+	handler.ServeHTTP(w, r)
+	if w.Code != http.StatusForbidden {
+		t.Fatal("another website could change data:", w.Code)
+	}
+}

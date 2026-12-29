@@ -1,0 +1,26 @@
+services:
+  db:
+    # On an ARM machine without emulation (Raspberry Pi), set in .env:
+    # POSTGIS_IMAGE=imresamu/postgis:16-3.4
+    image: ${POSTGIS_IMAGE:-postgis/postgis:16-3.4}
+    environment:
+      POSTGRES_USER: grund
+      POSTGRES_PASSWORD: grund # the database is not reachable from outside
+      POSTGRES_DB: grund
+    volumes:
+      - db:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgres://grund:grund@db:5432/grund?sslmode=disable
+    ports:
+      # Only this computer can open the app. There is no login yet (P3).
+      - "127.0.0.1:${PORT:-8080}:8080"
+    depends_on:
+      - db
+    restart: unless-stopped
+
+volumes:
+  db:
