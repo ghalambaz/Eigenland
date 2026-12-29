@@ -33,7 +33,9 @@ Delete everything, also the data: `docker compose down -v`.
 
 - Map of Germany with 400 districts, Hamburg as the first collection area
 - Admin: choose districts, draw a line, or take all of Germany
-- Collectors for the official land values of Hamburg and Niedersachsen
+- Collectors: land values (Hamburg, Niedersachsen), public transport (hvv), supermarkets,
+  schools and culture (OpenStreetMap), flood risk (Hamburg, Niedersachsen)
+- Admin login with a PIN. Forgotten? `make reset-pin`
 - Click a place: land value, source, date and the cost of your house
 - Setup, settings and price colors (stored in the browser until the login exists)
 
@@ -81,6 +83,10 @@ TEST_DATABASE_URL='postgres://eigenland:eigenland@localhost:5432/eigenland_test?
 
 - Hamburg: Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung (dl-de/by-2-0)
 - Niedersachsen: Landesamt für Geoinformation und Landesvermessung Niedersachsen (LGLN)
+- Public transport: Hamburger Verkehrsverbund GmbH (dl-de/by-2-0)
+- Shops, schools, culture: © OpenStreetMap contributors (ODbL), files from Geofabrik
+- Flood risk: Freie und Hansestadt Hamburg, BUKEA; NLWKN Niedersachsen (dl-de/by-2-0)
+- Not used: land values of Schleswig-Holstein. Copying them needs a written permission.
 - District borders: © EuroGeographics (Eurostat GISCO, NUTS 2024, via Nuts2json). They are simplified and can be 1-2 km off, so the app also collects 2.5 km around chosen districts.
 - Map background: OpenFreeMap, © OpenStreetMap contributors
 

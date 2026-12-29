@@ -26,3 +26,4 @@ input[type=range]{accent-color:#27745b}.tile>p,.note{margin:6px 0 14px}.panel .t
 .guide li::before{position:absolute;left:0;font-weight:700}.pros li::before{content:'+';color:#27745b}.cons li::before{content:'\2212';color:#b74e45}.guide-tips li::before{content:'\2192';color:#8a6417}
 .guide-tips{background:#fff6e4;padding:10px 14px;border-radius:0 0 11px 11px}.settings-panel .guide{margin:0}
 @media(prefers-reduced-motion:reduce){.guide summary svg{transition:none}}
+.near td{vertical-align:top}.near td:first-child{width:34%;color:#718078}.near td:last-child{font-weight:600}.near small{display:block;font-weight:400;color:#87918b}.near td div+div{margin-top:5px}

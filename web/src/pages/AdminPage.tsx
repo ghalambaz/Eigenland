@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import AreaEditor from '../components/AreaEditor';
 import { collectNow, saveValues, type AppState, type Districts } from '../api/client';
+import { SH_MAP } from './MapPage';
 import { BROKER_PERCENT, feePercent, NOTARY_PERCENT, PURCHASE_TAX, type Values } from '../lib/calc';
 
 const FIELDS: [keyof Values, string][] = [
@@ -21,12 +22,13 @@ export default function AdminPage({ state, districts, values, onState }: { state
     {tab === 'Areas' && <AreaEditor state={state} districts={districts} onSaved={onState} />}
     {tab === 'Data sources' && <div className="tile"><h2 className="section-title">Data sources</h2>
       <p>The app collects again once a month, and directly after you change the area.</p>
-      {state.sources.map(s => <div className="source-row" key={s.key}><div><b>{s.title}</b><div className="tiny">{s.inArea ? `${s.zones.toLocaleString('en-US')} values · last good run: ${time(s.lastOk)}` : `Not used: ${s.state} is outside the collection area`}</div>
+      {state.sources.map(s => <div className="source-row" key={s.key}><div><b>{s.title}</b><div className="tiny">{s.inArea ? `${s.zones.toLocaleString('en-US')} saved · last good run: ${time(s.lastOk)}` : 'Not used: outside the collection area'}</div>
         {s.message && <div className="tiny" style={{ color: s.status === 'failed' ? '#b74e45' : undefined, overflowWrap: 'anywhere' }}>{s.message}</div>}</div>
         <span className={`tag ${s.status === 'failed' ? 'warn' : ''}`}>{{ none: 'No data', running: 'Running', ok: 'OK', failed: 'Failed' }[s.status]}</span>
         <button className="btn" disabled={!s.inArea || s.status === 'running'} onClick={() => collectNow(s.key).then(() => setTimeout(() => onState(), 300)).catch(e => setMessage(e.message))}>Collect now</button></div>)}
-      {state.missingStates.map(name => <div className="source-row" key={name}><div><b>Land values {name}</b><div className="tiny">Inside the area, but this state needs its own adapter</div></div><span className="tag warn">Not built yet</span></div>)}
-      {['Public transport', 'Supermarkets, culture, schools', 'Flood risk'].map(name => <div className="source-row" key={name}><div><b>{name}</b></div><span className="tag warn">Not built yet</span></div>)}</div>}
+      {state.missingStates.map(name => <div className="source-row" key={name}><div><b>Land values {name}</b><div className="tiny">{name === 'Schleswig-Holstein'
+        ? <>Not allowed to copy: it needs a written OK of the local expert committee (Gutachterausschuss). <a href={SH_MAP} target="_blank" rel="noreferrer">Official map</a></>
+        : 'Inside the area, but this state needs its own adapter'}</div></div><span className="tag warn">{name === 'Schleswig-Holstein' ? 'Not allowed' : 'Not built yet'}</span></div>)}</div>}
     {tab === 'General values' && <div className="tile"><h2 className="section-title">General values</h2><p>All calculations use these numbers. The start values are examples; replace them when you have real offers.</p>
       <div className="page-grid">{FIELDS.map(([key, label]) => <div className="field" key={key}><label htmlFor={key}>{label}</label><input id={key} type="number" step="any" min="0" value={form[key]} onChange={e => setForm({ ...form, [key]: +e.target.value })} /></div>)}</div>
       <button className="btn primary" onClick={() => saveValues(form).then(s => { onState(s); setMessage('Saved'); }).catch(e => setMessage(e.message))}>Save</button>

@@ -10,28 +10,55 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
 )
 
-// Source is one land value service of one German state. The services are WFS:
-// an HTTP API where you ask for all map objects inside a rectangle.
+const userAgent = "Eigenland/0.1 (private land finder)"
+
+// Source is one place on the internet where we get data. Most services are
+// WFS: an HTTP API where you ask for all map objects inside a rectangle.
 //
-// To add a state: add one Source here. The core does not change.
+// To add land values of a state: add one Source here. The core does not change.
 type Source struct {
-	Key         string `json:"key"`
-	State       string `json:"state"`
-	Title       string `json:"title"`
-	Attribution string `json:"attribution"` // the licence says we must show this
-	URL         string `json:"-"`
-	Type        string `json:"-"` // name of the list to read; empty = find it, see findTypes
-	YearField   string `json:"-"` // set it if one list holds all years: we then ask only for the newest year
+	Key         string   `json:"key"`
+	Kind        string   `json:"kind"`   // land, transport, places or flood
+	State       string   `json:"state"`  // empty = more than one state, see States
+	States      []string `json:"states"` // where it has data; empty = all of Germany
+	Title       string   `json:"title"`
+	Attribution string   `json:"attribution"` // the licence says we must show this
+	URL         string   `json:"-"`
+	Type        string   `json:"-"` // name of the list to read; empty = find it, see findTypes
+	Layers      []Layer  `json:"-"` // only for flood
+	YearField   string   `json:"-"` // set it if one list holds all years: we then ask only for the newest year
 }
+
+// Layer is one list of flood shapes.
+type Layer struct{ Kind, URL, Name string }
+
+// In says if the source has data for a state.
+func (s Source) In(state string) bool {
+	return s.State == state || s.State == "" && (len(s.States) == 0 || slices.Contains(s.States, state))
+}
+
+// table is the database table of this kind of data.
+func (s Source) table() string {
+	switch s.Kind {
+	case "transport", "places":
+		return "place"
+	case "flood":
+		return "flood"
+	}
+	return "zone"
+}
+
+const hamburgFlood = "https://geodienste.hamburg.de/HH_WFS_HWRM_2_Zyklus"
 
 var Sources = []Source{
 	{
-		Key: "hamburg", State: "Hamburg", Title: "Land values Hamburg (BORIS.HH)",
+		Key: "hamburg", Kind: "land", State: "Hamburg", Title: "Land values Hamburg (BORIS.HH)",
 		Attribution: "Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung, dl-de/by-2-0",
 		URL:         "https://geodienste.hamburg.de/HH_WFS_Bodenrichtwerte",
 		// Checked 29 Dec 2026: "alle" (= all) holds every year since 2010, more
@@ -41,10 +68,40 @@ var Sources = []Source{
 		YearField: "jahrgang",
 	},
 	{
-		Key: "niedersachsen", State: "Niedersachsen", Title: "Land values Niedersachsen (BORIS.NI)",
+		Key: "niedersachsen", Kind: "land", State: "Niedersachsen", Title: "Land values Niedersachsen (BORIS.NI)",
 		Attribution: "Landesamt für Geoinformation und Landesvermessung Niedersachsen (LGLN)",
 		URL:         "https://opendata.lgln.niedersachsen.de/doorman/noauth/boris_wfs",
 		Type:        "boris:BR_BodenrichtwertZonal",
+	},
+	// Schleswig-Holstein is missing on purpose. Its service says: copying the land
+	// values needs a written OK of the local Gutachterausschuss (checked 29 Dec 2026).
+	{
+		Key: "hvv", Kind: "transport", States: []string{"Hamburg", "Schleswig-Holstein", "Niedersachsen"},
+		Title:       "Public transport (hvv timetable)",
+		Attribution: "Hamburger Verkehrsverbund GmbH, dl-de/by-2-0",
+		URL:         "https://suche.transparenz.hamburg.de/api/3/action/package_search",
+	},
+	{
+		Key: "osm", Kind: "places", Title: "Supermarkets, culture, schools (OpenStreetMap)",
+		Attribution: "© OpenStreetMap contributors (ODbL), files from Geofabrik",
+		URL:         geofabrik,
+	},
+	{
+		Key: "flood-hamburg", Kind: "flood", State: "Hamburg", Title: "Flood risk Hamburg",
+		Attribution: "Freie und Hansestadt Hamburg, BUKEA, dl-de/by-2-0",
+		Layers: []Layer{
+			{"legal", "https://geodienste.hamburg.de/HH_WFS_UESG", "de.hh.up:ueberschwemmungsgebiete"},
+			{"risk", hamburgFlood, "de.hh.up:risikogebiete_flusshw_2hwrm_2019"},
+			{"risk", hamburgFlood, "de.hh.up:risikogebiete_kuestenhw_2hwrm_2019"},
+		},
+	},
+	{
+		Key: "flood-niedersachsen", Kind: "flood", State: "Niedersachsen", Title: "Flood risk Niedersachsen",
+		Attribution: "Niedersächsischer Landesbetrieb für Wasserwirtschaft, Küsten- und Naturschutz (NLWKN), dl-de/by-2-0",
+		Layers: []Layer{
+			{"legal", "https://www.umweltkarten-niedersachsen.de/Download_OE/HWSchutz/Nds_UESG_VO.zip", "Nds_UESG_VO.zip"},
+			{"planned", "https://www.umweltkarten-niedersachsen.de/Download_OE/HWSchutz/Nds_vzs_UESG.zip", "Nds_vzs_UESG.zip"},
+		},
 	},
 }
 
@@ -90,7 +147,7 @@ func (c Client) once(ctx context.Context, address string) (body []byte, retry bo
 	if err != nil {
 		return nil, false, err
 	}
-	req.Header.Set("User-Agent", "Eigenland/0.1 (private land finder)")
+	req.Header.Set("User-Agent", userAgent)
 	res, err := c.HTTP.Do(req) // res = response
 	if err != nil {
 		return nil, true, err

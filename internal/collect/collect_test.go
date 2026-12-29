@@ -190,7 +190,7 @@ func TestOnlyNewestYear(t *testing.T) {
 	conn := testDB(t)
 	service := yearService(t)
 	defer service.Close()
-	c := New(conn, []Source{{Key: "hamburg", State: "Hamburg", URL: service.URL, Type: "Z", YearField: "jahrgang"}})
+	c := New(conn, []Source{{Key: "hamburg", Kind: "land", State: "Hamburg", URL: service.URL, Type: "Z", YearField: "jahrgang"}})
 	c.client.Pause = time.Millisecond
 	c.Start(context.Background(), "hamburg")
 	c.Wait()
@@ -217,7 +217,7 @@ func testDB(t *testing.T) *sql.DB {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { conn.Close() })
-	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area;
+	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area, place, flood;
 		INSERT INTO collection_area SELECT 1, name, geom, with_margin(geom) FROM district WHERE id = 'DE600'`); err != nil {
 		t.Fatal(err)
 	}
@@ -229,7 +229,7 @@ func TestCollect(t *testing.T) {
 	requests := 0
 	service := fakeService(t, &requests)
 	defer service.Close()
-	c := New(conn, []Source{{Key: "hamburg", State: "Hamburg", URL: service.URL}})
+	c := New(conn, []Source{{Key: "hamburg", Kind: "land", State: "Hamburg", URL: service.URL}})
 	c.client.Pause = time.Millisecond
 
 	// An old zone that the service no longer has must disappear.

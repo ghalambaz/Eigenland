@@ -2,7 +2,7 @@ import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import type { Values } from '../lib/calc';
 
 export interface Source {
-  key: string; state: string; title: string; attribution: string;
+  key: string; kind: 'land' | 'transport' | 'places' | 'flood'; state: string; title: string; attribution: string;
   status: 'none' | 'running' | 'ok' | 'failed'; message: string; zones: number;
   lastOk: string | null; finishedAt: string | null; inArea: boolean;
 }
@@ -16,7 +16,12 @@ export interface Zone {
   id: string; source: string; state: string; name: string | null; municipality: string | null; value: number;
   kind: 'house' | 'flat' | 'other'; use: string | null; plotSize: number | null; refDate: string | null;
 }
-export interface Place { inside: boolean; district: { id: string; name: string; state: string } | null; zones: Zone[] }
+export type PlaceKind = 'station' | 'bus' | 'supermarket' | 'kindergarten' | 'school' | 'culture';
+export interface Near { name: string | null; distance: number; modes: string | null; lines: string | null; perHour: number | null }
+export interface Place {
+  inside: boolean; district: { id: string; name: string; state: string } | null; zones: Zone[];
+  near: Partial<Record<PlaceKind, Near[]>>; flood: { kind: 'legal' | 'planned' | 'risk'; name: string | null }[];
+}
 
 async function call<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const res = await fetch(path, {
@@ -26,9 +31,13 @@ async function call<T>(path: string, method = 'GET', body?: unknown): Promise<T>
     const problem = await res.json().catch(() => null);
     throw new Error(problem?.error ?? `Server answered ${res.status}`);
   }
-  return res.status === 202 ? (undefined as T) : res.json();
+  return res.status === 202 || res.status === 204 ? (undefined as T) : res.json();
 }
 
+export interface Login { pinSet: boolean; loggedIn: boolean }
+export const getLogin = () => call<Login>('/api/login');
+export const sendPin = (pin: string) => call<Login>('/api/login', 'POST', { pin });
+export const logout = () => call<void>('/api/logout', 'POST');
 export const getState = () => call<AppState>('/api/state');
 export const getDistricts = () => call<Districts>('/api/districts');
 export const getPlace = (lng: number, lat: number) => call<Place>(`/api/at?lng=${lng}&lat=${lat}`);

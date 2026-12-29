@@ -28,20 +28,32 @@ func TestAPI(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer conn.Close()
-	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area, setting;
+	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area, setting, place, flood, admin_pin;
 		INSERT INTO collection_area SELECT 1, name, geom, with_margin(geom) FROM district WHERE id = 'DE600';
 		INSERT INTO zone (source, ext_id, state, name, value, kind, job_id, geom) VALUES
 		('hamburg', 'big', 'Hamburg', 'Big', 900, 'flat', 1, ST_Multi(ST_MakeEnvelope(10.1, 53.5, 10.2, 53.65, 4326))),
-		('hamburg', 'house', 'Hamburg', 'House', 435, 'house', 1, ST_Multi(ST_MakeEnvelope(10.1, 53.5, 10.2, 53.65, 4326)))`); err != nil {
+		('hamburg', 'house', 'Hamburg', 'House', 435, 'house', 1, ST_Multi(ST_MakeEnvelope(10.1, 53.5, 10.2, 53.65, 4326)));
+		INSERT INTO place (source, ext_id, kind, name, modes, lines, per_hour, job_id, geom)
+		SELECT 'hvv', i::text, 'station', 'Stop ' || i, 'U-Bahn', 'U1', 12, 1, ST_SetSRID(ST_MakePoint(10.15, 53.6 + i * 0.001), 4326) FROM generate_series(1, 5) i;
+		INSERT INTO place (source, ext_id, kind, name, job_id, geom) VALUES ('osm', 'far', 'school', 'Far', 1, ST_SetSRID(ST_MakePoint(10.15, 53.7), 4326));
+		INSERT INTO flood (source, kind, name, job_id, geom) VALUES ('flood-hamburg', 'legal', 'Alster', 1, ST_MakeEnvelope(10.14, 53.59, 10.16, 53.61, 4326))`); err != nil {
 		t.Fatal(err)
 	}
 	collector := collect.New(conn, nil) // no sources: the test never uses the internet
 	handler := New(t.Context(), conn, collector, fstest.MapFS{"index.html": {Data: []byte("ui")}})
 
+	var cookie *http.Cookie
 	call := func(method, path, body string, wantCode int) map[string]any {
 		t.Helper()
 		w := httptest.NewRecorder()
-		handler.ServeHTTP(w, httptest.NewRequest(method, path, strings.NewReader(body)))
+		r := httptest.NewRequest(method, path, strings.NewReader(body))
+		if cookie != nil {
+			r.AddCookie(cookie)
+		}
+		handler.ServeHTTP(w, r)
+		for _, c := range w.Result().Cookies() {
+			cookie = c
+		}
 		if w.Code != wantCode {
 			t.Fatalf("%s %s: %d %s", method, path, w.Code, w.Body)
 		}
@@ -63,6 +75,33 @@ func TestAPI(t *testing.T) {
 		place["district"].(map[string]any)["state"] != "Bayern" {
 		t.Fatal(place)
 	}
+	near := place["near"].(map[string]any)
+	stations := near["station"].([]any)
+	first := stations[0].(map[string]any)
+	if len(stations) != 3 || first["name"] != "Stop 1" || first["distance"] != 111.0 || first["perHour"] != 12.0 || near["school"] != nil {
+		t.Fatal(near)
+	}
+	if flood := place["flood"].([]any); len(flood) != 1 || flood[0].(map[string]any)["kind"] != "legal" {
+		t.Fatal(place["flood"])
+	}
+
+	// Without the PIN nobody can change the area. The first login sets the PIN.
+	call("PUT", "/api/admin/area", `{"label":"München","districts":["DE212"]}`, 401)
+	call("PUT", "/api/admin/values", `{}`, 401)
+	if state := call("GET", "/api/login", "", 200); state["pinSet"] != false || state["loggedIn"] != false {
+		t.Fatal(state)
+	}
+	call("POST", "/api/login", `{"pin":"12"}`, 400)
+	call("POST", "/api/login", `{"pin":"8642"}`, 200)
+	if state := call("GET", "/api/login", "", 200); state["pinSet"] != true || state["loggedIn"] != true {
+		t.Fatal(state)
+	}
+	mine := cookie
+	cookie = &http.Cookie{Name: cookieName, Value: "guess"}
+	call("PUT", "/api/admin/values", `{}`, 401)
+	call("POST", "/api/login", `{"pin":"1111"}`, 403)
+	cookie = mine
+
 	if n := len(call("GET", "/api/districts", "", 200)["features"].([]any)); n != 400 {
 		t.Fatal(n)
 	}
@@ -103,6 +142,15 @@ func TestAPI(t *testing.T) {
 	if state["values"].(map[string]any)["heatPump"] != 23000.0 || state["values"].(map[string]any)["freeMonths"] != 15.0 {
 		t.Fatal(state["values"])
 	}
+
+	for range 4 { // together with the wrong PIN above: 5 failures
+		call("POST", "/api/login", `{"pin":"1111"}`, 403)
+		call("GET", "/api/login", "", 200)
+	}
+	call("POST", "/api/login", `{"pin":"8642"}`, 429)
+	call("POST", "/api/logout", "", 204)
+	cookie = mine // an old cookie is worthless after the logout
+	call("PUT", "/api/admin/values", `{}`, 401)
 
 	w := httptest.NewRecorder()
 	r := httptest.NewRequest("PUT", "/api/admin/area", strings.NewReader("{}"))

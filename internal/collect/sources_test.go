@@ -1,0 +1,196 @@
+package collect
+
+import (
+	"archive/zip"
+	"bytes"
+	"context"
+	"encoding/binary"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+)
+
+func zipOf(t *testing.T, files map[string][]byte) []byte {
+	t.Helper()
+	var out bytes.Buffer
+	w := zip.NewWriter(&out) // w = writer
+	for name, body := range files {
+		f, err := w.Create(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.Write(body)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return out.Bytes()
+}
+
+// shapefile builds the two files of a shapefile. A row is {fclass or name, second column}.
+func shapefile(columns []string, rows [][]string, shapes [][]byte) (shp, dbf []byte) {
+	shp = make([]byte, 100)
+	for i, shape := range shapes {
+		shp = binary.BigEndian.AppendUint32(shp, uint32(i+1))
+		shp = binary.BigEndian.AppendUint32(shp, uint32(len(shape)/2))
+		shp = append(shp, shape...)
+	}
+	const width = 40
+	dbf = make([]byte, 32)
+	binary.LittleEndian.PutUint32(dbf[4:], uint32(len(rows)))
+	binary.LittleEndian.PutUint16(dbf[8:], uint16(33+32*len(columns)))
+	binary.LittleEndian.PutUint16(dbf[10:], uint16(1+width*len(columns)))
+	for _, name := range columns {
+		column := make([]byte, 32)
+		copy(column, name)
+		column[11], column[16] = 'C', width
+		dbf = append(dbf, column...)
+	}
+	dbf = append(dbf, '\r')
+	for _, row := range rows {
+		dbf = append(dbf, ' ')
+		for _, value := range row {
+			dbf = append(dbf, value+strings.Repeat(" ", width-len(value))...)
+		}
+	}
+	return shp, dbf
+}
+
+func pointShape(x, y float64) []byte {
+	b, _ := binary.Append(binary.LittleEndian.AppendUint32(nil, 1), binary.LittleEndian, []float64{x, y})
+	return b
+}
+
+func areaShape(rings ...[]float64) []byte {
+	box := []float64{rings[0][0], rings[0][1], rings[0][0], rings[0][1]}
+	var starts []uint32
+	var numbers []float64
+	for _, ring := range rings {
+		starts = append(starts, uint32(len(numbers)/2))
+		numbers = append(numbers, ring...)
+		for i := 0; i < len(ring); i += 2 {
+			box[0], box[1] = min(box[0], ring[i]), min(box[1], ring[i+1])
+			box[2], box[3] = max(box[2], ring[i]), max(box[3], ring[i+1])
+		}
+	}
+	b := binary.LittleEndian.AppendUint32(nil, 5)
+	b, _ = binary.Append(b, binary.LittleEndian, box)
+	b = binary.LittleEndian.AppendUint32(b, uint32(len(rings)))
+	b = binary.LittleEndian.AppendUint32(b, uint32(len(numbers)/2))
+	b, _ = binary.Append(b, binary.LittleEndian, starts)
+	b, _ = binary.Append(b, binary.LittleEndian, numbers)
+	return b
+}
+
+func square(x, y, size float64) []float64 {
+	return []float64{x, y, x, y + size, x + size, y + size, x + size, y, x, y}
+}
+
+func serveFile(body []byte) *httptest.Server {
+	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.ServeContent(w, r, "file.zip", time.Time{}, bytes.NewReader(body)) // understands Range
+	}))
+}
+
+func TestPlaces(t *testing.T) {
+	conn := testDB(t)
+	columns := []string{"osm_id", "fclass", "name"}
+	shp, dbf := shapefile(columns, [][]string{{"1", "supermarket", "Edeka Müller"}, {"2", "bench", ""}, {"3", "cinema", "Kino"}, {"4", "school", "Munich"}},
+		[][]byte{pointShape(10.0, 53.55), pointShape(10.0, 53.55), pointShape(10.01, 53.56), pointShape(11.5, 48.1)})
+	shpA, dbfA := shapefile(columns, [][]string{{"9", "school", "Big school"}}, [][]byte{areaShape(square(10.0, 53.5, 0.01))})
+	service := serveFile(zipOf(t, map[string][]byte{"gis_osm_pois_free_1.shp": shp, "gis_osm_pois_free_1.dbf": dbf,
+		"gis_osm_pois_a_free_1.shp": shpA, "gis_osm_pois_a_free_1.dbf": dbfA, "gis_osm_roads_free_1.shp": bytes.Repeat([]byte("x"), 3<<20)}))
+	defer service.Close()
+	src := Source{Key: "osm", Kind: "places", URL: service.URL}
+	c := New(conn, []Source{src})
+	c.client.Pause = time.Millisecond
+	for range 2 { // the second run must replace, not add
+		c.Start(context.Background(), "osm")
+		c.Wait()
+	}
+	var status, message, saved string
+	if err := conn.QueryRow(`SELECT status, message FROM job ORDER BY id DESC LIMIT 1`).Scan(&status, &message); err != nil || status != "ok" {
+		t.Fatal(err, status, message)
+	}
+	_ = conn.QueryRow(`SELECT string_agg(kind || ':' || name || ':' || round(ST_X(geom)::numeric, 3), ',' ORDER BY kind) FROM place`).Scan(&saved)
+	if saved != "culture:Kino:10.010,school:Big school:10.005,supermarket:Edeka Müller:10.000" {
+		t.Fatal(saved)
+	}
+	// A broken service keeps the old data.
+	service.Close()
+	c.Start(context.Background(), "osm")
+	c.Wait()
+	var left int
+	_ = conn.QueryRow(`SELECT status, zones FROM job ORDER BY id DESC LIMIT 1`).Scan(&status, &left)
+	if status != "failed" || left != 3 {
+		t.Fatal(status, left)
+	}
+}
+
+func TestFloodZip(t *testing.T) {
+	conn := testDB(t)
+	// Metres with "32" in front, like the real file. One area with a hole, and a second part.
+	shp, dbf := shapefile([]string{"UESG_GN"}, [][]string{{"Alster"}},
+		[][]byte{areaShape(square(32565000, 5935000, 1000), square(32565400, 5935400, 200), square(32567000, 5935000, 500))})
+	service := serveFile(zipOf(t, map[string][]byte{"NDS_X.shp": shp, "NDS_X.dbf": dbf, "NDS_X.shp.xml": []byte("x")}))
+	defer service.Close()
+	c := New(conn, []Source{{Key: "flood-niedersachsen", Kind: "flood", State: "Hamburg", Layers: []Layer{{"legal", service.URL, "x"}}}})
+	c.client.Pause = time.Millisecond
+	if err := c.StartDue(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	c.Wait()
+	var status, message string
+	if err := conn.QueryRow(`SELECT status, message FROM job`).Scan(&status, &message); err != nil || status != "ok" {
+		t.Fatal(err, status, message)
+	}
+	inside := func(x, y float64) (yes bool) {
+		if err := conn.QueryRow(`SELECT EXISTS (SELECT 1 FROM flood WHERE name = 'Alster' AND ST_Intersects(geom,
+			ST_Transform(ST_SetSRID(ST_MakePoint($1, $2), 25832), 4326)))`, x, y).Scan(&yes); err != nil {
+			t.Fatal(err)
+		}
+		return yes
+	}
+	if !inside(565100, 5935100) || inside(565500, 5935500) || !inside(567100, 5935100) || inside(566500, 5935100) {
+		t.Fatal("wrong shape: area, hole, second part, outside:", inside(565100, 5935100), inside(565500, 5935500), inside(567100, 5935100), inside(566500, 5935100))
+	}
+}
+
+func TestTimetable(t *testing.T) {
+	now := time.Date(2026, 12, 29, 0, 0, 0, 0, time.UTC) // a Tuesday
+	trips, times := "route_id,service_id,trip_id\n", "trip_id,stop_id,stop_sequence,pickup_type,drop_off_type,stop_headsign,arrival_time,departure_time\n"
+	add := func(id, route, service, hour string) {
+		trips += fmt.Sprintf("%s,%s,%s\n", route, service, id)
+		times += fmt.Sprintf("%s,\"de:02000:1::A\",0,0,0,\"\",%s:00:00,%s:00:00\n%s,\"de:02000:2::A\",1,0,0,\"\",%s:05:00,%s:05:00\n", id, hour, hour, id, hour, hour)
+	}
+	for i := range 14 {
+		add(fmt.Sprint("a", i), "r1", "week", fmt.Sprint(6+i))
+		add(fmt.Sprint("b", i), "r2", "week", fmt.Sprint(6+i))
+	}
+	add("night", "r1", "week", "23")
+	add("sunday", "r1", "sun", "12")
+	body := zipOf(t, map[string][]byte{
+		"routes.txt":   []byte("\"route_id\",\"route_short_name\",\"route_type\"\r\nr1,\"U1\",1\r\nr2,\"26\",3\r\n"),
+		"calendar.txt": []byte("service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\nweek,1,1,1,1,1,0,0,20261222,20271211\nsun,0,0,0,0,0,0,1,20261222,20271211\n"),
+		// The 30th is removed, so the next good day is the 31st.
+		"calendar_dates.txt": []byte("service_id,date,exception_type\nweek,20261230,2\n"),
+		"trips.txt":          []byte(trips),
+		"stops.txt":          []byte("stop_id,stop_name,stop_lat,stop_lon\nde:02000:1::A,Start,53.5,10.0\nde:02000:1::B,Start,53.6,10.0\nde:02000:2::A,End,53.7,10.0\n"),
+		"stop_times.txt":     []byte(times),
+	})
+	archive, err := zip.NewReader(bytes.NewReader(body), int64(len(body)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	stops, day, err := readTimetable(archive, now)
+	if err != nil || len(stops) != 1 || day.Format("2006-01-02") != "2026-12-31" {
+		t.Fatal(err, day, stops) // "End" has no departures
+	}
+	s := stops[0] // s = stop
+	if s.name != "Start" || s.kind != "station" || *s.perHour != 2 || s.lines != "26, U1" || s.modes != "Bus, U-Bahn" || s.point.Y < 53.549 || s.point.Y > 53.551 {
+		t.Fatalf("%+v %v", s, *s.perHour)
+	}
+}

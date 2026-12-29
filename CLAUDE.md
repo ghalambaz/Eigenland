@@ -21,7 +21,9 @@ The full plan (phases P0-P9) is in Notion: "Grund — Land Finder by Building" (
 - In Go code, explain each short variable name where it is declared: `wg // wg = wait group`
 - Never invent a number. If there is no data, show "No data". Show source and date.
 - No scraping of ImmoScout24. Use official open data.
-- There is no login yet, so the app must listen only on 127.0.0.1.
+- The PIN protects only the admin changes (area, general values). Reading needs no login and
+  the personal settings are in the browser, so the app must still listen only on 127.0.0.1.
+- Never store land values of Schleswig-Holstein: copying needs a written permission.
 
 ## State (29 Dec 2026)
 
@@ -40,9 +42,17 @@ Loan: rule or bank offer (`budgetOf` and `calculateOffer` in `web/src/lib/calc.t
 default values with their sources are in `DEFAULT_VALUES`; the admin can change them.
 Extras: heat pump, solar, workshop.
 
-Do this first:
-1. Check that the first full Hamburg run ended with "ok" (`make status`).
-2. Niedersachsen collector with a full run (only one real record was checked).
+Niedersachsen land values: first real run was ok (799 zones, 29 Dec 2026).
 
-Open question for Mohammad: remove Companies and Chat for now, hide the area score,
-build Plots next?
+New collectors, tested only with small sample files, NOT yet with the real services:
+hvv timetable (`transport.go`), OpenStreetMap places (`places.go`), flood (`flood.go`).
+The field names and file formats were read from the real files on 29 Dec 2026.
+No flood data for Schleswig-Holstein: it is only published as a File Geodatabase.
+On "Near this place" the distances are straight lines. The area score is not built yet.
+
+Do this first:
+1. Check with `make status` that hvv, osm and flood ended with "ok", and compare one place
+   with hvv.de and one flood area with the official map.
+2. Mohammad drew an area on 29 Dec 2026 that replaced Hamburg. He must add Hamburg again.
+
+Open question for Mohammad: remove Companies and Chat for now, build the area score or Plots next?

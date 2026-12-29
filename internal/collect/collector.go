@@ -11,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/lib/pq"
 )
 
 // Collector runs one job per source. Different sources run in parallel;
@@ -64,10 +66,14 @@ func (c *Collector) Run(ctx context.Context) {
 func (c *Collector) StartDue(ctx context.Context) error {
 	for _, src := range c.sources {
 		var due bool
+		states := append([]string{}, src.States...)
+		if src.State != "" {
+			states = []string{src.State}
+		}
 		err := c.db.QueryRowContext(ctx, `
 			SELECT EXISTS (
 				SELECT 1 FROM district d, collection_area a
-				WHERE d.state = $1 AND ST_Intersects(d.geom, a.geom)
+				WHERE (d.state = ANY($1) OR cardinality($1::text[]) = 0) AND ST_Intersects(d.geom, a.geom)
 				  AND ST_Area(ST_Intersection(d.geom, a.geom)::geography) > 10000
 			) AND NOT EXISTS (
 				SELECT 1 FROM job j, collection_area a
@@ -75,7 +81,7 @@ func (c *Collector) StartDue(ctx context.Context) error {
 				  AND (j.status = 'ok' AND j.started_at > now() - make_interval(secs => $3)
 				       OR j.status = 'failed' AND j.started_at > now() - interval '6 hours'
 				          AND j.message <> 'app was stopped')
-			)`, src.State, src.Key, c.refresh.Seconds()).Scan(&due)
+			)`, pq.Array(states), src.Key, c.refresh.Seconds()).Scan(&due)
 		if err != nil {
 			return err
 		}
@@ -130,7 +136,16 @@ func (c *Collector) job(ctx context.Context, src Source) {
 		return
 	}
 	log.Printf("%s: collecting", src.Key)
-	message, err := c.collect(ctx, src, id)
+	collect := c.collect
+	switch src.Kind {
+	case "transport":
+		collect = c.collectTransport
+	case "places":
+		collect = c.collectPlaces
+	case "flood":
+		collect = c.collectFlood
+	}
+	message, err := collect(ctx, src, id)
 	status := "ok"
 	if err != nil {
 		status, message = "failed", err.Error()
@@ -141,11 +156,11 @@ func (c *Collector) job(ctx context.Context, src Source) {
 	var zones int
 	if err := c.db.QueryRowContext(saveCtx, `
 		UPDATE job SET status = $2, message = $3, finished_at = now(),
-		       zones = (SELECT count(*) FROM zone WHERE source = $4)
+		       zones = (SELECT count(*) FROM `+src.table()+` WHERE source = $4)
 		WHERE id = $1 RETURNING zones`, id, status, message, src.Key).Scan(&zones); err != nil {
 		log.Printf("%s: save result: %v", src.Key, err)
 	}
-	log.Printf("%s: %s, %d zones %s", src.Key, status, zones, message)
+	log.Printf("%s: %s, %d saved %s", src.Key, status, zones, message)
 }
 
 const minBox = 250.0 // metres; do not split smaller than this

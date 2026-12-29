@@ -59,3 +59,34 @@ CREATE TABLE IF NOT EXISTS setting (
     key   text PRIMARY KEY,
     value jsonb NOT NULL
 );
+
+-- One row per stop, supermarket, school, kindergarten or culture place.
+CREATE TABLE IF NOT EXISTS place (
+    source   text NOT NULL,
+    ext_id   text NOT NULL,                 -- id given by the source
+    kind     text NOT NULL,                 -- station, bus, supermarket, school, kindergarten, culture
+    name     text,
+    modes    text,                          -- only stops: "U-Bahn, Bus"
+    lines    text,                          -- only stops: "U1, 26, 167", the busiest first
+    per_hour numeric,                       -- only stops: departures per hour, all lines and directions
+    job_id   bigint NOT NULL,
+    geom     geometry(Point, 4326) NOT NULL
+);
+CREATE INDEX IF NOT EXISTS place_geom ON place USING gist (geom);
+
+-- Official flood shapes, cut into small pieces.
+CREATE TABLE IF NOT EXISTS flood (
+    source text NOT NULL,
+    kind   text NOT NULL,                   -- legal, planned or risk
+    name   text,
+    job_id bigint NOT NULL,
+    geom   geometry(Geometry, 4326) NOT NULL
+);
+CREATE INDEX IF NOT EXISTS flood_geom ON flood USING gist (geom);
+
+-- The PIN of the admin. Not part of the backup.
+CREATE TABLE IF NOT EXISTS admin_pin (
+    id   int PRIMARY KEY CHECK (id = 1),
+    salt bytea NOT NULL,
+    hash bytea NOT NULL
+);

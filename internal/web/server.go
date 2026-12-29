@@ -22,25 +22,30 @@ type Server struct {
 	collector *collect.Collector
 	ui        fs.FS
 	jobs      context.Context // lives as long as the app, not as one request
+	login     login
 }
 
 func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.FS) http.Handler {
-	s := &Server{db: db, collector: collector, ui: ui, jobs: jobs}
+	s := &Server{db: db, collector: collector, ui: ui, jobs: jobs, login: login{sessions: map[string]time.Time{}}}
 	mux := http.NewServeMux() // mux = multiplexer, the router
 	mux.HandleFunc("GET /health", s.health)
 	mux.HandleFunc("GET /api/districts", s.districts)
 	mux.HandleFunc("GET /api/state", s.state)
 	mux.HandleFunc("GET /api/at", s.at)
 	mux.HandleFunc("GET /api/tiles/{z}/{x}/{y}", s.tile)
-	mux.HandleFunc("PUT /api/admin/area", s.saveArea)
-	mux.HandleFunc("PUT /api/admin/values", s.saveValues)
+	mux.HandleFunc("PUT /api/admin/area", s.adminOnly(s.saveArea))
+	mux.HandleFunc("PUT /api/admin/values", s.adminOnly(s.saveValues))
+	mux.HandleFunc("GET /api/login", s.loginState)
+	mux.HandleFunc("POST /api/login", s.doLogin)
+	mux.HandleFunc("POST /api/logout", s.doLogout)
+	// No PIN here: "make collect" uses it, and it only starts a download.
 	mux.HandleFunc("POST /api/admin/collect/{source}", s.collect)
 	mux.HandleFunc("GET /", s.page)
 	return sameSite(mux)
 }
 
 // sameSite blocks changes that another website tries to send through your
-// browser. There is no login yet (phase P3), so this is important.
+// browser.
 func sameSite(next http.Handler) http.Handler {
 	return http.NewCrossOriginProtection().Handler(next)
 }
@@ -129,11 +134,14 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 	sources := []sourceState{}
 	covered := map[string]bool{}
 	for _, src := range s.collector.Sources() {
-		covered[src.State] = true
+		if src.Kind == "land" {
+			covered[src.State] = true
+		}
 		item := sourceState{Source: src}
 		err := s.db.QueryRowContext(ctx, `
 			SELECT coalesce(j.status, 'none'), coalesce(j.message, ''), j.finished_at,
-			       (SELECT count(*) FROM zone WHERE source = $1),
+			       (SELECT count(*) FROM zone WHERE source = $1) + (SELECT count(*) FROM place WHERE source = $1)
+			       + (SELECT count(*) FROM flood WHERE source = $1),
 			       (SELECT max(finished_at) FROM job WHERE source = $1 AND status = 'ok')
 			FROM (SELECT 1) one LEFT JOIN LATERAL
 			     (SELECT * FROM job WHERE source = $1 ORDER BY id DESC LIMIT 1) j ON true`,
@@ -165,7 +173,7 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 			missing = append(missing, state)
 		}
 		for i := range sources {
-			if sources[i].State == state {
+			if sources[i].In(state) {
 				sources[i].InArea = true
 			}
 		}
@@ -211,7 +219,17 @@ func (s *Server) at(w http.ResponseWriter, r *http.Request) {
 			'zones', coalesce((SELECT json_agg(json_build_object(
 				'id', source || '/' || ext_id, 'source', source, 'state', state, 'name', name,
 				'municipality', municipality, 'value', value, 'kind', kind, 'use', use_text,
-				'plotSize', plot_size, 'refDate', ref_date)) FROM here), '[]'::json))`, lng, lat)
+				'plotSize', plot_size, 'refDate', ref_date)) FROM here), '[]'::json),
+			-- Distances are straight lines in metres. "near" = the 3 nearest of each kind within 5 km.
+			'near', coalesce((SELECT json_object_agg(kind, list) FROM (
+				SELECT kind, json_agg(json_build_object('name', name, 'distance', round(distance), 'modes', modes,
+				       'lines', lines, 'perHour', round(per_hour, 1)) ORDER BY distance) AS list
+				FROM (SELECT *, row_number() OVER (PARTITION BY kind ORDER BY distance) AS place FROM (
+					SELECT l.*, ST_Distance(l.geom::geography, p.pt::geography) AS distance
+					FROM place l, p WHERE l.geom && ST_Expand(p.pt, 0.08, 0.046)) d WHERE distance <= 5000) n
+				WHERE place <= 3 GROUP BY kind) k), '{}'::json),
+			'flood', coalesce((SELECT json_agg(json_build_object('kind', kind, 'name', name)) FROM (
+				SELECT DISTINCT f.kind, f.name FROM flood f, p WHERE ST_Intersects(f.geom, p.pt)) f), '[]'::json))`, lng, lat)
 }
 
 // tile returns the house zones as a vector tile, the format the map uses.
@@ -318,7 +336,9 @@ func (s *Server) saveArea(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if _, err := tx.ExecContext(r.Context(), `
-		DELETE FROM zone z USING collection_area a WHERE NOT ST_Intersects(z.geom, a.collect_geom)`); err != nil {
+		DELETE FROM zone z USING collection_area a WHERE NOT ST_Intersects(z.geom, a.collect_geom);
+		DELETE FROM place p USING collection_area a WHERE NOT ST_Intersects(p.geom, a.collect_geom);
+		DELETE FROM flood f USING collection_area a WHERE NOT ST_Intersects(f.geom, a.collect_geom)`); err != nil {
 		fail(w, http.StatusInternalServerError, "database error", err)
 		return
 	}
