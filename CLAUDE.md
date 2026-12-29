@@ -1,0 +1,41 @@
+# Eigenland
+
+Map app to find land in Germany and see what a house there would cost. Owner: Mohammad.
+Go + PostgreSQL/PostGIS + React/MapLibre. Read README.md for the structure.
+The full plan (phases P0-P9) is in Notion: "Grund — Land Finder by Building" (old name).
+
+## Work on this computer
+
+- Develop and run everything here, in this folder.
+- Start or update: `docker compose up --build -d`, then open http://localhost:9090
+- Port 9090, because Kuberion uses 8080. Never stop or change Kuberion's containers.
+- After each change: run the tests, rebuild, check http://localhost:9090/health and
+  `docker compose logs app --tail 30`, then tell Mohammad what to look at.
+- Commit each finished change with a short message. Never run `docker compose down -v`
+  without asking: it deletes the collected data.
+
+## Rules
+
+- Do not add features, tools or packages that Mohammad did not ask for. Ask first.
+- Explain in simple English (B1-B2), short, with examples.
+- In Go code, explain each short variable name where it is declared: `wg // wg = wait group`
+- Never invent a number. If there is no data, show "No data". Show source and date.
+- No scraping of ImmoScout24. Use official open data.
+- There is no login yet, so the app must listen only on 127.0.0.1.
+
+## State (29 Dec 2026)
+
+Done: P1 and P2 (map, collection area, land values), setup with separate or shared
+loans, cost calculation, pros/cons/tips (`web/src/lib/guide.ts`).
+Demo screens with sample data: Plots, Companies, Knowledge, Chat.
+
+Never tested, do this first:
+1. Docker build and start.
+2. Hamburg collector with the real service. Its field names are not known. If it fails,
+   read them from the service and fix `internal/collect/source.go` and `zone.go`.
+   Compare 3 values with https://www.geoportal-hamburg.de/boris
+3. Niedersachsen collector with a full run (only one real record was checked).
+4. Street map in the background.
+
+Open question for Mohammad: remove Companies and Chat for now, hide the area score,
+build Plots next?
