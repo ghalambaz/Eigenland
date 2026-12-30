@@ -348,7 +348,7 @@ export const FA: Record<string, string> = {
 
   // Data sources and their messages
   'Land values Hamburg (BORIS.HH)': 'قیمت‌های مرجع زمین هامبورگ (BORIS.HH)', 'Land values Niedersachsen (BORIS.NI)': 'قیمت‌های مرجع زمین Niedersachsen (BORIS.NI)', 'Public transport (hvv timetable)': 'حمل‌ونقل عمومی (برنامه حرکت hvv)',
-  'Supermarkets, culture, schools, gas stations (OpenStreetMap)': 'سوپرمارکت، فرهنگ، مدرسه، پمپ بنزین (OpenStreetMap)', 'Flood risk Hamburg': 'خطر سیل هامبورگ', 'Flood risk Niedersachsen': 'خطر سیل Niedersachsen', 'Road noise (noise maps 2022)': 'سروصدای جاده (نقشه‌های صدا ۲۰۲۲)', 'Railway noise (noise maps 2022)': 'سروصدای راه‌آهن (نقشه‌های صدا ۲۰۲۲)',
+  'Supermarkets, culture, schools, gas stations (OpenStreetMap)': 'سوپرمارکت، فرهنگ، مدرسه، پمپ بنزین (OpenStreetMap)', 'Flood risk Hamburg': 'خطر سیل هامبورگ', 'Flood risk Niedersachsen': 'خطر سیل Niedersachsen', 'Flood risk Schleswig-Holstein': 'خطر سیل Schleswig-Holstein', 'Road noise (noise maps 2022)': 'سروصدای جاده (نقشه‌های صدا ۲۰۲۲)', 'Railway noise (noise maps 2022)': 'سروصدای راه‌آهن (نقشه‌های صدا ۲۰۲۲)',
   'outside the collection area': 'بیرون از محدوده جمع‌آوری', 'app was stopped': 'برنامه متوقف شد', '{n} objects without value or shape were skipped': '{n} مورد بدون قیمت یا شکل کنار گذاشته شد',
 
   // Server messages
@@ -603,4 +603,25 @@ export const FA: Record<string, string> = {
   'Agree with the company': 'با شرکت توافق کنید',
   'Cheaper without doing it all yourself': 'ارزان‌تر بدون اینکه همه را خودتان انجام دهید',
   'What a company takes': 'شرکت چقدر می‌گیرد',
+  // Own land price, district average and more
+  'This place': 'این مکان',
+  'What do you expect to pay per m² here?': 'فکر می‌کنید اینجا برای هر متر مربع چقدر می‌پردازید؟',
+  '€ per m²': 'یورو برای هر متر مربع',
+  'Save my price': 'ذخیره قیمت من',
+  'You have {n} own prices. Remove one first.': 'شما {n} قیمت دارید. اول یکی را حذف کنید.',
+  'Your own number, for example from an offer or from an agent. Only you see it. It counts for places up to 1 km around this point.': 'عدد خودتان، مثلاً از یک پیشنهاد یا از مشاور املاک. فقط شما آن را می‌بینید. برای جاهایی تا ۱ کیلومتر دور این نقطه حساب می‌شود.',
+  'Your price': 'قیمت شما',
+  'Land, {n} × {size} m²': 'زمین، {n} × {size} متر مربع',
+  'Land, {size} m²': 'زمین، {size} متر مربع',
+  'Your price from {date}, typed {distance} from here': 'قیمت شما از {date}، ثبت‌شده در {distance} از اینجا',
+  'Your price from {date}': 'قیمت شما از {date}',
+  'In {district}, buyers paid {value}/m² on average for building land in 2025 ({n} sales). This is the whole district: near Hamburg it normally costs more.': 'در {district} خریداران در ۲۰۲۵ برای زمین قابل ساخت به‌طور میانگین برای هر متر مربع {value} پرداخته‌اند ({n} فروش). این عدد برای کل شهرستان است: نزدیک هامبورگ معمولاً گران‌تر است.',
+  'Source: Statistikamt Nord': 'منبع: اداره آمار شمال (Statistikamt Nord)',
+  'Schleswig-Holstein: click a place and type your price': 'شلسویگ-هولشتاین: روی یک جا کلیک کنید و قیمت خودتان را بنویسید',
+  'Whole districts at the border ({n})': 'شهرستان‌های کامل در مرز ({n})',
+  'Is a town missing? Your line can cut a district in two. With "Whole districts at the border" you add the rest.': 'شهری جا افتاده؟ خط شما ممکن است یک شهرستان را دو نیم کند. با «شهرستان‌های کامل در مرز» بقیه‌اش را اضافه می‌کنید.',
+  'mixed area: homes, shops and small workshops together': 'منطقه مختلط: خانه، مغازه و کارگاه کوچک کنار هم',
+  'village area: homes, farms and small workshops together': 'منطقه روستایی: خانه، مزرعه و کارگاه کوچک کنار هم',
+  'Houses are normally allowed here. It can be louder than a pure living area.': 'معمولاً اینجا ساخت خانه مجاز است. ممکن است از منطقه فقط مسکونی پرصداتر باشد.',
+  'storm surge that comes once in 200 years, if there were no dikes': 'طغیان دریا در توفان که هر ۲۰۰ سال یک بار رخ می‌دهد، اگر سدی نبود',
 };

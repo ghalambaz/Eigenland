@@ -32,7 +32,7 @@ export default function NearBy({ place, point, state, count, onCount }: { place:
   const quietKnown = state.sources.filter(s => s.kind === 'noise').every(s => s.lastOk);
   const worst = (['legal', 'planned', 'risk'] as const).find(kind => flood.includes(kind));
   return <div className="demo-box"><b>{t('Flood risk')}</b>
-    {worst ? <p className="tag warn" style={{ display: 'block', lineHeight: 1.5 }}>{t(FLOOD[worst])}{place.flood.find(f => f.kind === worst)?.name && <> · <bdi>{place.flood.find(f => f.kind === worst)!.name}</bdi></>}</p>
+    {worst ? <p className="tag warn" style={{ display: 'block', lineHeight: 1.5 }}>{t(FLOOD[worst])}{place.flood.find(f => f.kind === worst)?.name && <> · <bdi>{t(place.flood.find(f => f.kind === worst)!.name!)}</bdi></>}</p>
       : <p className="note">{floodReady ? t('This point is in no official flood shape. This is not a promise: heavy rain can flood other places too. Ask the city before you buy.') : home ? t('No flood data for {state} yet.', { state: home }) : t('No flood data yet.')}</p>}
     <b>{t('Noise')}</b> <span className="tiny">{t('average of day, evening and night')}</span>
     {place.noise.length > 0 ? place.noise.map(n => <p key={n.kind} className={`tag ${n.level >= 60 ? 'warn' : ''}`} style={{ display: 'block', lineHeight: 1.5 }}>{n.kind === 'road' ? t('Main road') : t('Railway')}: {noiseText(n.level)}</p>)

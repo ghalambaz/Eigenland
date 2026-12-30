@@ -71,6 +71,8 @@ export default function AreaEditor({ state, districts, onSaved }: { state: AppSt
     : ids.length > 3 ? `${ids.length} districts` : ids.map(id => byId.get(id)!.name.replace(', Kreisfreie Stadt', '')).join(' + ');
   const crossed = mode === 'line' && crossesItself(line);
   const ready = mode === 'line' ? line.length >= 3 && !crossed : ids.length > 0;
+  // Districts that the area touches. Adding them closes the gaps at its border.
+  const touched = districts.features.filter(f => f.properties.active && !f.properties.whole).map(f => f.properties.id);
   const current = state.area.label;
   const joined = current.includes(label) ? current : `${current} + ${label}`;
   const save = async (add: boolean) => {
@@ -87,11 +89,12 @@ export default function AreaEditor({ state, districts, onSaved }: { state: AppSt
 
   return <div className="tile">
     <h2 className="section-title">{t('Collection area: {area}', { area: areaName(state.area.label) })}</h2>
-    <p>{t('The app collects data only inside the green line. Choose districts with a click or the search, or draw your own line. Then add it to the current area, or replace the current area.')}</p>
+    <p>{t('The app collects data only inside the green line. Choose districts with a click or the search, or draw your own line. Then add it to the current area, or replace the current area.')} {t('Is a town missing? Your line can cut a district in two. With "Whole districts at the border" you add the rest.')}</p>
     <div className="row" style={{ marginBottom: 12 }}>
       <button className={`btn ${mode === 'districts' ? 'soft' : ''}`} onClick={() => { setMode('districts'); setLine([]); }}>{t('Choose districts')}</button>
       <button className={`btn ${mode === 'line' ? 'soft' : ''}`} onClick={() => { setMode('line'); setIds([]); }}>{t('Draw a line')}</button>
       <button className="btn" onClick={() => { setMode('districts'); setLine([]); setIds(districts.features.map(f => f.properties.id)); map?.fitBounds(GERMANY, { padding: 20 }); }}>{t('Whole Germany')}</button>
+      {touched.length > 0 && <button className="btn" onClick={() => { setMode('districts'); setLine([]); setIds(touched); map?.fitBounds(boundsOf(districts, touched), { padding: 30 }); }}>{t('Whole districts at the border ({n})', { n: touched.length })}</button>}
       <input className="search" list="district-names" value={search} onChange={e => find(e.target.value)} placeholder={t('Search: München, Leipzig, Harburg ...')} aria-label={t('Search a district')} />
       <datalist id="district-names">{districts.features.map(f => <option key={f.properties.id} value={`${f.properties.name} · ${f.properties.state}`} />)}</datalist>
     </div>

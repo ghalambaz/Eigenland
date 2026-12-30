@@ -1,6 +1,28 @@
 // Small helpers for drawing an area. Points are [x, y]: pixels or degrees.
 export type Point = [number, number];
 
+// Metres between two places [lng, lat]. Exact enough for some kilometres.
+export function metres(a: Point, b: Point) {
+  const x = (b[0] - a[0]) * Math.cos((a[1] + b[1]) * Math.PI / 360), y = b[1] - a[1];
+  return Math.hypot(x, y) * 111195;
+}
+
+// Is the point inside the shape? A shape is a list of rings, also many parts or holes.
+export function insideShape(point: Point, coordinates: unknown): boolean {
+  let inside = false;
+  const walk = (list: unknown[]) => {
+    // A ring is a list of points; everything else is a list of rings or parts.
+    if (typeof (list[0] as unknown[])?.[0] !== 'number') { list.forEach(part => walk(part as unknown[])); return; }
+    const ring = list as Point[];
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [a, b] = [ring[i], ring[j]];
+      if (a[1] > point[1] !== b[1] > point[1] && point[0] < (b[0] - a[0]) * (point[1] - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+    }
+  };
+  walk(coordinates as unknown[]);
+  return inside;
+}
+
 // Distance from p to the line piece a-b.
 export function distanceToLine(p: Point, a: Point, b: Point) {
   const dx = b[0] - a[0], dy = b[1] - a[1], length = dx * dx + dy * dy;

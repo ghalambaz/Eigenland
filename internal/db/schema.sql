@@ -228,3 +228,25 @@ DO $$ BEGIN
         INSERT INTO setting (key, value) VALUES ('collect-lines-again', 'true');
     END IF;
 END $$;
+
+-- The part of the collection area in one state. The district borders can be 1-2 km off, so a
+-- run collects a little more than this.
+CREATE OR REPLACE FUNCTION part_in(state_name text) RETURNS geometry LANGUAGE sql STABLE AS
+$$ SELECT ST_Intersection(a.collect_geom, (SELECT ST_Union(d.geom) FROM district d WHERE d.state = state_name))
+   FROM collection_area a WHERE a.id = 1 $$;
+
+-- What a run has collected, only for sources with one state. The area can change later.
+ALTER TABLE job ADD COLUMN IF NOT EXISTS area geometry(Geometry, 4326);
+
+-- Version 30 Dec 2026 (2): the finished runs do not know their area yet, and mixed and
+-- village areas (M, MD, MI) count as land for houses now, see kindOf in zone.go. Once.
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM setting WHERE key = 'job-area') THEN
+        UPDATE job j SET area = part_in(s.state)
+        FROM (VALUES ('hamburg', 'Hamburg'), ('flood-hamburg', 'Hamburg'), ('niedersachsen', 'Niedersachsen'),
+                     ('flood-niedersachsen', 'Niedersachsen')) s (source, state), collection_area a
+        WHERE j.source = s.source AND j.status = 'ok' AND j.started_at > a.updated_at;
+        UPDATE zone SET kind = 'house' WHERE source = 'niedersachsen' AND kind = 'other' AND upper(trim(use_text)) IN ('M', 'MD', 'MDW', 'MI');
+        INSERT INTO setting (key, value) VALUES ('job-area', 'true');
+    END IF;
+END $$;

@@ -125,6 +125,7 @@ func TestKind(t *testing.T) {
 	for use, want := range map[string]string{
 		"EFH Ein- und Zweifamilienhäuser": "house", "W EFH": "house", "W": "house", "WA": "house",
 		"W MFH": "flat", "MFH Mehrfamilienhäuser": "flat", "GH Geschäftshäuser": "other", "LW A": "other", "": "other",
+		"M": "house", "MD": "house", "MI": "house", "M ASB": "other", "MK": "other", "M GH": "other",
 	} {
 		if got := kindOf(use); got != want {
 			t.Errorf("%q: got %s, want %s", use, got, want)
@@ -270,6 +271,30 @@ func TestCollect(t *testing.T) {
 	if requests != before {
 		t.Error("collected again without a reason")
 	}
+
+	// A new area in another state does not change Hamburg, so it is not collected again.
+	// A smaller area and then the old one again: the part in between is missing now.
+	change := func(sql string) (again bool) {
+		if _, err := conn.Exec(`UPDATE collection_area SET updated_at = now(), ` + sql); err != nil {
+			t.Fatal(err)
+		}
+		before := requests
+		if err := c.StartDue(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+		c.Wait()
+		return requests != before
+	}
+	if change(`collect_geom = ST_Multi(ST_Union(collect_geom, (SELECT with_margin(geom) FROM district WHERE name = 'Rotenburg (Wümme)')))`) {
+		t.Error("Hamburg was collected again for a new area in Niedersachsen")
+	}
+	if _, err := conn.Exec(`UPDATE job SET area = ST_Intersection(area, ST_MakeEnvelope(9.9, 53.5, 10, 53.6, 4326))`); err != nil {
+		t.Fatal(err)
+	}
+	if !change(`label = label`) {
+		t.Error("the missing part of Hamburg was not collected")
+	}
+	_ = conn.QueryRow(`SELECT zones FROM job ORDER BY id DESC LIMIT 1`).Scan(&saved)
 
 	// A broken service keeps the old data and shows the reason.
 	service.Close()

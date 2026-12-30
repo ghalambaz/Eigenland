@@ -139,7 +139,7 @@ func TestFloodZip(t *testing.T) {
 		[][]byte{areaShape(square(32565000, 5935000, 1000), square(32565400, 5935400, 200), square(32567000, 5935000, 500))})
 	service := serveFile(zipOf(t, map[string][]byte{"NDS_X.shp": shp, "NDS_X.dbf": dbf, "NDS_X.shp.xml": []byte("x")}))
 	defer service.Close()
-	c := New(conn, []Source{{Key: "flood-niedersachsen", Kind: "flood", State: "Hamburg", Layers: []Layer{{"legal", service.URL, "x"}}}})
+	c := New(conn, []Source{{Key: "flood-niedersachsen", Kind: "flood", State: "Hamburg", Layers: []Layer{{Kind: "legal", URL: service.URL, Name: "x"}}}})
 	c.client.Pause = time.Millisecond
 	if err := c.StartDue(context.Background()); err != nil {
 		t.Fatal(err)
@@ -159,6 +159,63 @@ func TestFloodZip(t *testing.T) {
 	if !inside(565100, 5935100) || inside(565500, 5935500) || !inside(567100, 5935100) || inside(566500, 5935100) {
 		t.Fatal("wrong shape: area, hole, second part, outside:", inside(565100, 5935100), inside(565500, 5935500), inside(567100, 5935100), inside(566500, 5935100))
 	}
+}
+
+// Schleswig-Holstein has one short list and one list of 1 m squares, read in small pages.
+func TestFloodSquares(t *testing.T) {
+	conn := testDB(t)
+	if _, err := conn.Exec(`UPDATE collection_area SET (geom, collect_geom) = (SELECT geom, with_margin(geom) FROM district WHERE name = 'Stormarn')`); err != nil {
+		t.Fatal(err)
+	}
+	const shapes = 60
+	missing := 0 // how many shapes the service "forgets"
+	service := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query() // q = query
+		item := func(id string, x, y, size float64, more string) {
+			fmt.Fprintf(w, `<member><F id="%s">%s<geom><Polygon><exterior><LinearRing><posList>%.1f %.1f %.1f %.1f %.1f %.1f %.1f %.1f %.1f %.1f</posList></LinearRing></exterior></Polygon></geom></F></member>`,
+				id, more, x, y, x+size, y, x+size, y+size, x, y+size, x, y)
+		}
+		if q.Get("RESULTTYPE") == "hits" {
+			fmt.Fprintf(w, `<FeatureCollection numberMatched="%d"></FeatureCollection>`, shapes)
+			return
+		}
+		fmt.Fprint(w, `<FeatureCollection numberMatched="unknown">`)
+		if q.Get("TYPENAMES") == "rivers" {
+			item("R1", 585000, 5950000, 300, "<fluss>Bille</fluss>")
+		} else {
+			if !strings.Contains(q.Get("FILTER"), "<PropertyIsGreaterThan><ValueReference>size</ValueReference><Literal>2000</Literal></PropertyIsGreaterThan>") {
+				t.Error("the small squares must stay out:", q.Get("FILTER"))
+			}
+			var start, count int
+			fmt.Sscan(q.Get("STARTINDEX"), &start)
+			fmt.Sscan(q.Get("COUNT"), &count)
+			for i := start; i < min(start+count, shapes-missing); i++ {
+				item(fmt.Sprint("S", i), 586000+float64(i)*100, 5950000, 80, "")
+			}
+		}
+		fmt.Fprint(w, `</FeatureCollection>`)
+	}))
+	defer service.Close()
+	c := New(conn, []Source{{Key: "flood-schleswig-holstein", Kind: "flood", State: "Schleswig-Holstein", Layers: []Layer{
+		{Kind: "legal", URL: service.URL, Name: "rivers"}, {Kind: "risk", URL: service.URL, Name: "sea", AreaField: "size", Note: "no dikes"}}}})
+	c.client.Pause = time.Millisecond
+	check := func(want string) {
+		t.Helper()
+		c.Start(context.Background(), "flood-schleswig-holstein")
+		c.Wait()
+		var status, message, saved string
+		if err := conn.QueryRow(`SELECT status, message, (SELECT string_agg(x, ',') FROM (SELECT kind || ':' || name || ':' || count(*) AS x FROM flood GROUP BY kind, name ORDER BY 1) y)
+			FROM job ORDER BY id DESC LIMIT 1`).Scan(&status, &message, &saved); err != nil {
+			t.Fatal(err)
+		}
+		if saved != "legal:Bille:1,risk:no dikes:60" || status != want {
+			t.Fatal(status, message, saved)
+		}
+	}
+	check("ok")
+	check("ok") // the second run must replace, not add
+	missing = 7 // not complete: keep the old data
+	check("failed")
 }
 
 func TestTimetable(t *testing.T) {

@@ -62,7 +62,9 @@ func (c *Collector) Run(ctx context.Context) {
 }
 
 // StartDue starts a source if its state is inside the area and its data is
-// missing, old, or was collected for another area.
+// missing, old, or was collected for another area. A source for only one state
+// stays as it is when the area only grew in another state: Hamburg needs more
+// than one hour, and new villages in Niedersachsen do not change it.
 func (c *Collector) StartDue(ctx context.Context) error {
 	for _, src := range c.sources {
 		var due bool
@@ -77,11 +79,13 @@ func (c *Collector) StartDue(ctx context.Context) error {
 				  AND ST_Area(ST_Intersection(d.geom, a.geom)::geography) > 10000
 			) AND NOT EXISTS (
 				SELECT 1 FROM job j, collection_area a
-				WHERE j.source = $2 AND j.started_at > a.updated_at
+				WHERE j.source = $2
 				  AND (j.status = 'ok' AND j.started_at > now() - make_interval(secs => $3)
+				       AND (j.started_at > a.updated_at
+				            OR $4 <> '' AND ST_Area(ST_Difference(part_in($4), j.area)::geography) < 10000)
 				       OR j.status = 'failed' AND j.started_at > now() - interval '6 hours'
-				          AND j.message <> 'app was stopped')
-			)`, pq.Array(states), src.Key, c.refresh.Seconds()).Scan(&due)
+				          AND j.message <> 'app was stopped' AND j.started_at > a.updated_at)
+			)`, pq.Array(states), src.Key, c.refresh.Seconds(), src.State).Scan(&due)
 		if err != nil {
 			return err
 		}
@@ -137,7 +141,7 @@ func (c *Collector) loop(ctx context.Context, src Source) {
 func (c *Collector) job(ctx context.Context, src Source) {
 	var id int64
 	if err := c.db.QueryRowContext(ctx,
-		`INSERT INTO job (source, status) VALUES ($1, 'running') RETURNING id`, src.Key).Scan(&id); err != nil {
+		`INSERT INTO job (source, status, area) VALUES ($1, 'running', part_in(nullif($2, ''))) RETURNING id`, src.Key, src.State).Scan(&id); err != nil {
 		log.Printf("%s: %v", src.Key, err)
 		return
 	}
@@ -171,26 +175,29 @@ func (c *Collector) job(ctx context.Context, src Source) {
 	log.Printf("%s: %s, %d saved %s", src.Key, status, zones, message)
 }
 
-const minBox = 250.0 // metres; do not split smaller than this
-
-func (c *Collector) collect(ctx context.Context, src Source, jobID int64) (string, error) {
-	// The rectangle around the part of the area that lies in this state.
-	var box Box
+// boxIn returns the rectangle around the part of the area that lies in a state.
+func (c *Collector) boxIn(ctx context.Context, state string) (box Box, inside bool, err error) {
 	var minX, minY, maxX, maxY sql.NullFloat64
-	err := c.db.QueryRowContext(ctx, `
+	err = c.db.QueryRowContext(ctx, `
 		SELECT ST_XMin(b), ST_YMin(b), ST_XMax(b), ST_YMax(b) FROM (
 			SELECT ST_Expand(ST_Extent(ST_Transform(ST_Intersection(d.geom, a.geom), 25832)), 2500) b
 			FROM district d, collection_area a
-			WHERE d.state = $1 AND ST_Intersects(d.geom, a.geom)) x`, src.State).Scan(&minX, &minY, &maxX, &maxY)
+			WHERE d.state = $1 AND ST_Intersects(d.geom, a.geom)) x`, state).Scan(&minX, &minY, &maxX, &maxY)
+	return Box{minX.Float64, minY.Float64, maxX.Float64, maxY.Float64}, minX.Valid, err
+}
+
+const minBox = 250.0 // metres; do not split smaller than this
+
+func (c *Collector) collect(ctx context.Context, src Source, jobID int64) (string, error) {
+	box, inside, err := c.boxIn(ctx, src.State)
 	if err != nil {
 		return "", err
 	}
-	if !minX.Valid {
+	if !inside {
 		// The area no longer touches this state, so its zones are not needed.
 		_, err := c.db.ExecContext(ctx, `DELETE FROM zone WHERE source = $1`, src.Key)
 		return "outside the collection area", err
 	}
-	box = Box{minX.Float64, minY.Float64, maxX.Float64, maxY.Float64}
 
 	typeNames, _, err := c.client.findTypes(ctx, src)
 	if err != nil {

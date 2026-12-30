@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import maplibregl, { Map as MLMap, type ExpressionSpecification, type GeoJSONSource, type VectorTileSource } from 'maplibre-gl';
 import type { AppState, Districts } from '../api/client';
-import { budgetOf, buildingCost, landFactor, PURCHASE_TAX, type Finance, type Values } from '../lib/calc';
+import { budgetOf, buildingCost, calculate, landFactor, PURCHASE_TAX, type Finance, type Values } from '../lib/calc';
 import { firstLabel, loadBasemap, mapLabels } from '../lib/basemap';
-import { areaName, language, raw, t } from '../lib/i18n';
-import { areaColor } from '../lib/score';
+import { areaName, language, num, raw, t } from '../lib/i18n';
+import { areaColor, priceColor } from '../lib/score';
 import { addDrawing, showDrawing } from '../lib/draw';
 import { addTravelLayers, filterPlaces, linesOf, PLACE_LAYERS, circle, showArea, showLines, showRoute, type Area, type Part } from '../lib/mapLayers';
-import type { Point } from '../lib/shape';
+import { insideShape, type Point } from '../lib/shape';
 import type { Marker, Tool } from './Advisor';
 
 // The same formula as calculate(), but as a map expression: budget / total × 100.
@@ -121,6 +121,22 @@ export default function MapView({ state, districts, finance, values, color, plot
     });
     return () => made.forEach(m => m.remove());
   }, [map, markers, language()]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The user's own prices as small labels above their points, in the view "Price score".
+  useEffect(() => {
+    if (!map || color !== 'price') return;
+    const made = finance.landPrices.map(({ lng, lat, value }) => {
+      const element = document.createElement('button');
+      const state = districts?.features.find(f => insideShape([lng, lat], f.geometry.coordinates))?.properties.state;
+      element.className = 'own-label'; element.dir = 'ltr';
+      element.textContent = `${num(value, { maximumFractionDigits: 0 })} €`; element.ariaLabel = `${t('Your price')}: ${element.textContent}`;
+      element.style.background = state ? priceColor(calculate(finance, { ...values, landMarketFactor: 1 }, value, state).priceScore) : NO_DATA;
+      element.onclick = e => { e.stopPropagation(); pick.current(lng, lat); };
+      return new maplibregl.Marker({ element, anchor: 'bottom', offset: [0, -9] }).setLngLat([lng, lat]).addTo(map);
+    });
+    const zoomed = () => made.forEach(m => { m.getElement().style.display = map.getZoom() >= 9 ? '' : 'none'; });
+    zoomed(); map.on('zoom', zoomed);
+    return () => { map.off('zoom', zoomed); made.forEach(m => m.remove()); };
+  }, [map, finance, values, color, districts, language()]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (map) mapLabels(map); }, [map, language()]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!map || !fit?.length) return;

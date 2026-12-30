@@ -1,4 +1,5 @@
 import { language, rtlNumber, type Language } from './i18n';
+import { metres } from './shape';
 
 // Pure calculation, no UI. There is one house per family. The results are for
 // all houses in YOUR loan: 1 house if each family has its own loan, or 2-3
@@ -30,6 +31,17 @@ export interface Finance {
   places: SavedPlace[]; // "How do I get there?": the own places of the user, at most 10
   nearCount: number; // how many near places of each kind the panel shows, 1 to 10
   reportMinutes: number; // "What is within n minutes on foot?", 1 to 30
+  landPrices: LandPrice[]; // own prices for places without an official land value, at most 100
+}
+
+// value = € per m², date = ISO day on which it was typed.
+export interface LandPrice { lng: number; lat: number; value: number; date: string }
+export const MAX_PRICES = 100;
+export const today = () => { const now = new Date(); return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+// The nearest own price up to 1 km from the place.
+export function ownPrice(prices: LandPrice[], lng: number, lat: number) {
+  const near = prices.map(price => ({ price, distance: metres([lng, lat], [price.lng, price.lat]) })).filter(p => p.distance <= 1000);
+  return near.sort((a, b) => a.distance - b.distance)[0] ?? null;
 }
 
 export interface SavedPlace { name: string; lng: number; lat: number } // name '' = a point on the map
@@ -62,6 +74,7 @@ export const DEFAULT_VALUES: Values = {
   landMarketFactor: 1.3, sideCostsPercent: 25, outsideWork: 30000,
 };
 
+// No money values here: every user types his own in the setup.
 export const DEFAULT_FINANCE: Finance = {
   families: [
     { applicants: 2, netPerPerson: [0, 0], savings: 0, otherLoans: 0 },
@@ -70,7 +83,7 @@ export const DEFAULT_FINANCE: Finance = {
   ],
   loanFamilies: 1, estimated: false,
   houses: 2, attached: true, houseSize: 130, plotSize: 350, basement: false, garage: false, flatRoof: false,
-  language: 'en', places: DEFAULT_PLACES, nearCount: 5, reportMinutes: 5,
+  language: 'en', places: DEFAULT_PLACES, nearCount: 5, reportMinutes: 5, landPrices: [],
   heatPump: false, solar: false, workshop: false, workshopTools: 0, weights: [30, 30, 15, 10, 15],
   offer: { on: false, total: 0, old: false, government: null, interest: null, governmentInterest: null, repayment: null, freeMonths: null },
 };

@@ -39,9 +39,20 @@ function inline(text: string, links?: ChapterLinks): ReactNode[] {
   });
 }
 
+// A page opened with http://192.168.x.x has no navigator.clipboard: copy through a hidden field.
+async function copy(text: string) {
+  if (navigator.clipboard) return navigator.clipboard.writeText(text);
+  const field = document.createElement('textarea');
+  field.value = text; field.setAttribute('readonly', ''); field.style.cssText = 'position:fixed;opacity:0';
+  document.body.append(field); field.select(); field.setSelectionRange(0, text.length);
+  const done = document.execCommand('copy');
+  field.remove();
+  if (!done) throw new Error('not copied');
+}
+
 function CopyBox({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
-  return <div className="copy-box" dir="ltr"><pre className="letter">{text}</pre><button type="button" className="btn" onClick={() => navigator.clipboard?.writeText(text).then(() => setCopied(true))}><Copy size={14} />{copied ? t('Copied') : t('Copy')}</button></div>;
+  return <div className="copy-box" dir="ltr"><pre className="letter">{text}</pre><button type="button" className="btn" onClick={() => copy(text).then(() => setCopied(true), () => setCopied(false))}><Copy size={14} />{copied ? t('Copied') : t('Copy')}</button></div>;
 }
 
 const cellsOf = (row: string) => row.trim().replace(/^\||\|$/g, '').split('|').map(cell => cell.trim());

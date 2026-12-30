@@ -126,17 +126,18 @@ func (s *Server) queryJSON(w http.ResponseWriter, r *http.Request, query string,
 }
 
 // districts returns all district borders. "active" = touches the collection
-// area. "value" is the median land value for houses, or null without data.
+// area. "whole" = lies inside it (98%: Hamburg owns a small island far away).
+// "value" is the median land value for houses, or null without data.
 func (s *Server) districts(w http.ResponseWriter, r *http.Request) {
 	cacheVersion(w, r)
 	s.queryJSON(w, r, `
 		SELECT json_build_object('type', 'FeatureCollection', 'features', json_agg(json_build_object(
 			'type', 'Feature',
 			'properties', json_build_object('id', d.id, 'name', d.name, 'state', d.state, 'value', v.value,
-				'active', ST_Intersects(d.geom, a.geom) AND
-				          ST_Area(ST_Intersection(d.geom, a.geom)::geography) > 10000),
+				'active', i.size > 10000, 'whole', i.size > 0.98 * ST_Area(d.geom::geography)),
 			'geometry', ST_AsGeoJSON(d.geom, 5)::json) ORDER BY d.id))
 		FROM district d CROSS JOIN collection_area a
+		CROSS JOIN LATERAL (SELECT CASE WHEN ST_Intersects(d.geom, a.geom) THEN ST_Area(ST_Intersection(d.geom, a.geom)::geography) ELSE 0 END AS size) i
 		LEFT JOIN LATERAL (
 			SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY z.value) AS value
 			FROM zone z WHERE z.kind = 'house' AND z.state = d.state
@@ -322,7 +323,7 @@ const placeSQL = `
 
 // mapFormat is a part of the data version. Change it when the content of
 // tiles or districts changes, so no browser uses old saved ones.
-const mapFormat = "3"
+const mapFormat = "4"
 
 // cacheVersion lets the browser keep an answer when its address has the data
 // version (?v=...). New data has a new version, so nothing old is shown.
@@ -451,7 +452,8 @@ func (s *Server) saveArea(w http.ResponseWriter, r *http.Request) {
 		DELETE FROM zone z USING collection_area a WHERE NOT ST_Intersects(z.geom, a.collect_geom);
 		DELETE FROM place p USING collection_area a WHERE NOT ST_Intersects(p.geom, a.collect_geom);
 		DELETE FROM flood f USING collection_area a WHERE NOT ST_Intersects(f.geom, a.collect_geom);
-		DELETE FROM noise n USING collection_area a WHERE NOT ST_Intersects(n.geom, a.collect_geom)`); err != nil {
+		DELETE FROM noise n USING collection_area a WHERE NOT ST_Intersects(n.geom, a.collect_geom);
+		UPDATE job SET area = ST_Intersection(area, a.collect_geom) FROM collection_area a WHERE area IS NOT NULL`); err != nil {
 		fail(w, http.StatusInternalServerError, "database error", err)
 		return
 	}

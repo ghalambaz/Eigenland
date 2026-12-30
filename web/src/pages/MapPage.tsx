@@ -9,17 +9,23 @@ import Ground from '../components/Ground';
 import NearBy from '../components/NearBy';
 import Report, { type Shown } from '../components/Report';
 import SettingsPanel from '../components/SettingsPanel';
-import { houseCount } from '../components/LoanFields';
+import OwnPrice from '../components/OwnPrice';
+import PriceResult from '../components/PriceResult';
 import Term from '../components/Term';
+import { AVERAGES, AVERAGES_SOURCE } from '../lib/averages';
 import { getPlace, getPlots, type AppState, type Districts, type Place } from '../api/client';
-import { calculate, feePercent, money, type Finance, type Values } from '../lib/calc';
-import { scoreText, type Parts } from '../lib/score';
+import { calculate, money, type Finance, type Values, ownPrice } from '../lib/calc';
+import type { Parts } from '../lib/score';
 import type { Point } from '../lib/shape';
 import { ICONS, KINDS, type Area, type Part } from '../lib/mapLayers';
 import { KIND_NAMES } from '../lib/travel';
 import { areaName, date, num, raw, rich, serverText, t } from '../lib/i18n';
 
 const day = (text: string | null) => text ? date(text, { day: 'numeric', month: 'short', year: 'numeric' }) : t('unknown date');
+
+// Land uses where homes stand next to other things.
+const mixed = 'mixed area: homes, shops and small workshops together', village = 'village area: homes, farms and small workshops together';
+const MIXED: Record<string, string> = { M: mixed, MI: mixed, MD: village, MDW: village };
 
 export const SH_MAP = 'https://danord.gdi-sh.de/viewer/resources/apps/VBORIS/index.html?lang=de';
 
@@ -83,6 +89,17 @@ export default function MapPage(props: {
   const source = state.sources.find(s => s.key === zone?.source);
   const inArea = state.sources.filter(s => s.inArea);
   const missing = place?.district && state.missingStates.includes(place.district.state);
+  const inSH = !!missing && place!.district!.state === 'Schleswig-Holstein';
+  const average = place && !zone && inSH ? AVERAGES[place.district!.id] : undefined;
+  const hasOwn = !!(place && !zone && point && ownPrice(finance.landPrices, ...point));
+  // With an own price the result comes first, and these notes after it.
+  const notes = <>
+    {average && <p className="note">{t('In {district}, buyers paid {value}/m² on average for building land in 2025 ({n} sales). This is the whole district: near Hamburg it normally costs more.', { district: place!.district!.name, value: money(average[0]), n: average[1] })} <a href={AVERAGES_SOURCE} target="_blank" rel="noreferrer">{t('Source: Statistikamt Nord')}</a></p>}
+    {place && !zone && !(inSH && place.inside) && <p className="note">{!place.district ? t('This place is outside Germany.') : !place.inside ? t('This place is outside the collection area. The admin can add it under Admin → Areas.')
+      : missing ? t('No land value for {state} in the app.', { state: place.district.state }) : place.zones.length ? t('No land value for houses here. This place has values for other uses only:') : t('No data: the source has no land value for this place.')}</p>}
+    {place && !zone && inSH && <p className="note">{rich('Schleswig-Holstein does not allow apps to copy its land values. {link} and look there.', { link: <a href={SH_MAP} target="_blank" rel="noreferrer">{t('Open the official map')}</a> })} {t('The "Area score" view colors this state without price.')}</p>}
+    {place && !zone && place.zones.map(z => <p className="note" key={z.id}><bdi>{z.use ?? t(z.kind)}</bdi>: <b>{t('{value}/m²', { value: money(z.value) })}</b></p>)}
+  </>;
 
   return <div className="content full"><div className="map-layout">
     <div className="map-card">
@@ -100,7 +117,7 @@ export default function MapPage(props: {
         {!directing && <button className="map-advisor second" onClick={() => openDirections()}><Route size={19} /><span>{t('Directions')}</span></button>}
       </div>
       <div className="map-legend"><b>{color === 'price' ? t('Price score: can you pay it?') : t('Area score: is it a good place?')}</b><div className="legend-bar" /><div className="row" style={{ justifyContent: 'space-between', width: 150 }}>{(color === 'price' ? ['≤50', '75', '100'] : ['≤20', '50', '≥80']).map(step => <span key={step}>{t(step)}</span>)}</div><div style={{ marginTop: 6 }}>{color === 'price' ? t('Gray = no land price or outside the area') : t('Gray = outside the area')}</div>
-        {color === 'area' && state.missingStates.includes('Schleswig-Holstein') && <div>{t('Schleswig-Holstein: without price')}</div>}</div>
+        {state.missingStates.includes('Schleswig-Holstein') && <div>{color === 'area' ? t('Schleswig-Holstein: without price') : t('Schleswig-Holstein: click a place and type your price')}</div>}</div>
     </div>
     {advisor && <div className={`panel map-panel ${open ? 'open' : ''}`} style={panel === 'advisor' ? undefined : { display: 'none' }}>
       <button className="panel-pull" onClick={() => setOpen(!open)} aria-label={open ? t('Make the panel small') : t('Open the panel')} />
@@ -117,7 +134,7 @@ export default function MapPage(props: {
         onDirections={(name, p) => { setWay('transit'); openDirections([{ name: '', lng: point[0], lat: point[1] }, { name, lng: p.lng, lat: p.lat }]); }} /></div>}
     {panel === 'advisor' || directing || reporting ? null : panel === 'settings' ? <SettingsPanel {...props} onClose={() => setPanel('area')} /> : <div className={`panel map-panel ${open ? 'open' : ''}`}>
       <div className="panel-head" onClick={() => setOpen(!open)}><div><div className="eyebrow"><bdi>{zone ? zone.municipality && zone.name ? `${zone.municipality} · ${zone.state}` : zone.state : place?.district ? `${place.district.name} · ${place.district.state}` : areaName(state.area.label)}</bdi></div>
-        <h2><bdi>{zone ? zone.name ?? zone.municipality ?? t('Selected zone') : t('Click the map')}</bdi></h2></div>
+        <h2><bdi>{zone ? zone.name ?? zone.municipality ?? t('Selected zone') : place ? t('This place') : t('Click the map')}</bdi></h2></div>
         <button className="btn" onClick={e => { e.stopPropagation(); setPanel('settings'); }}><SlidersHorizontal size={14} />{t('Settings')}</button></div>
       {props.testing && <p className="tag warn">{t('Testing - not saved')}</p>}
       {error && <p className="tag warn">{error}</p>}
@@ -133,27 +150,13 @@ export default function MapPage(props: {
       {!place && !error && <><p className="note">{t('Click a colored place to see its land value and what a house there would cost you.')}</p>
         {inArea.map(s => <p key={s.key} className="note"><b>{t(s.title)}</b><br />{s.status === 'running' ? t('Collecting now ...') : s.status === 'failed' ? t('Collecting failed: {message}', { message: serverText(s.message) }) : s.zones ? t('{n} saved', { n: num(s.zones) }) : t('No data yet')}</p>)}
         {state.missingStates.length > 0 && <p className="note"><b>{t('No data source yet:')}</b> <bdi>{state.missingStates.join(', ')}</bdi></p>}</>}
-      {place && !zone && <p className="note">{!place.district ? t('This place is outside Germany.') : !place.inside ? t('This place is outside the collection area. The admin can add it under Admin → Areas.')
-        : missing ? t('No land value for {state} in the app.', { state: place.district.state }) : place.zones.length ? t('No land value for houses here. This place has values for other uses only:') : t('No data: the source has no land value for this place.')}</p>}
-      {place && !zone && missing && place.district?.state === 'Schleswig-Holstein' && <p className="note">{rich('Schleswig-Holstein does not allow apps to copy its land values. {link} and look there.', { link: <a href={SH_MAP} target="_blank" rel="noreferrer">{t('Open the official map')}</a> })} {t('The "Area score" view colors this state without price.')}</p>}
-      {place && !zone && place.zones.map(z => <p className="note" key={z.id}><bdi>{z.use ?? t(z.kind)}</bdi>: <b>{t('{value}/m²', { value: money(z.value) })}</b></p>)}
+      {!hasOwn && notes}
+      {place?.district && !zone && point && <OwnPrice key={point.join()} point={point} state={place.district.state} finance={finance} values={values} onSave={landPrices => props.onKeep({ landPrices })} />}
+      {hasOwn && notes}
       {zone && calc && <>
-        <div className="score-ring"><div className="score" style={{ color: scoreText(calc.priceScore, 50, 100) }}>{raw(calc.priceScore)}</div><div><b>{finance.estimated ? t('Price score · estimate') : t('Price score')}</b><div className="score-label">{finance.loanFamilies > 1 ? t('Budget of {n} families pays {percent}% of the cost', { n: finance.loanFamilies, percent: calc.priceScore }) : t('Your budget pays {percent}% of the cost', { percent: calc.priceScore })}</div></div></div>
-        <p className={`tag ${calc.missing ? 'warn' : ''}`} style={{ margin: '14px 0 0' }}>{calc.missing ? t('{amount} missing', { amount: money(calc.missing) }) : t('Fits the budget')}</p>
-        <div className="stat-grid">
-          <div className="stat"><small>{t('Official land value')} <Term id="bodenrichtwert" /></small><strong>{t('{value}/m²', { value: money(zone.value) })}</strong></div>
-          <div className="stat"><small>{t('Total for {houses}', { houses: houseCount(finance.loanFamilies) })}</small><strong>{money(calc.total)}</strong></div>
-          <div className="stat"><small>{finance.loanFamilies > 1 ? t('Budget together') : t('Your budget')} <Term id="eigenkapital" /></small><strong>{money(calc.budget)}</strong></div>
-          <div className="stat"><small>{t('Price score')}</small><strong>{raw(calc.priceScore)}</strong></div></div>
-        <table className="breakdown"><tbody>
-          <tr><td>{finance.loanFamilies > 1 ? t('Land, {n} × {size} m² (value +{percent}%)', { n: finance.loanFamilies, size: finance.plotSize, percent: Math.round((values.landMarketFactor - 1) * 100) }) : t('Land, {size} m² (value +{percent}%)', { size: finance.plotSize, percent: Math.round((values.landMarketFactor - 1) * 100) })}</td><td>{money(calc.land)}</td></tr>
-          <tr><td>{t('Buying fees {percent}%', { percent: raw(feePercent(zone.state).toFixed(2)) })} <Term id="grunderwerbsteuer" /></td><td>{money(calc.fees)}</td></tr>
-          <tr><td>{finance.loanFamilies > 1 ? t('Houses, {n} × {size} m²', { n: finance.loanFamilies, size: finance.houseSize }) : t('House, {size} m²', { size: finance.houseSize })}</td><td>{money(calc.house)}</td></tr>
-          <tr><td>{t('Side costs {percent}%', { percent: values.sideCostsPercent })} <Term id="baunebenkosten" /></td><td>{money(calc.sideCosts)}</td></tr>
-          <tr><td>{t('Outside work')}</td><td>{money(calc.outsideWork)}</td></tr>
-          {calc.extras > 0 && <tr><td>{t('Your extras')}</td><td>{money(calc.extras)}</td></tr>}
-          <tr><td>{calc.hasOffer ? finance.offer.old ? t('Loan from your offer, with interest of today') : t('Loan from your bank offer') : t('Possible loan (rule)')} <Term id="tilgung" /></td><td>{money(calc.loan)}</td></tr></tbody></table>
-        <p className="tiny">{zone.use && <>{t('Use: {use}', { use: zone.use })}<br /></>}{zone.plotSize && <>{t('Value is for a typical plot of {n} m²', { n: zone.plotSize })}<br /></>}{t('Value from {date} · collected {collected}', { date: day(zone.refDate), collected: day(source?.lastOk ?? null) })}<br />{rich('Source: {source}', { source: <bdi dir="ltr">{source?.attribution}</bdi> })}</p>
+        <PriceResult finance={finance} values={values} calc={calc} state={zone.state} price={zone.value} priceLabel={<>{t('Official land value')} <Term id="bodenrichtwert" /></>}
+          landText={finance.loanFamilies > 1 ? t('Land, {n} × {size} m² (value +{percent}%)', { n: finance.loanFamilies, size: finance.plotSize, percent: Math.round((values.landMarketFactor - 1) * 100) }) : t('Land, {size} m² (value +{percent}%)', { size: finance.plotSize, percent: Math.round((values.landMarketFactor - 1) * 100) })} />
+        <p className="tiny">{zone.use && <>{t('Use: {use}', { use: zone.use })}{MIXED[zone.use] && <> ({t(MIXED[zone.use])}). {t('Houses are normally allowed here. It can be louder than a pure living area.')}</>}<br /></>}{zone.plotSize && <>{t('Value is for a typical plot of {n} m²', { n: zone.plotSize })}<br /></>}{t('Value from {date} · collected {collected}', { date: day(zone.refDate), collected: day(source?.lastOk ?? null) })}<br />{rich('Source: {source}', { source: <bdi dir="ltr">{source?.attribution}</bdi> })}</p>
       </>}
       {place?.inside && <><AreaScore parts={{ ...place.score, price: zone?.priceScore ?? null } as Parts} weights={finance.weights} testing={props.testing} onWeights={weights => props.onChange({ ...finance, weights })} onSave={props.onSave} /><NearBy place={place} point={point!} state={state} count={finance.nearCount} onCount={nearCount => props.onKeep({ nearCount })} /></>}
       {point && place?.district && <GetThere point={point} pointName={zone?.name ?? place.district.name} places={finance.places} version={state.version} onPlaces={places => props.onKeep({ places })}

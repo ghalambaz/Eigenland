@@ -36,7 +36,11 @@ type Source struct {
 }
 
 // Layer is one list of flood shapes.
-type Layer struct{ Kind, URL, Name string }
+type Layer struct {
+	Kind, URL, Name string
+	AreaField       string // only for a list made of 1 m squares: the field with the size in m², see floodSquares
+	Note            string // what the shapes mean, if the list has no names
+}
 
 // In says if the source has data for a state.
 func (s Source) In(state string) bool {
@@ -56,7 +60,10 @@ func (s Source) table() string {
 	return "zone"
 }
 
-const hamburgFlood = "https://geodienste.hamburg.de/HH_WFS_HWRM_2_Zyklus"
+const (
+	hamburgFlood  = "https://geodienste.hamburg.de/HH_WFS_HWRM_2_Zyklus"
+	holsteinWater = "https://umweltgeodienste.schleswig-holstein.de/WFS_UWAT"
+)
 
 var Sources = []Source{
 	{
@@ -71,7 +78,7 @@ var Sources = []Source{
 	},
 	{
 		Key: "niedersachsen", Kind: "land", State: "Niedersachsen", Title: "Land values Niedersachsen (BORIS.NI)",
-		Attribution: "Landesamt für Geoinformation und Landesvermessung Niedersachsen (LGLN)",
+		Attribution: "Landesamt für Geoinformation und Landesvermessung Niedersachsen (LGLN), © GDI-NI, dl-de/by-2-0",
 		URL:         "https://opendata.lgln.niedersachsen.de/doorman/noauth/boris_wfs",
 		Type:        "boris:BR_BodenrichtwertZonal",
 	},
@@ -92,17 +99,27 @@ var Sources = []Source{
 		Key: "flood-hamburg", Kind: "flood", State: "Hamburg", Title: "Flood risk Hamburg",
 		Attribution: "Freie und Hansestadt Hamburg, BUKEA, dl-de/by-2-0",
 		Layers: []Layer{
-			{"legal", "https://geodienste.hamburg.de/HH_WFS_UESG", "de.hh.up:ueberschwemmungsgebiete"},
-			{"risk", hamburgFlood, "de.hh.up:risikogebiete_flusshw_2hwrm_2019"},
-			{"risk", hamburgFlood, "de.hh.up:risikogebiete_kuestenhw_2hwrm_2019"},
+			{Kind: "legal", URL: "https://geodienste.hamburg.de/HH_WFS_UESG", Name: "de.hh.up:ueberschwemmungsgebiete"},
+			{Kind: "risk", URL: hamburgFlood, Name: "de.hh.up:risikogebiete_flusshw_2hwrm_2019"},
+			{Kind: "risk", URL: hamburgFlood, Name: "de.hh.up:risikogebiete_kuestenhw_2hwrm_2019"},
 		},
 	},
 	{
 		Key: "flood-niedersachsen", Kind: "flood", State: "Niedersachsen", Title: "Flood risk Niedersachsen",
 		Attribution: "Niedersächsischer Landesbetrieb für Wasserwirtschaft, Küsten- und Naturschutz (NLWKN), dl-de/by-2-0",
 		Layers: []Layer{
-			{"legal", "https://www.umweltkarten-niedersachsen.de/Download_OE/HWSchutz/Nds_UESG_VO.zip", "Nds_UESG_VO.zip"},
-			{"planned", "https://www.umweltkarten-niedersachsen.de/Download_OE/HWSchutz/Nds_vzs_UESG.zip", "Nds_vzs_UESG.zip"},
+			{Kind: "legal", URL: "https://www.umweltkarten-niedersachsen.de/Download_OE/HWSchutz/Nds_UESG_VO.zip", Name: "Nds_UESG_VO.zip"},
+			{Kind: "planned", URL: "https://www.umweltkarten-niedersachsen.de/Download_OE/HWSchutz/Nds_vzs_UESG.zip", Name: "Nds_vzs_UESG.zip"},
+		},
+	},
+	{
+		// Checked 30 Dec 2026: "Keine Einschränkungen" (no limits) and no fees. There is no list with planned areas.
+		Key: "flood-schleswig-holstein", Kind: "flood", State: "Schleswig-Holstein", Title: "Flood risk Schleswig-Holstein",
+		Attribution: "Umweltdaten, Land Schleswig-Holstein (MEKUN)",
+		Layers: []Layer{
+			{Kind: "legal", URL: holsteinWater, Name: "app:ueberschwemm"},
+			{Kind: "risk", URL: holsteinWater, Name: "app:potentiell_signifikantes_risikogebie", AreaField: "shape_area",
+				Note: "storm surge that comes once in 200 years, if there were no dikes"},
 		},
 	},
 	// Noise maps 2022, both for all of Germany. They only know main roads (more than 3 million
@@ -196,6 +213,19 @@ func (c Client) features(ctx context.Context, src Source, typeName string, year 
 
 // filter asks for the objects in a box where all given fields have the given value.
 func (c Client) filter(ctx context.Context, address, typeName string, box Box, equal ...[2]string) (Page, error) {
+	return c.page(ctx, address, objects(typeName, box, equal...))
+}
+
+func (c Client) page(ctx context.Context, address string, query url.Values) (Page, error) {
+	body, err := c.get(ctx, address, query)
+	if err != nil {
+		return Page{}, err
+	}
+	return Parse(body)
+}
+
+// objects builds the question for filter. A field name with ">" at its end means "larger than".
+func objects(typeName string, box Box, rules ...[2]string) url.Values {
 	query := url.Values{
 		"SERVICE":   {"WFS"},
 		"VERSION":   {"2.0.0"},
@@ -204,27 +234,28 @@ func (c Client) filter(ctx context.Context, address, typeName string, box Box, e
 		"COUNT":     {fmt.Sprint(pageSize)},
 		"SRSNAME":   {"urn:ogc:def:crs:EPSG::25832"},
 	}
-	if len(equal) == 0 {
+	if len(rules) == 0 {
 		query.Set("BBOX", fmt.Sprintf("%.1f,%.1f,%.1f,%.1f,urn:ogc:def:crs:EPSG::25832",
 			box.MinX, box.MinY, box.MaxX, box.MaxY))
 	} else {
 		// WFS does not allow BBOX and FILTER together, so the box goes into the filter.
 		var b strings.Builder // b = builder
 		b.WriteString(`<Filter xmlns="http://www.opengis.net/fes/2.0" xmlns:gml="http://www.opengis.net/gml/3.2"><And>`)
-		for _, pair := range equal {
-			b.WriteString(`<PropertyIsEqualTo><ValueReference>` + pair[0] + `</ValueReference><Literal>`)
-			_ = xml.EscapeText(&b, []byte(pair[1]))
-			b.WriteString(`</Literal></PropertyIsEqualTo>`)
+		for _, rule := range rules {
+			compare := "PropertyIsEqualTo"
+			field, larger := strings.CutSuffix(rule[0], ">")
+			if larger {
+				compare = "PropertyIsGreaterThan"
+			}
+			b.WriteString(`<` + compare + `><ValueReference>` + field + `</ValueReference><Literal>`)
+			_ = xml.EscapeText(&b, []byte(rule[1]))
+			b.WriteString(`</Literal></` + compare + `>`)
 		}
 		fmt.Fprintf(&b, `<BBOX><gml:Envelope srsName="urn:ogc:def:crs:EPSG::25832"><gml:lowerCorner>%.1f %.1f</gml:lowerCorner>`+
 			`<gml:upperCorner>%.1f %.1f</gml:upperCorner></gml:Envelope></BBOX></And></Filter>`, box.MinX, box.MinY, box.MaxX, box.MaxY)
 		query.Set("FILTER", b.String())
 	}
-	body, err := c.get(ctx, address, query)
-	if err != nil {
-		return Page{}, err
-	}
-	return Parse(body)
+	return query
 }
 
 var (

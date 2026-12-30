@@ -11,7 +11,11 @@ The full plan (phases P0-P9) is in Notion: "Grund — Land Finder by Building" (
 - Port 9090, because Kuberion uses 8080. Never stop or change Kuberion's containers.
 - After each change: run the tests, rebuild, check http://localhost:9090/health and
   `docker compose logs app --tail 30`, then tell Mohammad what to look at.
-- Commit each finished change with a short message. Never run `docker compose down -v`
+- Commit each finished change with a short message. Every commit gets one tag (`v0.1` = first commit,
+  `v0.2` = second ...): `make push` makes the missing tags and pushes to https://github.com/ghalambaz/Eigenland.
+  The repository is public: never commit users, salary, savings, notes, plots, `.env` or `backups/`, and no
+  personal numbers as default values. The history before GitHub is in `backups/history-before-github.bundle`.
+- Never run `docker compose down -v`
   without asking: it deletes the collected data.
 
 ## Rules
@@ -25,9 +29,12 @@ The full plan (phases P0-P9) is in Notion: "Grund — Land Finder by Building" (
   and the map can be read without a login. Since 30 Dec 2026 the app is open in his home network
   (`LISTEN_IP` in `docker-compose.yml`, his decision). Never open it to the internet: that needs a
   real login and HTTPS first. `LISTEN_IP=127.0.0.1` in `.env` closes it.
-- Never store land values of Schleswig-Holstein: copying needs a written permission.
+- Never store land values of Schleswig-Holstein: copying needs a written permission. If a permission comes
+  one day, these values must also stay out of `make save-map` (public repository).
+- In Schleswig-Holstein a user can type the price he expects to pay (`landPrices` in his own settings, not
+  shared), and the app shows the official average of the district (`web/src/lib/averages.ts`).
 
-## State (29 Dec 2026)
+## State (30 Dec 2026)
 
 Done: P1 and P2 (map, collection area, land values), setup with separate or shared
 loans, cost calculation, pros/cons/tips (`web/src/lib/guide.ts`).
@@ -72,11 +79,19 @@ Drawing on a map: `web/src/lib/draw.ts`, shared by the advisor and the Admin pag
 Map speed: `/api/state` has a `version`. Tiles and districts are kept by the browser for each
 version (`cacheVersion` in `server.go`). Change `mapFormat` when the content of tiles changes.
 
+Map data for a new computer: `make save-map` writes `data/map.gz.*` (`internal/mapdata`), the app loads it at
+the first start if the database is empty. `make backup` is private and has everything.
+
+Towns around Hamburg (30 Dec 2026): in Niedersachsen "M", "MD", "MDW" and "MI" count as land for houses
+(`kindOf` in `zone.go`), "M ASB" does not. `job.area` remembers what a run has collected, so a bigger area in
+one state does not collect Hamburg again (`StartDue`, `part_in` in `schema.sql`).
+
 Collectors that ran "ok" with the real services on 30 Dec 2026 (hvv 3,697, osm 3,463,
 flood-hamburg 24,198). Values not yet compared with the official maps. flood-niedersachsen: check.
 hvv timetable (`transport.go`), OpenStreetMap places (`places.go`), flood (`flood.go`).
 The field names and file formats were read from the real files on 29 Dec 2026.
-No flood data for Schleswig-Holstein: it is only published as a File Geodatabase.
+flood-schleswig-holstein: new, from `WFS_UWAT` (legal areas and the storm surge area without dikes). Names,
+number of shapes and pages were checked in the browser on 30 Dec 2026, the collector has not run there yet.
 On "Near this place" the distances are straight lines. 
 
 Noise (`noise.go`): Umweltbundesamt (roads) and Eisenbahn-Bundesamt (railways), maps 2022, table
@@ -110,7 +125,7 @@ Do this first:
 0. After `make start`: hvv and osm run again (lines, timetable, gas stations). Compare one trip with hvv.de.
    Look at line names and place names on the real street map. noise-road and noise-rail must end with "ok" (`make status`). Click a place in
    Sasel and compare plan, groundwater and prices with geoportal-hamburg.de.
-1. Check with `make status` that hvv, osm and flood ended with "ok", and compare one place
+1. Check with `make status` that flood-schleswig-holstein ended with "ok" (new), and compare one place
    with hvv.de and one flood area with the official map.
 2. Book, check again in January 2027: income tax reform (§ 35a: 15% or 20%?), new IFB Hamburg
    rules (the old ones end on 31 Dec 2026), Hamburg green roof details, EU yes to EEG 2027,

@@ -163,3 +163,6 @@ html[lang=fa] :is(.section-head p:not(.muted),.save-box p,.save-box li,.work-bod
 html[lang=fa] :is(.diy,.work-body) ol,.book article[lang=fa] .story-text ol{list-style-type:persian}
 .page-grid>.dir-card .actions{gap:5px}.page-grid>.dir-card .actions .btn{padding:8px 6px;font-size:12px;gap:4px;white-space:nowrap}
 .work-head{font-weight:400}.work-head>small{font-size:13px}
+/* The user's own land price: form in the panel and label on the map. */
+.own-price{margin:12px 0}.own-price .field{margin:0 0 8px}.own-price .tiny{margin-top:8px}
+.own-label{border:2px solid #fff;border-radius:8px;padding:3px 7px;font:700 12px/1.4 'DM Sans',sans-serif;color:#111a15;box-shadow:0 2px 8px #24302c66;white-space:nowrap}.own-label:focus-visible{outline:3px solid #24302c;outline-offset:2px}

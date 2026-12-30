@@ -20,18 +20,13 @@ type Page = typeof PAGES[number][0];
 
 // Settings saved before families existed: put the old money values into family 1.
 function upgradeFinance(old: Record<string, unknown>) {
-  if (old.families) return old;
+  if (old.families || !old.netPerPerson) return old;
   const { applicants, netPerPerson, savings, otherLoans, ...rest } = old as unknown as Family & Record<string, unknown>;
   return { ...rest, families: [{ applicants, netPerPerson, savings, otherLoans }, ...DEFAULT_FINANCE.families.slice(1)] };
 }
 
 const Brand = () => <div className="brand" dir="ltr"><span className="brand-mark">e</span><span>eigenland</span></div>;
 
-// New users start with 0.
-const NEW_USER: Finance = {
-  ...DEFAULT_FINANCE, offer: { ...DEFAULT_FINANCE.offer, total: 0, old: false },
-  families: DEFAULT_FINANCE.families.map(family => ({ ...family, netPerPerson: [0, 0], savings: 0 })),
-};
 const merged = (settings: Record<string, unknown>) => {
   const finance = { ...DEFAULT_FINANCE, ...upgradeFinance(settings) } as Finance;
   // Saved before "quiet" was a priority: it gets 15%, the old four share the rest as before.
@@ -63,12 +58,14 @@ export default function App() {
 function Home({ login, me, onLogin, onLogout }: { login: Login; me: NonNullable<Login['me']>; onLogin: (login: Login) => void; onLogout: () => void }) {
   const user = me.name;
   // A new user starts with the language of the login page. A saved language wins.
-  const [saved, setSaved] = useState<Finance>(() => me.settings ? merged(me.settings) : oldSettings(user) ?? { ...(me.admin ? DEFAULT_FINANCE : NEW_USER), language: savedLanguage() });
-  const [stored, setStored] = useState(!!me.settings); // stored = the server has settings of this user
+  // Settings with no money values (for example only a language) are not a finished setup.
+  const own = me.settings && (me.settings.families || me.settings.netPerPerson) ? me.settings : null;
+  const [saved, setSaved] = useState<Finance>(() => own ? merged(own) : oldSettings(user) ?? { ...DEFAULT_FINANCE, language: me.settings?.language as Language | undefined ?? savedLanguage() });
+  const [stored, setStored] = useState(!!own); // stored = the server has settings of this user
   setLanguage(saved.language);
   useEffect(() => rememberLanguage(saved.language), [saved.language]);
   const save = (next: Finance) => saveSettings(next).then(() => { setSaved(next); setStored(true); try { localStorage.removeItem(oldKey(user)); } catch { /* private mode */ } });
-  const [draft, setDraft] = useState<Finance | null>(null), [wizard, setWizard] = useState(!me.settings && !oldSettings(user));
+  const [draft, setDraft] = useState<Finance | null>(null), [wizard, setWizard] = useState(!own && !oldSettings(user));
   const [page, setPage] = useState<Page>('Map');
   // Between the map and the plots: which place to show, and which place was chosen.
   const [view, setView] = useState<{ point: [number, number] | null; plotId?: number }>({ point: null });
@@ -80,7 +77,7 @@ function Home({ login, me, onLogin, onLogout }: { login: Login; me: NonNullable<
   const reads = page === 'Book' || page === 'Ask AI';
   useEffect(() => { if (reads && !library) getBook().then(setLibrary).catch(e => setError((e as Error).message)); }, [reads, library]);
 
-  useEffect(() => { if (!me.settings && oldSettings(user)) save(saved).catch(e => setError((e as Error).message)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!own && oldSettings(user)) save(saved).catch(e => setError((e as Error).message)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const load = useCallback((next?: AppState) => { (next ? Promise.resolve(next) : getState()).then(s => { setState(s); setError(''); }).catch(e => setError(e.message)); }, []);
   const running = state?.sources.some(s => s.status === 'running');
   useEffect(() => { load(); const timer = setInterval(() => load(), running ? 2000 : 30000); return () => clearInterval(timer); }, [load, running]);

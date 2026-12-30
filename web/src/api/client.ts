@@ -13,7 +13,7 @@ export interface AppState {
   area: { label: string; geometry: MultiPolygon; bounds: [number, number, number, number]; updatedAt: string };
   sources: Source[]; missingStates: string[]; values: Values | null;
 }
-export interface DistrictProps { id: string; name: string; state: string; value: number | null; active: boolean }
+export interface DistrictProps { id: string; name: string; state: string; value: number | null; active: boolean; whole: boolean }
 export type Districts = FeatureCollection<MultiPolygon | Polygon, DistrictProps>;
 export interface Zone {
   id: string; source: string; state: string; name: string | null; municipality: string | null; value: number;

@@ -27,3 +27,10 @@ export function areaColor(weights: number[], noData: string): ExpressionSpecific
   return ['case', ['>', used, 0], ['interpolate', ['linear'], ['/', sum, ['max', used, 0.001]], 20, '#d75a55', 50, '#e7bd54', 80, '#4c9a70'], noData] as unknown as ExpressionSpecification;
 }
 export const scoreText = (score: number, low: number, high: number) => `hsl(${Math.max(0, Math.min(1, (score - low) / (high - low))) * 150} 55% 36%)`;
+// The colors of the price score, like on the map: 50 red, 75 yellow, 100 green.
+export function priceColor(score: number) {
+  const stops = [[50, 0xd7, 0x5a, 0x55], [75, 0xe7, 0xbd, 0x54], [100, 0x4c, 0x9a, 0x70]];
+  const x = Math.max(50, Math.min(100, score)), [a, b] = x <= 75 ? [stops[0], stops[1]] : [stops[1], stops[2]];
+  const part = (x - a[0]) / (b[0] - a[0]);
+  return `rgb(${[1, 2, 3].map(i => Math.round(a[i] + (b[i] - a[i]) * part)).join(' ')})`;
+}

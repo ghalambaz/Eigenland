@@ -108,10 +108,14 @@ var (
 	houseUse = regexp.MustCompile(`\b(EFH|ZFH|EZFH|RH|RM|RE|DHH|DH)\b|EINFAMILIEN|EIN- UND ZWEI|ZWEIFAMILIEN`)
 	flatUse  = regexp.MustCompile(`\b(MFH|WGH)\b|MEHRFAMILIEN`)
 	homeUse  = regexp.MustCompile(`^(W|WS|WR|WA|WB)\b`)
+	// Village and mixed areas. Only these exact words: "M ASB" is built land outside a village.
+	mixedUse = regexp.MustCompile(`^(M|MD|MDW|MI)$`)
 )
 
 // kindOf sorts the use into house, flat or other. "W" alone means land for
-// living without more detail; we count it as land for houses.
+// living without more detail; we count it as land for houses. The same for "M"
+// (mixed) and "MD" (village): houses are normally allowed there, next to shops,
+// workshops or farms. Many villages around Hamburg have only such a value.
 func kindOf(use string) string {
 	use = strings.ToUpper(use)
 	switch {
@@ -119,7 +123,7 @@ func kindOf(use string) string {
 		return "house"
 	case flatUse.MatchString(use):
 		return "flat"
-	case homeUse.MatchString(use):
+	case homeUse.MatchString(use), mixedUse.MatchString(use):
 		return "house"
 	}
 	return "other"
