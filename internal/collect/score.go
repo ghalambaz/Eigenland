@@ -18,7 +18,7 @@ func (c *Collector) updateScores(ctx context.Context) error {
 	// The slow part writes into its own table, so nobody has to wait for it.
 	if _, err := tx.ExecContext(ctx, `
 		CREATE TEMP TABLE new_score ON COMMIT DROP AS
-		SELECT z.source, z.ext_id, s.transport, s.shops, s.culture,
+		SELECT z.source, z.ext_id, s.transport, s.shops, s.culture, s.noise,
 		       -- cheapest 5% = 100, most expensive 5% = 0
 		       CASE WHEN p.high > p.low THEN round(100 * greatest(0, least(1, (p.high - z.value::float8) / (p.high - p.low))))::int END AS price
 		FROM zone z
@@ -33,9 +33,9 @@ func (c *Collector) updateScores(ctx context.Context) error {
 		return err
 	}
 	res, err := tx.ExecContext(ctx, `
-		UPDATE zone z SET s_price = n.price, s_transport = n.transport, s_shops = n.shops, s_culture = n.culture
+		UPDATE zone z SET s_price = n.price, s_transport = n.transport, s_shops = n.shops, s_culture = n.culture, s_noise = n.noise
 		FROM new_score n WHERE z.source = n.source AND z.ext_id = n.ext_id
-		AND (z.s_price, z.s_transport, z.s_shops, z.s_culture) IS DISTINCT FROM (n.price, n.transport, n.shops, n.culture)`) // res = result
+		AND (z.s_price, z.s_transport, z.s_shops, z.s_culture, z.s_noise) IS DISTINCT FROM (n.price, n.transport, n.shops, n.culture, n.noise)`) // res = result
 	if err != nil {
 		return err
 	}

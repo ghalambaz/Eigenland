@@ -66,7 +66,19 @@ The field names and file formats were read from the real files on 29 Dec 2026.
 No flood data for Schleswig-Holstein: it is only published as a File Geodatabase.
 On "Near this place" the distances are straight lines. 
 
+Noise (`noise.go`): Umweltbundesamt (roads) and Eisenbahn-Bundesamt (railways), maps 2022, table
+`noise`. Only main roads and main lines. Quiet is the 5th priority; saved settings with 4 weights are
+upgraded in `App.tsx`. Checked on 30 Dec 2026 in the browser: 227 road shapes for Hamburg, all arrived.
+Not run with the real app yet.
+
+Live answers (`lookup.go`, `/api/ground`, `/api/history`, `Ground.tsx`): nothing is saved, only kept in
+memory for one day. Hamburg: plans, groundwater depth, prices since 2010 (one address for each zone).
+Niedersachsen: Grundwasserstufe 1-7, no open list of plans or old prices. Schleswig-Holstein: only
+the soil type; its plan service forbids building a second data set, so we only link to the official map.
+
 Do this first:
+0. After `make start`: noise-road and noise-rail must end with "ok" (`make status`). Click a place in
+   Sasel and compare plan, groundwater and prices with geoportal-hamburg.de.
 1. Check with `make status` that hvv, osm and flood ended with "ok", and compare one place
    with hvv.de and one flood area with the official map.
 2. Book, check again in January 2027: income tax reform (§ 35a: 15% or 20%?), new IFB Hamburg

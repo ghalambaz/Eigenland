@@ -24,7 +24,7 @@ const userAgent = "Eigenland/0.1 (private land finder)"
 // To add land values of a state: add one Source here. The core does not change.
 type Source struct {
 	Key         string   `json:"key"`
-	Kind        string   `json:"kind"`   // land, transport, places or flood
+	Kind        string   `json:"kind"`   // land, transport, places, flood or noise
 	State       string   `json:"state"`  // empty = more than one state, see States
 	States      []string `json:"states"` // where it has data; empty = all of Germany
 	Title       string   `json:"title"`
@@ -32,7 +32,7 @@ type Source struct {
 	URL         string   `json:"-"`
 	Type        string   `json:"-"` // name of the list to read; empty = find it, see findTypes
 	Layers      []Layer  `json:"-"` // only for flood
-	YearField   string   `json:"-"` // set it if one list holds all years: we then ask only for the newest year
+	YearField   string   `json:"-"` // a field with a number. Set it if one list holds all years: we then ask only for the newest year
 }
 
 // Layer is one list of flood shapes.
@@ -50,6 +50,8 @@ func (s Source) table() string {
 		return "place"
 	case "flood":
 		return "flood"
+	case "noise":
+		return "noise"
 	}
 	return "zone"
 }
@@ -102,6 +104,20 @@ var Sources = []Source{
 			{"legal", "https://www.umweltkarten-niedersachsen.de/Download_OE/HWSchutz/Nds_UESG_VO.zip", "Nds_UESG_VO.zip"},
 			{"planned", "https://www.umweltkarten-niedersachsen.de/Download_OE/HWSchutz/Nds_vzs_UESG.zip", "Nds_vzs_UESG.zip"},
 		},
+	},
+	// Noise maps 2022, both for all of Germany. They only know main roads (more than 3 million
+	// vehicles per year) and main railway lines (more than 30,000 trains per year).
+	{
+		Key: "noise-road", Kind: "noise", Title: "Road noise (noise maps 2022)",
+		Attribution: "Umweltbundesamt, dl-de/by-2-0",
+		URL:         "https://datahub.uba.de/server/rest/services/INSPIRE/end_2022_mroad/MapServer/1/query",
+	},
+	{
+		Key: "noise-rail", Kind: "noise", Title: "Railway noise (noise maps 2022)",
+		Attribution: "© Eisenbahn-Bundesamt (www.eba.bund.de), dl-de/by-2-0",
+		URL:         "https://geoinformation.eisenbahn-bundesamt.de/wfs/eba/services/wfs",
+		Type:        "app:Isophonenbaender",
+		YearField:   "isophonenart_id", // not a year: the kind of noise, see ldenMainLines
 	},
 }
 
@@ -172,6 +188,14 @@ const pageSize = 1000
 
 // features asks for the objects in a box. year is only used if the source has a YearField.
 func (c Client) features(ctx context.Context, src Source, typeName string, year int, box Box) (Page, error) {
+	if src.YearField == "" {
+		return c.filter(ctx, src.URL, typeName, box)
+	}
+	return c.filter(ctx, src.URL, typeName, box, [2]string{src.YearField, fmt.Sprint(year)})
+}
+
+// filter asks for the objects in a box where all given fields have the given value.
+func (c Client) filter(ctx context.Context, address, typeName string, box Box, equal ...[2]string) (Page, error) {
 	query := url.Values{
 		"SERVICE":   {"WFS"},
 		"VERSION":   {"2.0.0"},
@@ -180,18 +204,23 @@ func (c Client) features(ctx context.Context, src Source, typeName string, year 
 		"COUNT":     {fmt.Sprint(pageSize)},
 		"SRSNAME":   {"urn:ogc:def:crs:EPSG::25832"},
 	}
-	if src.YearField == "" {
-		query.Set("BBOX", fmt.Sprintf("%.0f,%.0f,%.0f,%.0f,urn:ogc:def:crs:EPSG::25832",
+	if len(equal) == 0 {
+		query.Set("BBOX", fmt.Sprintf("%.1f,%.1f,%.1f,%.1f,urn:ogc:def:crs:EPSG::25832",
 			box.MinX, box.MinY, box.MaxX, box.MaxY))
 	} else {
 		// WFS does not allow BBOX and FILTER together, so the box goes into the filter.
-		query.Set("FILTER", fmt.Sprintf(`<Filter xmlns="http://www.opengis.net/fes/2.0" xmlns:gml="http://www.opengis.net/gml/3.2"><And>`+
-			`<PropertyIsEqualTo><ValueReference>%s</ValueReference><Literal>%d</Literal></PropertyIsEqualTo>`+
-			`<BBOX><gml:Envelope srsName="urn:ogc:def:crs:EPSG::25832"><gml:lowerCorner>%.0f %.0f</gml:lowerCorner>`+
-			`<gml:upperCorner>%.0f %.0f</gml:upperCorner></gml:Envelope></BBOX></And></Filter>`,
-			src.YearField, year, box.MinX, box.MinY, box.MaxX, box.MaxY))
+		var b strings.Builder // b = builder
+		b.WriteString(`<Filter xmlns="http://www.opengis.net/fes/2.0" xmlns:gml="http://www.opengis.net/gml/3.2"><And>`)
+		for _, pair := range equal {
+			b.WriteString(`<PropertyIsEqualTo><ValueReference>` + pair[0] + `</ValueReference><Literal>`)
+			_ = xml.EscapeText(&b, []byte(pair[1]))
+			b.WriteString(`</Literal></PropertyIsEqualTo>`)
+		}
+		fmt.Fprintf(&b, `<BBOX><gml:Envelope srsName="urn:ogc:def:crs:EPSG::25832"><gml:lowerCorner>%.1f %.1f</gml:lowerCorner>`+
+			`<gml:upperCorner>%.1f %.1f</gml:upperCorner></gml:Envelope></BBOX></And></Filter>`, box.MinX, box.MinY, box.MaxX, box.MaxY)
+		query.Set("FILTER", b.String())
 	}
-	body, err := c.get(ctx, src.URL, query)
+	body, err := c.get(ctx, address, query)
 	if err != nil {
 		return Page{}, err
 	}

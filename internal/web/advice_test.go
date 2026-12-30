@@ -20,11 +20,11 @@ func TestAdviceInput(t *testing.T) {
 		in adviceInput
 		ok bool
 	}{
-		"whole area":   {adviceInput{Weights: [4]float64{35, 35, 20, 10}}, true},
+		"whole area":   {adviceInput{Weights: [5]float64{35, 35, 20, 10}}, true},
 		"no priority":  {adviceInput{}, false},
-		"minus":        {adviceInput{Weights: [4]float64{-1, 50}}, false},
-		"two points":   {adviceInput{Weights: [4]float64{1}, Line: [][2]float64{{1, 1}, {2, 2}}}, false},
-		"three points": {adviceInput{Weights: [4]float64{1}, Line: [][2]float64{{1, 1}, {2, 2}, {2, 1}}}, true},
+		"minus":        {adviceInput{Weights: [5]float64{-1, 50}}, false},
+		"two points":   {adviceInput{Weights: [5]float64{1}, Line: [][2]float64{{1, 1}, {2, 2}}}, false},
+		"three points": {adviceInput{Weights: [5]float64{1}, Line: [][2]float64{{1, 1}, {2, 2}, {2, 1}}}, true},
 	} {
 		if got := test.in.problem(); (got == "") != test.ok {
 			t.Errorf("%s: %q", name, got)
@@ -74,18 +74,18 @@ func testAdvice(t *testing.T, conn *sql.DB) {
 			}
 		}
 	}
-	got, noPrice := ask(adviceInput{Weights: [4]float64{70, 20, 10}, AvoidFlood: true}, nil)
+	got, noPrice := ask(adviceInput{Weights: [5]float64{70, 20, 10}, AvoidFlood: true}, nil)
 	check("price first", got, "cheap", "train")
 	if noPrice != 1 {
 		t.Fatal("Ahrensburg must be in the list without price")
 	}
-	got, _ = ask(adviceInput{Weights: [4]float64{20, 80}, AvoidFlood: true}, nil)
+	got, _ = ask(adviceInput{Weights: [5]float64{20, 80}, AvoidFlood: true}, nil)
 	check("transport first", got, "train", "cheap")
-	got, _ = ask(adviceInput{Weights: [4]float64{50, 50}}, nil)
+	got, _ = ask(adviceInput{Weights: [5]float64{50, 50}}, nil)
 	check("with flood", got, "water", "train", "cheap")
-	got, _ = ask(adviceInput{Weights: [4]float64{20, 80}, AvoidFlood: true, MaxValues: map[string]float64{"Hamburg": 500}}, nil)
+	got, _ = ask(adviceInput{Weights: [5]float64{20, 80}, AvoidFlood: true, MaxValues: map[string]float64{"Hamburg": 500}}, nil)
 	check("budget", got, "cheap")
-	got, noPrice = ask(adviceInput{Weights: [4]float64{80, 20}}, `{"type":"Polygon","coordinates":[[[10.07,53.5],[10.09,53.5],[10.09,53.6],[10.07,53.6],[10.07,53.5]]]}`)
+	got, noPrice = ask(adviceInput{Weights: [5]float64{80, 20}}, `{"type":"Polygon","coordinates":[[[10.07,53.5],[10.09,53.5],[10.09,53.6],[10.07,53.6],[10.07,53.5]]]}`)
 	check("drawn line", got, "train")
 	if noPrice != 0 {
 		t.Fatal("Ahrensburg is outside the line")
@@ -95,8 +95,14 @@ func testAdvice(t *testing.T, conn *sql.DB) {
 		VALUES ('hamburg', 'small', 'Hamburg', 'small', 800, 'house', 1, ST_Multi(ST_Expand(ST_SetSRID(ST_MakePoint(10.02, 53.55), 4326), 0.0005)), 30, 10, 50, 50)`); err != nil {
 		t.Fatal(err)
 	}
-	got, _ = ask(adviceInput{Weights: [4]float64{80, 20}, AvoidFlood: true}, nil)
+	got, _ = ask(adviceInput{Weights: [5]float64{80, 20}, AvoidFlood: true}, nil)
 	check("overlap", got, "train", "small")
-	got, _ = ask(adviceInput{Weights: [4]float64{1}}, `{"type":"Polygon","coordinates":[[[1,1],[2,1],[2,2],[1,1]]]}`)
+	// Noise is a priority like the others.
+	if _, err := conn.Exec(`UPDATE zone SET s_noise = CASE ext_id WHEN 'small' THEN 100 ELSE 0 END`); err != nil {
+		t.Fatal(err)
+	}
+	got, _ = ask(adviceInput{Weights: [5]float64{4: 100}, AvoidFlood: true}, nil)
+	check("quiet first", got, "small", "train")
+	got, _ = ask(adviceInput{Weights: [5]float64{1}}, `{"type":"Polygon","coordinates":[[[1,1],[2,1],[2,2],[1,1]]]}`)
 	check("far away", got)
 }

@@ -150,6 +150,8 @@ func (c *Collector) job(ctx context.Context, src Source) {
 		collect = c.collectPlaces
 	case "flood":
 		collect = c.collectFlood
+	case "noise":
+		collect = c.collectNoise
 	}
 	message, err := collect(ctx, src, id)
 	status := "ok"

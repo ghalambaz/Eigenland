@@ -30,7 +30,7 @@ func TestAPI(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer conn.Close()
-	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area, setting, place, flood, app_user, company, note, plot, plot_vote;
+	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area, setting, place, flood, noise, app_user, company, note, plot, plot_vote;
 		INSERT INTO collection_area SELECT 1, name, geom, with_margin(geom) FROM district WHERE id = 'DE600';
 		INSERT INTO zone (source, ext_id, state, name, value, kind, job_id, geom) VALUES
 		('hamburg', 'big', 'Hamburg', 'Big', 900, 'flat', 1, ST_Multi(ST_MakeEnvelope(10.1, 53.5, 10.2, 53.65, 4326))),

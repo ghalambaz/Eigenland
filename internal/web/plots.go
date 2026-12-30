@@ -42,7 +42,7 @@ func (s *Server) plots(w http.ResponseWriter, r *http.Request, u *user) {
 			'by', a.name, 'mine', p.created_by = $1 OR $2,
 			'state', (SELECT d.state FROM district d WHERE ST_Intersects(d.geom, p.geom) LIMIT 1),
 			'landValue', z.value, 'zoneName', z.name, 'refDate', z.ref_date,
-			'score', json_build_object('price', z.s_price, 'transport', s.transport, 'shops', s.shops, 'culture', s.culture),
+			'score', json_build_object('price', z.s_price, 'transport', s.transport, 'shops', s.shops, 'culture', s.culture, 'noise', s.noise),
 			'flood', coalesce((SELECT json_agg(DISTINCT f.kind) FROM flood f WHERE ST_Intersects(f.geom, p.geom)), '[]'::json),
 			'votes', coalesce((SELECT json_object_agg(v.name, pv.vote) FROM plot_vote pv JOIN app_user v ON v.id = pv.user_id
 			          WHERE pv.plot_id = p.id), '{}'::json)) ORDER BY p.created_at DESC, p.id DESC), '[]'::json)

@@ -30,7 +30,11 @@ const NEW_USER: Finance = {
   ...DEFAULT_FINANCE, offer: { ...DEFAULT_FINANCE.offer, total: 0, old: false },
   families: DEFAULT_FINANCE.families.map(family => ({ ...family, netPerPerson: [0, 0], savings: 0 })),
 };
-const merged = (settings: Record<string, unknown>) => ({ ...DEFAULT_FINANCE, ...upgradeFinance(settings) }) as Finance;
+const merged = (settings: Record<string, unknown>) => {
+  const finance = { ...DEFAULT_FINANCE, ...upgradeFinance(settings) } as Finance;
+  // Saved before "quiet" was a priority: it gets 15%, the old four share the rest as before.
+  return finance.weights.length === 4 ? { ...finance, weights: [...finance.weights.map(w => w * 0.85), 15] } : finance;
+};
 
 // Before the login existed, the settings were in this browser. The first login
 // of a user with the same name moves them into the account.

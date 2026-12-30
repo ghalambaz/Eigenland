@@ -16,7 +16,7 @@ const (
 
 type adviceInput struct {
 	Line       [][2]float64       `json:"line"`       // empty = the whole collection area
-	Weights    [4]float64         `json:"weights"`    // price, transport, supermarkets, culture
+	Weights    [5]float64         `json:"weights"`    // price, transport, supermarkets, culture, noise
 	MaxValues  map[string]float64 `json:"maxValues"`  // highest land value per state that fits the budget; empty = no limit
 	AvoidFlood bool               `json:"avoidFlood"` // leave out all official flood shapes
 }
@@ -141,9 +141,9 @@ func (s *Server) advise(ctx context.Context, in adviceInput, line any) (map[stri
 	spots, err := s.spots(ctx, `WITH `+searchArea+`,
 		scored AS (
 			SELECT ST_PointOnSurface(z.geom) AS pt, z.value, z.ext_id, ST_Area(z.geom) AS size,
-			       (coalesce(s_price * $3::float8, 0) + coalesce(s_transport * $4::float8, 0) + coalesce(s_shops * $5::float8, 0) + coalesce(s_culture * $6::float8, 0))
+			       (coalesce(s_price * $3::float8, 0) + coalesce(s_transport * $4::float8, 0) + coalesce(s_shops * $5::float8, 0) + coalesce(s_culture * $6::float8, 0) + coalesce(s_noise * $9::float8, 0))
 			       / nullif(CASE WHEN s_price IS NULL THEN 0 ELSE $3 END + CASE WHEN s_transport IS NULL THEN 0 ELSE $4 END
-			              + CASE WHEN s_shops IS NULL THEN 0 ELSE $5 END + CASE WHEN s_culture IS NULL THEN 0 ELSE $6 END, 0) AS score
+			              + CASE WHEN s_shops IS NULL THEN 0 ELSE $5 END + CASE WHEN s_culture IS NULL THEN 0 ELSE $6 END + CASE WHEN s_noise IS NULL THEN 0 ELSE $9 END, 0) AS score
 			FROM zone z, area
 			WHERE z.kind = 'house' AND ST_Intersects(area.g, ST_PointOnSurface(z.geom))
 			  AND ($7::jsonb IS NULL OR z.value <= ($7::jsonb ->> z.state)::float8)),
@@ -154,7 +154,7 @@ func (s *Server) advise(ctx context.Context, in adviceInput, line any) (map[stri
 		WHERE place <= 10 AND NOT EXISTS (SELECT 1 FROM zone o WHERE o.kind = 'house' AND ST_Intersects(o.geom, pt)
 		                                  AND (ST_Area(o.geom), o.ext_id) < (size, best.ext_id))
 		  AND NOT ($8 AND EXISTS (SELECT 1 FROM flood f WHERE ST_Intersects(f.geom, pt)))
-		ORDER BY score DESC, value LIMIT 2000`, line, gap, w[0], w[1], w[2], w[3], limits, in.AvoidFlood)
+		ORDER BY score DESC, value LIMIT 2000`, line, gap, w[0], w[1], w[2], w[3], limits, in.AvoidFlood, w[4])
 	if err != nil {
 		return nil, err
 	}
@@ -177,7 +177,7 @@ func (s *Server) advise(ctx context.Context, in adviceInput, line any) (map[stri
 		return nil, err
 	}
 	noPrice := []advicePlace{}
-	if w[1]+w[2]+w[3] > 0 {
+	if w[1]+w[2]+w[3]+w[4] > 0 {
 		spots, err = s.spots(ctx, `WITH `+searchArea+`,
 			points AS (
 				SELECT DISTINCT ON (ST_SnapToGrid(p.geom, 0.003, 0.0018)) p.geom AS pt FROM place p, area
@@ -186,12 +186,12 @@ func (s *Server) advise(ctx context.Context, in adviceInput, line any) (map[stri
 				  AND NOT EXISTS (SELECT 1 FROM zone z WHERE z.kind = 'house' AND ST_Intersects(z.geom, p.geom))
 				ORDER BY ST_SnapToGrid(p.geom, 0.003, 0.0018), p.ext_id LIMIT 3000)
 			SELECT ST_X(pt), ST_Y(pt), score FROM (
-				SELECT pt, (coalesce(s.transport * $3::float8, 0) + coalesce(s.shops * $4::float8, 0) + coalesce(s.culture * $5::float8, 0))
+				SELECT pt, (coalesce(s.transport * $3::float8, 0) + coalesce(s.shops * $4::float8, 0) + coalesce(s.culture * $5::float8, 0) + coalesce(s.noise * $7::float8, 0))
 				       / nullif(CASE WHEN s.transport IS NULL THEN 0 ELSE $3 END + CASE WHEN s.shops IS NULL THEN 0 ELSE $4 END
-				              + CASE WHEN s.culture IS NULL THEN 0 ELSE $5 END, 0) AS score
+				              + CASE WHEN s.culture IS NULL THEN 0 ELSE $5 END + CASE WHEN s.noise IS NULL THEN 0 ELSE $7 END, 0) AS score
 				FROM points, area_score(pt) s) x
 			WHERE score IS NOT NULL AND NOT ($6 AND EXISTS (SELECT 1 FROM flood f WHERE ST_Intersects(f.geom, pt)))
-			ORDER BY score DESC, pt`, line, string(states), w[1], w[2], w[3], in.AvoidFlood)
+			ORDER BY score DESC, pt`, line, string(states), w[1], w[2], w[3], in.AvoidFlood, w[4])
 		if err != nil {
 			return nil, err
 		}

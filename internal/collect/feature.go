@@ -208,6 +208,9 @@ func readFeature(dec *xml.Decoder, start xml.StartElement) (Feature, error) {
 			switch el.Name.Local {
 			case "posList", "pos":
 				ring = appendPoints(ring, strings.Fields(value), dim)
+				if len(path) > 1 && path[len(path)-2] == "Point" { // a single point, for example an address
+					feature.Fields = append(feature.Fields, Field{strings.Join(path, "/"), value})
+				}
 			case "coordinates": // old GML 2: "x,y x,y"
 				ring = appendPoints(ring, strings.Fields(strings.ReplaceAll(value, ",", " ")), 2)
 			case "exterior", "interior", "outerBoundaryIs", "innerBoundaryIs":

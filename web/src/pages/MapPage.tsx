@@ -3,6 +3,7 @@ import { ArrowLeft, Compass, SlidersHorizontal } from 'lucide-react';
 import MapView from '../components/MapView';
 import Advisor, { type Marker, type Tool } from '../components/Advisor';
 import AreaScore from '../components/AreaScore';
+import Ground from '../components/Ground';
 import NearBy from '../components/NearBy';
 import SettingsPanel from '../components/SettingsPanel';
 import { houseCount } from '../components/LoanFields';
@@ -95,6 +96,7 @@ export default function MapPage(props: {
         <p className="tiny">{zone.use && <>Use: {zone.use}<br /></>}{zone.plotSize && <>Value is for a typical plot of {zone.plotSize} m²<br /></>}Value from {day(zone.refDate)} · collected {day(source?.lastOk ?? null)}<br />Source: {source?.attribution}</p>
       </>}
       {place?.inside && <><AreaScore parts={{ ...place.score, price: zone?.priceScore ?? null } as Parts} weights={finance.weights} testing={props.testing} onWeights={weights => props.onChange({ ...finance, weights })} onSave={props.onSave} /><NearBy place={place} state={state} /></>}
+      {place && point && <Ground place={place} point={point} basement={finance.basement} />}
     </div>}
   </div></div>;
 }

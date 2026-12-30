@@ -21,6 +21,7 @@ import (
 type Server struct {
 	db        *sql.DB
 	collector *collect.Collector
+	lookup    *collect.Lookup
 	ui        fs.FS
 	jobs      context.Context // lives as long as the app, not as one request
 	logins    logins
@@ -30,12 +31,14 @@ type Server struct {
 }
 
 func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.FS, text *book.Book, ai Assistant) http.Handler {
-	s := &Server{db: db, collector: collector, ui: ui, jobs: jobs, logins: newLogins(), book: text, assistant: ai, askText: askText(text)}
+	s := &Server{db: db, collector: collector, lookup: collect.NewLookup(db), ui: ui, jobs: jobs, logins: newLogins(), book: text, assistant: ai, askText: askText(text)}
 	mux := http.NewServeMux() // mux = multiplexer, the router
 	mux.HandleFunc("GET /health", s.health)
 	mux.HandleFunc("GET /api/districts", s.districts)
 	mux.HandleFunc("GET /api/state", s.state)
 	mux.HandleFunc("GET /api/at", s.at)
+	mux.HandleFunc("GET /api/ground", s.live(s.lookup.Ground))
+	mux.HandleFunc("GET /api/history", s.live(s.lookup.History))
 	mux.HandleFunc("GET /api/tiles/{z}/{x}/{y}", s.tile)
 	mux.HandleFunc("PUT /api/admin/area", s.adminOnly(s.saveArea))
 	mux.HandleFunc("PUT /api/admin/values", s.adminOnly(s.saveValues))
@@ -166,7 +169,7 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 		err := s.db.QueryRowContext(ctx, `
 			SELECT coalesce(j.status, 'none'), coalesce(j.message, ''), j.finished_at,
 			       (SELECT count(*) FROM zone WHERE source = $1) + (SELECT count(*) FROM place WHERE source = $1)
-			       + (SELECT count(*) FROM flood WHERE source = $1),
+			       + (SELECT count(*) FROM flood WHERE source = $1) + (SELECT count(*) FROM noise WHERE source = $1),
 			       (SELECT max(finished_at) FROM job WHERE source = $1 AND status = 'ok')
 			FROM (SELECT 1) one LEFT JOIN LATERAL
 			     (SELECT * FROM job WHERE source = $1 ORDER BY id DESC LIMIT 1) j ON true`,
@@ -236,13 +239,37 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 
 // at answers a click on the map.
 func (s *Server) at(w http.ResponseWriter, r *http.Request) {
+	if lng, lat, ok := pointOf(w, r); ok {
+		s.queryJSON(w, r, placeSQL, lng, lat)
+	}
+}
+
+func pointOf(w http.ResponseWriter, r *http.Request) (lng, lat float64, ok bool) {
 	lng, errLng := strconv.ParseFloat(r.URL.Query().Get("lng"), 64)
 	lat, errLat := strconv.ParseFloat(r.URL.Query().Get("lat"), 64)
-	if errLng != nil || errLat != nil || lng < -180 || lng > 180 || lat < -90 || lat > 90 {
+	if errLng != nil || errLat != nil || !(lng >= -180 && lng <= 180 && lat >= -90 && lat <= 90) {
 		fail(w, http.StatusBadRequest, "lng and lat must be numbers", nil)
-		return
+		return 0, 0, false
 	}
-	s.queryJSON(w, r, placeSQL, lng, lat)
+	return lng, lat, true
+}
+
+// live answers with data that we ask from the official services at this moment.
+func (s *Server) live(ask func(ctx context.Context, lng, lat float64) (any, error)) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		lng, lat, ok := pointOf(w, r)
+		if !ok {
+			return
+		}
+		answer, err := ask(r.Context(), lng, lat)
+		if err != nil {
+			if r.Context().Err() == nil { // a new click cancels the old request
+				fail(w, http.StatusInternalServerError, "database error", err)
+			}
+			return
+		}
+		send(w, http.StatusOK, answer)
+	}
 }
 
 // placeSQL builds everything the app knows about one point ($1 = lng, $2 = lat).
@@ -259,7 +286,7 @@ const placeSQL = `
 			'id', source || '/' || ext_id, 'source', source, 'state', state, 'name', name,
 			'municipality', municipality, 'value', value, 'kind', kind, 'use', use_text,
 			'plotSize', plot_size, 'refDate', ref_date, 'priceScore', s_price)) FROM here), '[]'::json),
-		'score', (SELECT json_build_object('transport', s.transport, 'shops', s.shops, 'culture', s.culture) FROM p, area_score(p.pt) s),
+		'score', (SELECT json_build_object('transport', s.transport, 'shops', s.shops, 'culture', s.culture, 'noise', s.noise) FROM p, area_score(p.pt) s),
 		-- Distances are straight lines in metres. "near" = the 3 nearest of each kind within 5 km.
 		'near', coalesce((SELECT json_object_agg(kind, list) FROM (
 			SELECT kind, json_agg(json_build_object('name', name, 'distance', round(distance), 'modes', modes,
@@ -269,11 +296,13 @@ const placeSQL = `
 				FROM place l, p WHERE l.geom && ST_Expand(p.pt, 0.08, 0.046)) d WHERE distance <= 5000) n
 			WHERE place <= 3 GROUP BY kind) k), '{}'::json),
 		'flood', coalesce((SELECT json_agg(json_build_object('kind', kind, 'name', name)) FROM (
-			SELECT DISTINCT f.kind, f.name FROM flood f, p WHERE ST_Intersects(f.geom, p.pt)) f), '[]'::json))`
+			SELECT DISTINCT f.kind, f.name FROM flood f, p WHERE ST_Intersects(f.geom, p.pt)) f), '[]'::json),
+		'noise', coalesce((SELECT json_agg(json_build_object('kind', kind, 'level', level) ORDER BY level DESC) FROM (
+			SELECT n.kind, max(n.level) AS level FROM noise n, p WHERE ST_Intersects(n.geom, p.pt) GROUP BY n.kind) n), '[]'::json))`
 
 // mapFormat is a part of the data version. Change it when the content of
 // tiles or districts changes, so no browser uses old saved ones.
-const mapFormat = "1"
+const mapFormat = "2"
 
 // cacheVersion lets the browser keep an answer when its address has the data
 // version (?v=...). New data has a new version, so nothing old is shown.
@@ -306,7 +335,7 @@ func (s *Server) tile(w http.ResponseWriter, r *http.Request) {
 		WITH box AS (SELECT ST_TileEnvelope($1, $2, $3) AS b),
 		shapes AS (
 			SELECT DISTINCT ON (z.geom) CASE WHEN $1 >= 11 THEN z.source || '/' || z.ext_id END AS id, z.value::float8 AS value, z.state,
-			       z.s_price AS sp, z.s_transport AS st, z.s_shops AS ss, z.s_culture AS sc,
+			       z.s_price AS sp, z.s_transport AS st, z.s_shops AS ss, z.s_culture AS sc, z.s_noise AS sn,
 			       ST_AsMVTGeom(ST_Transform(z.geom, 3857), box.b, $4, $4 / 16) AS geom
 			FROM zone z, box
 			WHERE z.kind = 'house' AND z.geom && ST_Transform(box.b, 4326)
@@ -397,7 +426,8 @@ func (s *Server) saveArea(w http.ResponseWriter, r *http.Request) {
 	if _, err := tx.ExecContext(r.Context(), `
 		DELETE FROM zone z USING collection_area a WHERE NOT ST_Intersects(z.geom, a.collect_geom);
 		DELETE FROM place p USING collection_area a WHERE NOT ST_Intersects(p.geom, a.collect_geom);
-		DELETE FROM flood f USING collection_area a WHERE NOT ST_Intersects(f.geom, a.collect_geom)`); err != nil {
+		DELETE FROM flood f USING collection_area a WHERE NOT ST_Intersects(f.geom, a.collect_geom);
+		DELETE FROM noise n USING collection_area a WHERE NOT ST_Intersects(n.geom, a.collect_geom)`); err != nil {
 		fail(w, http.StatusInternalServerError, "database error", err)
 		return
 	}

@@ -2,12 +2,13 @@ import type { ExpressionSpecification } from 'maplibre-gl';
 
 // Area score: how good is the place? Each part has 0 to 100 points (null = no
 // data) and a weight of the user. The parts come from the server (area_score in schema.sql).
-export interface Parts { price: number | null; transport: number | null; shops: number | null; culture: number | null }
+export interface Parts { price: number | null; transport: number | null; shops: number | null; culture: number | null; noise: number | null }
 export const PARTS: [keyof Parts, string, string][] = [
   ['price', 'Land price', 'Compared with the whole collection area: the cheapest places get 100, the most expensive 0.'],
   ['transport', 'Transport', 'Up to 60 points for the nearest station (400 m or less = 60, 3 km = 0) and up to 40 for a stop with many departures (200 m or less and 12 per hour = 40, 1 km = 0).'],
   ['shops', 'Supermarkets', 'Nearest supermarket: 400 m or less = 100, 2.5 km = 0.'],
   ['culture', 'Culture', '10 points for each library, museum, theatre, cinema or arts centre within 2 km.'],
+  ['noise', 'Quiet', 'Main roads and main railways, the louder one counts: less than 55 dB(A) = 100, 55 = 60, 60 = 35, 65 = 15, 70 or more = 0. Small streets, buses, planes and neighbours are not in the map.'],
 ];
 
 // Parts without data are left out, so they do not make the score worse. No part = no score.
@@ -18,7 +19,7 @@ export function areaScore(parts: Parts, weights: number[]): number | null {
 }
 
 // The same formula for the map. The names are the short names in the tiles.
-const TILE = ['sp', 'st', 'ss', 'sc'];
+const TILE = ['sp', 'st', 'ss', 'sc', 'sn'];
 export function areaColor(weights: number[], noData: string): ExpressionSpecification {
   const has = (i: number, value: unknown) => ['case', ['has', TILE[i]], value, 0];
   const used = ['+', ...TILE.map((_, i) => has(i, weights[i]))];

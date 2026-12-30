@@ -86,6 +86,16 @@ CREATE TABLE IF NOT EXISTS flood (
 );
 CREATE INDEX IF NOT EXISTS flood_geom ON flood USING gist (geom);
 
+-- Official noise maps, cut into small pieces.
+CREATE TABLE IF NOT EXISTS noise (
+    source text NOT NULL,
+    kind   text NOT NULL,                   -- road or rail
+    level  int NOT NULL,                    -- 55 = 55-59 dB(A), ..., 75 = 75 and more
+    job_id bigint NOT NULL,
+    geom   geometry(Geometry, 4326) NOT NULL
+);
+CREATE INDEX IF NOT EXISTS noise_geom ON noise USING gist (geom);
+
 -- The users of the first page. The first one is the admin.
 CREATE TABLE IF NOT EXISTS app_user (
     id       bigserial PRIMARY KEY,
@@ -126,7 +136,8 @@ CREATE INDEX IF NOT EXISTS place_source ON place (source);
 -- Area score, 0 to 100 for each part. null = no data. The user's weights are not
 -- in here: the browser combines the parts, so a new weight needs no new data.
 ALTER TABLE zone ADD COLUMN IF NOT EXISTS s_price int, ADD COLUMN IF NOT EXISTS s_transport int,
-    ADD COLUMN IF NOT EXISTS s_shops int, ADD COLUMN IF NOT EXISTS s_culture int;
+    ADD COLUMN IF NOT EXISTS s_shops int, ADD COLUMN IF NOT EXISTS s_culture int,
+    ADD COLUMN IF NOT EXISTS s_noise int;
 
 -- 9999 = nothing found. Without it, least() ignores the empty value and gives full points.
 -- The rules, also explained in the app (web/src/lib/score.ts):
@@ -134,7 +145,10 @@ ALTER TABLE zone ADD COLUMN IF NOT EXISTS s_price int, ADD COLUMN IF NOT EXISTS 
 --            up to 40 for one good stop (all up to 200 m with 12 departures per hour, none from 1 km)
 -- shops:     nearest supermarket: 100 up to 400 m, 0 from 2.5 km
 -- culture:   10 points for each place within 2 km
-CREATE OR REPLACE FUNCTION area_score(p geometry, OUT transport int, OUT shops int, OUT culture int) LANGUAGE sql STABLE AS $$
+-- noise:     the louder one of road and railway: less than 55 dB(A) = 100, 55 = 60, 60 = 35, 65 = 15, from 70 = 0
+-- DROP is needed because an older version had no noise.
+DROP FUNCTION IF EXISTS area_score(geometry);
+CREATE FUNCTION area_score(p geometry, OUT transport int, OUT shops int, OUT culture int, OUT noise int) LANGUAGE sql STABLE AS $$
 SELECT
     CASE WHEN EXISTS (SELECT 1 FROM public.place WHERE source = 'hvv') THEN round(
         60 * (SELECT greatest(0, least(1, 1 - (coalesce(min(public.ST_DistanceSphere(geom, p)), 9999) - 400) / 2600))
@@ -146,7 +160,11 @@ SELECT
             FROM public.place WHERE kind = 'supermarket' AND geom OPERATOR(public.&&) public.ST_Expand(p, 0.04, 0.023)))::int END,
     CASE WHEN EXISTS (SELECT 1 FROM public.place WHERE source = 'osm') THEN least(100, 10 * (SELECT count(*)
             FROM public.place WHERE kind = 'culture' AND geom OPERATOR(public.&&) public.ST_Expand(p, 0.032, 0.0185)
-              AND public.ST_DistanceSphere(geom, p) <= 2000))::int END
+              AND public.ST_DistanceSphere(geom, p) <= 2000))::int END,
+    -- Without both maps we do not know enough.
+    CASE WHEN (SELECT count(DISTINCT source) FROM public.job WHERE source IN ('noise-road', 'noise-rail') AND status = 'ok') = 2 THEN
+        (SELECT CASE WHEN max(level) >= 70 THEN 0 WHEN max(level) >= 65 THEN 15 WHEN max(level) >= 60 THEN 35 WHEN max(level) >= 55 THEN 60 ELSE 100 END
+            FROM public.noise WHERE public.ST_Intersects(geom, p)) END
 $$;
 
 -- Plots for sale, typed in by the users. All users see them.

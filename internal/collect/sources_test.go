@@ -215,7 +215,7 @@ func TestScores(t *testing.T) {
 	c.Start(context.Background(), "osm")
 	c.Wait()
 	var got string
-	if err := conn.QueryRow(`SELECT string_agg(concat_ws('/', s_price, s_transport, s_shops, s_culture), ' ' ORDER BY ext_id) FROM zone WHERE ext_id IN ('z1', 'z5')`).Scan(&got); err != nil {
+	if err := conn.QueryRow(`SELECT string_agg(concat_ws('/', s_price, s_transport, s_shops, s_culture, s_noise), ' ' ORDER BY ext_id) FROM zone WHERE ext_id IN ('z1', 'z5')`).Scan(&got); err != nil {
 		t.Fatal(err)
 	}
 	// z1: cheapest; station next door with half of the best departures: 60 + 20. z5 is 8 km away.

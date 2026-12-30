@@ -3,7 +3,7 @@ import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import type { Values } from '../lib/calc';
 
 export interface Source {
-  key: string; kind: 'land' | 'transport' | 'places' | 'flood'; state: string; title: string; attribution: string;
+  key: string; kind: 'land' | 'transport' | 'places' | 'flood' | 'noise'; state: string; title: string; attribution: string;
   status: 'none' | 'running' | 'ok' | 'failed'; message: string; zones: number;
   lastOk: string | null; finishedAt: string | null; inArea: boolean;
 }
@@ -22,13 +22,21 @@ export type PlaceKind = 'station' | 'bus' | 'supermarket' | 'kindergarten' | 'sc
 export interface Near { name: string | null; distance: number; modes: string | null; lines: string | null; perHour: number | null }
 export interface Place {
   inside: boolean; district: { id: string; name: string; state: string } | null; zones: Zone[];
-  score: { transport: number | null; shops: number | null; culture: number | null };
+  score: Omit<Parts, 'price'>;
   near: Partial<Record<PlaceKind, Near[]>>; flood: { kind: 'legal' | 'planned' | 'risk'; name: string | null }[];
+  noise: { kind: 'road' | 'rail'; level: number }[]; // 55 = 55-59 dB(A), only main roads and railways
 }
 
-async function call<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+// Asked live from the official services. nosource = this state has no open data.
+type Status = 'ok' | 'none' | 'nosource' | 'failed';
+export interface Plan { name: string; date: string; pdf: string; reason: string; draft: boolean }
+export interface Water { status: Status; source: string; kind: 'depth' | 'level' | 'soil'; value: string; risk: 'high' | 'check' | 'low'; date: string }
+export interface Ground { state: string; plans: { status: Status; source: string; items: Plan[] }; water: Water }
+export interface History { state: string; status: Status; source: string; street: string; plotSize: number | null; years: { year: number; value: number }[] }
+
+async function call<T>(path: string, method = 'GET', body?: unknown, signal?: AbortSignal): Promise<T> {
   const res = await fetch(path, {
-    method, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined,
+    method, signal, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) {
     const problem = await res.json().catch(() => null);
@@ -46,6 +54,8 @@ export const saveSettings = (settings: object) => call<void>('/api/settings', 'P
 export const getState = () => call<AppState>('/api/state');
 export const getDistricts = (version: string) => call<Districts>(`/api/districts?v=${encodeURIComponent(version)}`);
 export const getPlace = (lng: number, lat: number) => call<Place>(`/api/at?lng=${lng}&lat=${lat}`);
+export const getGround = (lng: number, lat: number, signal: AbortSignal) => call<Ground>(`/api/ground?lng=${lng}&lat=${lat}`, 'GET', undefined, signal);
+export const getHistory = (lng: number, lat: number, signal: AbortSignal) => call<History>(`/api/history?lng=${lng}&lat=${lat}`, 'GET', undefined, signal);
 export const saveArea = (area: { label: string; districts?: string[]; line?: [number, number][]; add?: boolean }) => call<AppState>('/api/admin/area', 'PUT', area);
 export const saveValues = (values: Values) => call<AppState>('/api/admin/values', 'PUT', values);
 export const collectNow = (source: string) => call<void>(`/api/admin/collect/${source}`, 'POST');

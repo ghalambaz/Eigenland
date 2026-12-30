@@ -35,8 +35,11 @@ Delete everything, also the data: `docker compose down -v`.
 - Map of Germany with 400 districts, Hamburg as the first collection area
 - Admin: choose districts, draw a line, or take all of Germany
 - Collectors: land values (Hamburg, Niedersachsen), public transport (hvv), supermarkets,
-  schools and culture (OpenStreetMap), flood risk (Hamburg, Niedersachsen)
-- Area score with own weights: land price, transport, supermarkets, culture
+  schools and culture (OpenStreetMap), flood risk (Hamburg, Niedersachsen),
+  noise of main roads and railways (all of Germany)
+- Click a place: building plan with PDF (Hamburg), groundwater (Hamburg, Niedersachsen; soil type in
+  Schleswig-Holstein) and land prices since 2010 (Hamburg), asked live from the official services
+- Area score with own weights: land price, transport, supermarkets, culture, quiet
 - Advisor on the map: ranks the best places for your priorities, in the whole area or inside your
   own line, or compares up to 5 points, and says why
 - Plots for sale with votes, price check, flood warning and own total cost

@@ -104,6 +104,6 @@ export default function Advisor({ hidden, state, finance, values, testing, line,
           <tbody>{shown.map(({ text, option: o }) => <tr key={text}><td><b>{text}</b></td>{PARTS.map(([k]) => <td key={k} style={{ color: o.parts[k] === null ? '#87918b' : scoreText(o.parts[k]!, 20, 80) }}>{o.parts[k] ?? '–'}</td>)}<td><b>{o.score ?? '–'}</b></td></tr>)}</tbody></table></>}
       {priced.map(card)}
       {plain.length > 0 && <><h3 className="advice-title">Good places without a land price</h3><p className="tiny">This state does not give its land values to apps. These places are rated only by the other parts, so do not compare their points with the list above.</p>{plain.map(card)}</>}
-      {shown.length > 0 && <p className="tiny">{mode === 'find' && found && <>{found.checked.toLocaleString('en-US')} land value zones checked. </>}100 = best. A place in this list is not a plot for sale: it shows where your search is worth it. The app does not know noise, soil or neighbours, so visit the place.</p>}
+      {shown.length > 0 && <p className="tiny">{mode === 'find' && found && <>{found.checked.toLocaleString('en-US')} land value zones checked. </>}100 = best. A place in this list is not a plot for sale: it shows where your search is worth it. The noise maps know only main roads and railways, and nobody knows the neighbours, so visit the place. Building plan and groundwater are in "All details".</p>}
     </div></>;
 }

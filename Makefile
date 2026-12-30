@@ -33,9 +33,9 @@ collect: ## Collect the land values of Hamburg now
 
 status: ## Show the last collector runs and the number of saved values
 	@docker compose exec -T db psql -U eigenland -d eigenland \
-		-c "SELECT source, status, to_char(started_at AT TIME ZONE 'Europe/Berlin', 'DD Mon HH24:MI') AS started, message FROM job ORDER BY id DESC LIMIT 5" \
+		-c "SELECT source, status, to_char(started_at AT TIME ZONE 'Europe/Berlin', 'DD Mon HH24:MI') AS started, message FROM job ORDER BY id DESC LIMIT 10" \
 		-c "SELECT source, extract(year FROM ref_date)::int AS year, count(*) AS saved_values FROM zone GROUP BY 1, 2 ORDER BY 1, 2" \
-		-c "SELECT source, kind, count(*) AS saved FROM (SELECT source, kind FROM place UNION ALL SELECT source, kind FROM flood) x GROUP BY 1, 2 ORDER BY 1, 2"
+		-c "SELECT source, kind, count(*) AS saved FROM (SELECT source, kind FROM place UNION ALL SELECT source, kind FROM flood UNION ALL SELECT source, kind FROM noise) x GROUP BY 1, 2 ORDER BY 1, 2"
 
 logs: ## Follow the app log (stop with Ctrl+C)
 	docker compose logs app --tail 30 -f
@@ -54,7 +54,7 @@ backup: ## Save the data to a zip file in backups/
 	if [ "$$running" != "0" ]; then echo "A collector is running. Wait until it is finished (make status), then try again."; exit 1; fi
 	@mkdir -p backups; tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
 	file=backups/eigenland-$$(date +%Y-%m-%d-%H%M%S).zip; \
-	$(DB) pg_dump -U eigenland -d eigenland --data-only -t collection_area -t zone -t job -t setting -t place -t flood -t app_user -t company -t note -t plot -t plot_vote > "$$tmp/eigenland.sql" && \
+	$(DB) pg_dump -U eigenland -d eigenland --data-only -t collection_area -t zone -t job -t setting -t place -t flood -t noise -t app_user -t company -t note -t plot -t plot_vote > "$$tmp/eigenland.sql" && \
 	python3 -m zipfile -c "$$file" "$$tmp/eigenland.sql" && \
 	echo "Saved: $$file ($$(du -h "$$file" | cut -f1))"
 

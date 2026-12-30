@@ -1,6 +1,6 @@
 import type { Place } from '../api/client';
 import { budgetOf, buildingCost, calculate, landFactor, money, PURCHASE_TAX, type Finance, type Values } from './calc';
-import { far } from '../components/NearBy';
+import { far, noiseText } from '../components/NearBy';
 import { areaScore, PARTS, type Parts } from './score';
 
 // One place in the ranking, with everything the app knows about it.
@@ -32,7 +32,7 @@ export function maxValues(finance: Finance, values: Values): Record<string, numb
 // part for the user first.
 export function reasons({ place, parts }: Option, weights: number[], finance: Finance, values: Values, median: number | null) {
   const good: [number, string][] = [], bad: [number, string][] = [];
-  const [price, transport, shops, culture] = weights, zone = houseZone(place);
+  const [price, transport, shops, culture, quiet] = weights, zone = houseZone(place);
   if (!zone) bad.push([price, 'No official land price in the app']);
   else if (median) {
     const percent = Math.round((zone.value / median - 1) * 100);
@@ -56,6 +56,11 @@ export function reasons({ place, parts }: Option, weights: number[], finance: Fi
   if (parts.culture === null) bad.push([culture, 'No data about culture']);
   else if (parts.culture >= 40) good.push([culture, `${parts.culture === 100 ? '10 or more' : parts.culture / 10} places for culture within 2 km${place.near.culture?.[0]?.name ? `, for example ${place.near.culture[0].name}` : ''}`]);
   else if (parts.culture < 20) bad.push([culture, parts.culture ? 'Only one place for culture within 2 km' : 'No library, museum, theatre or cinema within 2 km']);
+
+  const loud = place.noise[0]; // the loudest one is first
+  if (parts.noise === null) bad.push([quiet, 'No data about noise']);
+  else if (!loud) good.push([quiet, 'Quiet: less than 55 dB(A) from main roads and railways']);
+  else bad.push([quiet, `${loud.kind === 'road' ? 'Main road' : 'Railway'}: ${noiseText(loud.level)}`]);
 
   const cost = zone && calculate(finance, values, zone.value, zone.state);
   if (cost && cost.budget > 0) (cost.missing ? bad : good).push([50, cost.missing ? `Your plan costs ${money(cost.total)} here, ${money(cost.missing)} is missing` : `Your plan costs ${money(cost.total)} here and fits your budget`]);
