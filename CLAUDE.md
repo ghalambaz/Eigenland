@@ -83,7 +83,9 @@ On 30 Dec 2026 the same method gave good times with the real timetable, for exam
 `/api/road`: car, bicycle and walking on real roads, asked live from routing.openstreetmap.de (FOSSGIS). Its
 rules: one request per second (`turn` in `roads.go`), show the source and a link to "fix the map". No traffic jams.
 `/api/search`: places by name. `cell`: squares with an area score for states without land values.
-UI for all of this: not built yet.
+UI: `mapLayers.ts` (lines, places, chosen way), `Directions.tsx`, `GetThere.tsx` (own places, `places` and
+`nearCount` in the user settings), `SearchBox.tsx`. Not tested yet with the real collectors and the real route service
+in the running app.
 
 Languages: every UI text goes through `t('English text', {vars})` in `web/src/lib/i18n.ts`; the English text is
 the key in `fa.ts`. A new text needs a Farsi line there. Numbers: `num`, `raw`, `money`; dates: `date`. Saved
@@ -91,7 +93,8 @@ values stay English. In CSS use logical properties (`margin-inline-start`), beca
 The language is `language` in the settings of each user. Font: `web/src/fonts/Vazirmatn.woff2` (OFL).
 
 Do this first:
-0. After `make start`: noise-road and noise-rail must end with "ok" (`make status`). Click a place in
+0. After `make start`: hvv and osm run again (lines, timetable, gas stations). Compare one trip with hvv.de.
+   Look at line names and place names on the real street map. noise-road and noise-rail must end with "ok" (`make status`). Click a place in
    Sasel and compare plan, groundwater and prices with geoportal-hamburg.de.
 1. Check with `make status` that hvv, osm and flood ended with "ok", and compare one place
    with hvv.de and one flood area with the official map.

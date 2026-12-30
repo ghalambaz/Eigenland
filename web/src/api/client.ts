@@ -19,8 +19,9 @@ export interface Zone {
   id: string; source: string; state: string; name: string | null; municipality: string | null; value: number;
   kind: 'house' | 'flat' | 'other'; use: string | null; plotSize: number | null; refDate: string | null; priceScore: number | null;
 }
-export type PlaceKind = 'station' | 'bus' | 'supermarket' | 'kindergarten' | 'school' | 'culture';
-export interface Near { name: string | null; distance: number; modes: string | null; lines: string | null; perHour: number | null }
+export type PlaceKind = 'station' | 'bus' | 'supermarket' | 'kindergarten' | 'school' | 'culture' | 'fuel';
+export interface Near { name: string | null; distance: number; walk: number; // walk = minutes, an estimate
+  modes: string | null; lines: string | null; perHour: number | null }
 export interface Place {
   inside: boolean; district: { id: string; name: string; state: string } | null; zones: Zone[];
   score: Omit<Parts, 'price'>;
@@ -54,7 +55,20 @@ export const logout = () => call<void>('/api/logout', 'POST');
 export const saveSettings = (settings: object) => call<void>('/api/settings', 'PUT', settings);
 export const getState = () => call<AppState>('/api/state');
 export const getDistricts = (version: string) => call<Districts>(`/api/districts?v=${encodeURIComponent(version)}`);
-export const getPlace = (lng: number, lat: number) => call<Place>(`/api/at?lng=${lng}&lat=${lat}`);
+export const getPlace = (lng: number, lat: number, near?: number) => call<Place>(`/api/at?lng=${lng}&lat=${lat}${near ? `&near=${near}` : ''}`);
+
+// Ways: by public transport (own server), by car, bicycle and on foot (outside service).
+export interface Spot { lng: number; lat: number }
+export interface Leg { line: string; mode: string; from: string; to: string; depart: string; arrive: string; minutes: number; path: [number, number][] } // line '' = walk
+export interface Trip { minutes: number; depart: string; arrive: string; changes: number; choices: number; legs: Leg[] }
+export interface Travel { day: string; answers: { metres: number; walk: number; trip: Trip | null }[] } // day '' = no timetable yet
+export type RoadMode = 'car' | 'bike' | 'foot';
+export interface Road { status: 'ok' | 'none' | 'failed'; minutes: number; metres: number; path: [number, number][] }
+export interface Result { name: string; kind: PlaceKind | 'area'; near: string | null; lng: number; lat: number }
+const spot = ({ lng, lat }: Spot) => ({ lng, lat }); // the server accepts no other fields
+export const getTravel = (from: Spot, targets: Spot[], signal: AbortSignal) => call<Travel>('/api/travel', 'POST', { from: spot(from), targets: targets.map(spot) }, signal);
+export const getRoad = (mode: RoadMode, from: Spot, targets: Spot[], signal: AbortSignal) => call<Road[]>('/api/road', 'POST', { mode, from: spot(from), targets: targets.map(spot) }, signal);
+export const searchPlaces = (text: string, signal: AbortSignal) => call<Result[]>(`/api/search?q=${encodeURIComponent(text)}`, 'GET', undefined, signal);
 export const getGround = (lng: number, lat: number, signal: AbortSignal) => call<Ground>(`/api/ground?lng=${lng}&lat=${lat}`, 'GET', undefined, signal);
 export const getHistory = (lng: number, lat: number, signal: AbortSignal) => call<History>(`/api/history?lng=${lng}&lat=${lat}`, 'GET', undefined, signal);
 export const saveArea = (area: { label: string; districts?: string[]; line?: [number, number][]; add?: boolean }) => call<AppState>('/api/admin/area', 'PUT', area);

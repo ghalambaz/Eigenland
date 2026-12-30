@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BookOpen, Building2, LogOut, NotebookPen, Map as MapIcon, MapPin, MessageCircle, Settings, Shield } from 'lucide-react';
 import { getBook, getDistricts, getLogin, getState, logout, saveSettings, type AppState, type Book, type Districts, type Login, type Message } from './api/client';
 import LoginPage from './components/LoginPage';
@@ -87,14 +87,16 @@ function Home({ login, me, onLogin, onLogout }: { login: Login; me: NonNullable<
   const version = state?.version;
   useEffect(() => { if (version) getDistricts(version).then(setDistricts).catch(e => setError(e.message)); }, [version]);
 
-  // Save the new language at once. Other values that are not saved stay only in the draft.
-  // In the first setup nothing is saved yet: the language is saved at the end of it.
-  const changeLanguage = (language: Language) => {
-    const next = { ...saved, language };
+  // Save the language and the own places at once. Other values that are not saved stay only
+  // in the draft. In the first setup nothing is saved yet: it is saved at the end of it.
+  const saving = useRef(Promise.resolve()); // one save after the other, so the last one wins
+  const keep = (part: Partial<Finance>) => {
+    const next = { ...saved, ...part };
     setSaved(next); setError('');
-    if (draft) setDraft({ ...draft, language });
-    if (stored) saveSettings(next).catch(e => setError((e as Error).message));
+    if (draft) setDraft({ ...draft, ...part });
+    if (stored) saving.current = saving.current.then(() => saveSettings(next)).catch(e => setError((e as Error).message));
   };
+  const changeLanguage = (language: Language) => keep({ language });
 
   const values = { ...DEFAULT_VALUES, ...state?.values }, finance = draft ?? saved;
   if (wizard) return <Wizard initial={saved} values={values} onLanguage={changeLanguage} onDone={f => { save({ ...f, language: saved.language }).then(() => setWizard(false)).catch(e => setError((e as Error).message)); }} error={error} />;
@@ -113,7 +115,7 @@ function Home({ login, me, onLogin, onLogout }: { login: Login; me: NonNullable<
           : <AskPage {...library} talk={talk} onTalk={setTalk} draft={question} onDraft={setQuestion} onOpen={id => { setChapter(id); setPage('Book'); }} />
         : !state ? <div className="empty">{t('Loading ...')}</div>
         : page === 'Admin' && me.admin ? !districts ? <div className="empty">{t('Loading ...')}</div> : <AdminPage login={login} onLogin={onLogin} state={state} districts={districts} values={values} onState={load} />
-        : <MapPage state={state} districts={districts} {...settings} view={view} onPlot={(point, id) => { setChosen({ point, id }); setPage('Plots'); }} />}
+        : <MapPage state={state} districts={districts} {...settings} view={view} onKeep={keep} onPlot={(point, id) => { setChosen({ point, id }); setPage('Plots'); }} />}
     </main>
     <div className="mobile-bottom">{buttons}</div>
   </div>;

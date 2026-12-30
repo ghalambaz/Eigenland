@@ -27,7 +27,17 @@ export interface Finance {
   workshopTools: number; // € for foundation, power and machines of the workshop
   offer: Offer;
   language: Language; // the language of the screens, saved for each user
+  places: SavedPlace[]; // "How do I get there?": the own places of the user, at most 10
+  nearCount: number; // how many near places of each kind the panel shows, 1 to 10
 }
+
+export interface SavedPlace { name: string; lng: number; lat: number } // name '' = a point on the map
+// Unchanged names of these places are translated on the screen.
+export const DEFAULT_PLACES: SavedPlace[] = [
+  { name: 'City center (Rathaus)', lat: 53.55049, lng: 9.99472 },
+  { name: 'Central station (Hamburg Hbf)', lat: 53.55249, lng: 10.00694 },
+  { name: 'Airport', lat: 53.63249, lng: 10.0067 },
+];
 
 export interface Values {
   interest: number; repayment: number; maxPaymentPercent: number;
@@ -59,7 +69,7 @@ export const DEFAULT_FINANCE: Finance = {
   ],
   loanFamilies: 1, estimated: false,
   houses: 2, attached: true, houseSize: 130, plotSize: 350, basement: false, garage: false, flatRoof: false,
-  language: 'en',
+  language: 'en', places: DEFAULT_PLACES, nearCount: 5,
   heatPump: false, solar: false, workshop: false, workshopTools: 0, weights: [30, 30, 15, 10, 15],
   offer: { on: false, total: 0, old: false, government: null, interest: null, governmentInterest: null, repayment: null, freeMonths: null },
 };

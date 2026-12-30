@@ -6,6 +6,7 @@ import { firstLabel, loadBasemap, mapLabels } from '../lib/basemap';
 import { areaName, language, raw, t } from '../lib/i18n';
 import { areaColor } from '../lib/score';
 import { addDrawing, showDrawing } from '../lib/draw';
+import { addTravelLayers, filterPlaces, linesOf, PLACE_LAYERS, showLines, showRoute, type Part } from '../lib/mapLayers';
 import type { Point } from '../lib/shape';
 import type { Marker, Tool } from './Advisor';
 
@@ -21,7 +22,8 @@ const NO_DATA = '#aab2ad';
 
 const tilesOf = (version: string) => [`${location.origin}/api/tiles/{z}/{x}/{y}?v=${encodeURIComponent(version)}`];
 
-export default function MapView({ state, districts, finance, values, color, plots, point, center, selected, onPick, tool, line, onLine, markers, onMarker, fit }: {
+export default function MapView({ state, districts, finance, values, color, plots, point, center, selected, onPick, tool, line, onLine, markers, onMarker, fit, lines, hidden, route, ends }: {
+  lines: boolean; hidden: string[]; route: Part[]; ends: ([number, number] | null)[]; // ends = A and B of the directions
   tool: Tool; line: Point[]; onLine: (line: Point[]) => void; markers: Marker[]; onMarker: (text: string) => void; fit: Point[] | null; // for the advisor
   color: 'price' | 'area'; plots: [number, number][]; point: [number, number] | null; center: [number, number] | null; // center = show this place at the start
   state: AppState; districts: Districts | null; finance: Finance; values: Values; selected: string | null; onPick: (lng: number, lat: number) => void;
@@ -41,8 +43,13 @@ export default function MapView({ state, districts, finance, values, color, plot
       const m = made = new maplibregl.Map({ container: box.current, style, ...(center ? { center, zoom: 14 } : { bounds: start.current.area.bounds, fitBoundsOptions: { padding: 25 } }), maxBounds: [-25, 38, 45, 64], attributionControl: false });
       m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
       m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: ['Borders © EuroGeographics', ...start.current.sources.filter(s => s.inArea).map(s => s.attribution)] }));
+      // There are many sources: start with the box closed. The (i) button opens it.
+      const closeSources = () => { const sources = m.getContainer().querySelector('.maplibregl-ctrl-attrib'); sources?.classList.remove('maplibregl-compact-show'); sources?.removeAttribute('open'); };
+      closeSources();
+      m.once('idle', closeSources);
       // Do not wait for "load": it comes only after all streets are drawn.
       m.once('style.load', () => {
+        closeSources();
         const below = firstLabel(m);
         const none = { type: 'FeatureCollection' as const, features: [] };
         m.addSource('districts', { type: 'geojson', data: none });
@@ -51,15 +58,24 @@ export default function MapView({ state, districts, finance, values, color, plot
         // Far away: one color per district. Close: one color per zone.
         m.addLayer({ id: 'outside', type: 'fill', source: 'districts', filter: ['!', ['get', 'active']], paint: { 'fill-color': '#7d8781', 'fill-opacity': .22 } }, below);
         m.addLayer({ id: 'district-fill', type: 'fill', source: 'districts', maxzoom: 8, filter: ['get', 'active'], paint: { 'fill-opacity': .55 } }, below);
+        // Squares without price, for states that give no land values to apps.
+        m.addLayer({ id: 'cell-fill', type: 'fill', source: 'zones', 'source-layer': 'cells', minzoom: 8, layout: { visibility: 'none' }, paint: { 'fill-opacity': .55, 'fill-antialias': false } }, below);
         m.addLayer({ id: 'zone-fill', type: 'fill', source: 'zones', 'source-layer': 'zones', minzoom: 8, paint: { 'fill-opacity': .55 } }, below);
         m.addLayer({ id: 'zone-line', type: 'line', source: 'zones', 'source-layer': 'zones', minzoom: 11, paint: { 'line-color': '#fff', 'line-width': 1 } }, below);
         m.addLayer({ id: 'district-line', type: 'line', source: 'districts', paint: { 'line-color': '#fff', 'line-width': .8 } }, below);
         m.addLayer({ id: 'area-line', type: 'line', source: 'area', paint: { 'line-color': '#27745b', 'line-width': 2.5 } }, below);
         m.addLayer({ id: 'zone-selected', type: 'line', source: 'zones', 'source-layer': 'zones', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': '#24302c', 'line-width': 3 } });
+        addTravelLayers(m, start.current.version, below);
         m.addSource('dots', { type: 'geojson', data: none });
         m.addLayer({ id: 'dots', type: 'circle', source: 'dots', paint: { 'circle-radius': ['case', ['get', 'plot'], 7, 5], 'circle-color': ['case', ['get', 'plot'], '#24302c', '#fff'], 'circle-stroke-color': ['case', ['get', 'plot'], '#fff', '#24302c'], 'circle-stroke-width': 2.5 } });
         addDrawing(m, '#24302c', { active: () => draw.current.tool === 'line', get: () => draw.current.line, set: next => { draw.current.line = next; draw.current.onLine(next); } });
-        m.on('click', e => { if (draw.current.tool !== 'line') pick.current(e.lngLat.lng, e.lngLat.lat); });
+        m.on('click', e => {
+          if (draw.current.tool === 'line') return;
+          // A click on a place takes exactly the point of this place.
+          const place = m.queryRenderedFeatures(e.point, { layers: PLACE_LAYERS })[0]?.geometry;
+          const [lng, lat] = place?.type === 'Point' ? place.coordinates : [e.lngLat.lng, e.lngLat.lat];
+          pick.current(lng, lat);
+        });
         m.getCanvas().style.cursor = 'pointer';
         setMap(m);
       });
@@ -75,11 +91,14 @@ export default function MapView({ state, districts, finance, values, color, plot
     if (!map || shown.current === state.version) return;
     shown.current = state.version;
     (map.getSource('zones') as VectorTileSource).setTiles(tilesOf(state.version));
+    (map.getSource('lines') as VectorTileSource).setTiles(linesOf(state.version));
   }, [map, state.version]);
   useEffect(() => {
     if (!map) return;
     const priceColor = scoreColor(finance, values);
     map.setPaintProperty('zone-fill', 'fill-color', color === 'price' ? priceColor : areaColor(finance.weights, NO_DATA));
+    map.setLayoutProperty('cell-fill', 'visibility', color === 'area' ? 'visible' : 'none');
+    map.setPaintProperty('cell-fill', 'fill-color', areaColor(finance.weights, NO_DATA));
     map.setPaintProperty('district-fill', 'fill-color', ['case', ['==', ['get', 'value'], null], NO_DATA, color === 'price' ? priceColor : NO_DATA]);
   }, [map, finance, values, color]);
   // Black dots = plots of the users, white dot = the place you clicked.
@@ -109,6 +128,35 @@ export default function MapView({ state, districts, finance, values, color, plot
     if (fit.length === 1) map.easeTo({ center: fit[0], zoom: Math.max(map.getZoom(), 13), offset: [0, -covered / 2] });
     else map.fitBounds(fit.reduce((b, p) => b.extend(p), new maplibregl.LngLatBounds()), { padding: { top: 70, left: 45, right: 60, bottom: covered || 70 }, maxZoom: 14 }); // b = bounds
   }, [map, fit]);
+  useEffect(() => { if (map) filterPlaces(map, hidden); }, [map, hidden]);
+  useEffect(() => {
+    if (!map) return;
+    showLines(map, lines, route);
+    showRoute(map, route);
+    // The official colors are known when the lines are loaded.
+    const again = () => showRoute(map, route);
+    if (route.some(part => part.line)) map.once('idle', again);
+    return () => { map.off('idle', again); };
+  }, [map, lines, route]);
+  // A and B of the directions.
+  useEffect(() => {
+    if (!map) return;
+    const made = ends.flatMap((at, i) => {
+      if (!at) return [];
+      const element = document.createElement('div');
+      element.className = 'map-number end'; element.textContent = 'AB'[i];
+      return [new maplibregl.Marker({ element }).setLngLat(at).addTo(map)];
+    });
+    return () => made.forEach(m => m.remove());
+  }, [map, ends]);
+  // Show the whole way. With only A or only B: move there if it is not on the screen.
+  useEffect(() => {
+    if (!map) return;
+    const points = [...ends.flatMap(at => at ? [at] : []), ...route.flatMap(part => part.path)];
+    const covered = innerWidth <= 720 ? map.getContainer().clientHeight * .6 : 0;
+    if (ends[0] && ends[1]) map.fitBounds(points.reduce((b, p) => b.extend(p), new maplibregl.LngLatBounds()), { padding: covered ? { top: 150, left: 35, right: 55, bottom: covered } : { top: 120, left: 190, right: 190, bottom: 150 }, maxZoom: 14 }); // b = bounds. Room for buttons and legend.
+    else if (points.length && !map.getBounds().contains(points[0])) map.easeTo({ center: points[0], offset: [0, -covered / 2] });
+  }, [map, ends, route]);
   useEffect(() => { map?.setFilter('zone-selected', ['==', ['get', 'id'], selected ?? '']); }, [map, selected]);
 
   return <div ref={box} className="map-canvas" dir="ltr" aria-label={t('Map of {area}', { area: areaName(state.area.label) })} />;

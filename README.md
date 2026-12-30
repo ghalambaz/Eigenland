@@ -42,6 +42,10 @@ Delete everything, also the data: `docker compose down -v`.
 - Area score with own weights: land price, transport, supermarkets, culture, quiet
 - Advisor on the map: ranks the best places for your priorities, in the whole area or inside your
   own line, or compares up to 5 points, and says why
+- Map: public transport lines, and when you zoom in stations, stops, supermarkets, schools,
+  kindergartens, culture and gas stations
+- Directions between two places by public transport (hvv timetable), car, bicycle or on foot, and
+  travel times from any point to your own places
 - Plots for sale with votes, price check, flood warning and own total cost
 - Companies (builders and banks) and notes, shared by all users
 - Users: everybody can add a name and a password (4 to 6 characters) on the first page. The
