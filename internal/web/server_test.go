@@ -184,6 +184,10 @@ func TestAPI(t *testing.T) {
 	call("POST", "/api/login", `{"name":"علی رضا","password":"new1"}`, 200)
 	call("POST", "/api/login", `{"name":"علی رضا","password":"new2"}`, 403)
 	cookie = admin
+	call("POST", "/api/advice", `{"weights":[0,0,0,0]}`, 400)
+	if got := call("POST", "/api/advice", `{"weights":[35,35,20,10],"line":[],"maxValues":{},"avoidFlood":true}`, 200); got["places"] == nil {
+		t.Fatal(got)
+	}
 	call("POST", "/api/logout", "", 204)
 	cookie = admin // an old cookie is worthless after the logout
 	call("PUT", "/api/admin/values", `{}`, 401)
@@ -195,6 +199,8 @@ func TestAPI(t *testing.T) {
 	if w.Code != http.StatusForbidden {
 		t.Fatal("another website could change data:", w.Code)
 	}
+	call("POST", "/api/advice", `{"weights":[1,1,1,1]}`, 401)
+	testAdvice(t, conn)
 }
 
 // Companies, notes and admin rights. At the start the cookie belongs to the admin.

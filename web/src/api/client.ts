@@ -80,3 +80,7 @@ export interface Book { checked: string; parts: { title: Title; chapters: Chapte
 export const getBook = () => call<{ book: Book; ai: boolean }>('/api/book');
 export interface Message { role: 'user' | 'assistant'; content: string }
 export const ask = (messages: Message[]) => call<{ answer: string }>('/api/ask', 'POST', { messages }).then(r => r.answer);
+
+export interface AdvicePlace { lng: number; lat: number; score: number; place: Place }
+export interface Advice { checked: number; median: number | null; places: AdvicePlace[]; noPrice: AdvicePlace[] }
+export const getAdvice = (question: { line: [number, number][]; weights: number[]; maxValues: Record<string, number>; avoidFlood: boolean }) => call<Advice>('/api/advice', 'POST', question);

@@ -37,6 +37,8 @@ Delete everything, also the data: `docker compose down -v`.
 - Collectors: land values (Hamburg, Niedersachsen), public transport (hvv), supermarkets,
   schools and culture (OpenStreetMap), flood risk (Hamburg, Niedersachsen)
 - Area score with own weights: land price, transport, supermarkets, culture
+- Advisor on the map: ranks the best places for your priorities, in the whole area or inside your
+  own line, or compares up to 5 points, and says why
 - Plots for sale with votes, price check, flood warning and own total cost
 - Companies (builders and banks) and notes, shared by all users
 - Users: everybody can add a name and a password (4 to 6 characters) on the first page. The

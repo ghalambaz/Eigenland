@@ -58,6 +58,7 @@ func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.F
 	mux.HandleFunc("POST /api/notes", s.needs(false, s.saveNote))
 	mux.HandleFunc("PUT /api/notes/{id}", s.needs(false, s.saveNote))
 	mux.HandleFunc("DELETE /api/notes/{id}", s.needs(false, s.deleteNote))
+	mux.HandleFunc("POST /api/advice", s.needs(false, s.advice))
 	mux.HandleFunc("GET /api/book", s.needs(false, s.readBook))
 	mux.HandleFunc("POST /api/ask", s.needs(false, s.ask))
 	// No login here: "make collect" uses it, and it only starts a download.
@@ -241,31 +242,34 @@ func (s *Server) at(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, "lng and lat must be numbers", nil)
 		return
 	}
-	s.queryJSON(w, r, `
-		WITH p AS (SELECT ST_SetSRID(ST_MakePoint($1, $2), 4326) AS pt),
-		here AS (
-			SELECT z.* FROM zone z, p WHERE ST_Intersects(z.geom, p.pt)
-			ORDER BY z.kind = 'house' DESC, z.kind = 'flat' DESC, ST_Area(z.geom), z.ext_id)
-		SELECT json_build_object(
-			'inside', EXISTS (SELECT 1 FROM collection_area a, p WHERE ST_Intersects(a.geom, p.pt)),
-			'district', (SELECT json_build_object('id', d.id, 'name', d.name, 'state', d.state)
-			             FROM district d, p WHERE ST_Intersects(d.geom, p.pt) LIMIT 1),
-			'zones', coalesce((SELECT json_agg(json_build_object(
-				'id', source || '/' || ext_id, 'source', source, 'state', state, 'name', name,
-				'municipality', municipality, 'value', value, 'kind', kind, 'use', use_text,
-				'plotSize', plot_size, 'refDate', ref_date, 'priceScore', s_price)) FROM here), '[]'::json),
-			'score', (SELECT json_build_object('transport', s.transport, 'shops', s.shops, 'culture', s.culture) FROM p, area_score(p.pt) s),
-			-- Distances are straight lines in metres. "near" = the 3 nearest of each kind within 5 km.
-			'near', coalesce((SELECT json_object_agg(kind, list) FROM (
-				SELECT kind, json_agg(json_build_object('name', name, 'distance', round(distance), 'modes', modes,
-				       'lines', lines, 'perHour', round(per_hour, 1)) ORDER BY distance) AS list
-				FROM (SELECT *, row_number() OVER (PARTITION BY kind ORDER BY distance) AS place FROM (
-					SELECT l.*, ST_Distance(l.geom::geography, p.pt::geography) AS distance
-					FROM place l, p WHERE l.geom && ST_Expand(p.pt, 0.08, 0.046)) d WHERE distance <= 5000) n
-				WHERE place <= 3 GROUP BY kind) k), '{}'::json),
-			'flood', coalesce((SELECT json_agg(json_build_object('kind', kind, 'name', name)) FROM (
-				SELECT DISTINCT f.kind, f.name FROM flood f, p WHERE ST_Intersects(f.geom, p.pt)) f), '[]'::json))`, lng, lat)
+	s.queryJSON(w, r, placeSQL, lng, lat)
 }
+
+// placeSQL builds everything the app knows about one point ($1 = lng, $2 = lat).
+const placeSQL = `
+	WITH p AS (SELECT ST_SetSRID(ST_MakePoint($1, $2), 4326) AS pt),
+	here AS (
+		SELECT z.* FROM zone z, p WHERE ST_Intersects(z.geom, p.pt)
+		ORDER BY z.kind = 'house' DESC, z.kind = 'flat' DESC, ST_Area(z.geom), z.ext_id)
+	SELECT json_build_object(
+		'inside', EXISTS (SELECT 1 FROM collection_area a, p WHERE ST_Intersects(a.geom, p.pt)),
+		'district', (SELECT json_build_object('id', d.id, 'name', d.name, 'state', d.state)
+		             FROM district d, p WHERE ST_Intersects(d.geom, p.pt) LIMIT 1),
+		'zones', coalesce((SELECT json_agg(json_build_object(
+			'id', source || '/' || ext_id, 'source', source, 'state', state, 'name', name,
+			'municipality', municipality, 'value', value, 'kind', kind, 'use', use_text,
+			'plotSize', plot_size, 'refDate', ref_date, 'priceScore', s_price)) FROM here), '[]'::json),
+		'score', (SELECT json_build_object('transport', s.transport, 'shops', s.shops, 'culture', s.culture) FROM p, area_score(p.pt) s),
+		-- Distances are straight lines in metres. "near" = the 3 nearest of each kind within 5 km.
+		'near', coalesce((SELECT json_object_agg(kind, list) FROM (
+			SELECT kind, json_agg(json_build_object('name', name, 'distance', round(distance), 'modes', modes,
+			       'lines', lines, 'perHour', round(per_hour, 1)) ORDER BY distance) AS list
+			FROM (SELECT *, row_number() OVER (PARTITION BY kind ORDER BY distance) AS place FROM (
+				SELECT l.*, ST_Distance(l.geom::geography, p.pt::geography) AS distance
+				FROM place l, p WHERE l.geom && ST_Expand(p.pt, 0.08, 0.046)) d WHERE distance <= 5000) n
+			WHERE place <= 3 GROUP BY kind) k), '{}'::json),
+		'flood', coalesce((SELECT json_agg(json_build_object('kind', kind, 'name', name)) FROM (
+			SELECT DISTINCT f.kind, f.name FROM flood f, p WHERE ST_Intersects(f.geom, p.pt)) f), '[]'::json))`
 
 // mapFormat is a part of the data version. Change it when the content of
 // tiles or districts changes, so no browser uses old saved ones.

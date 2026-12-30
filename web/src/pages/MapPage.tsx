@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, Compass, SlidersHorizontal } from 'lucide-react';
 import MapView from '../components/MapView';
+import Advisor, { type Marker, type Tool } from '../components/Advisor';
 import AreaScore from '../components/AreaScore';
 import NearBy from '../components/NearBy';
 import SettingsPanel from '../components/SettingsPanel';
@@ -9,6 +10,7 @@ import Term from '../components/Term';
 import { getPlace, getPlots, type AppState, type Districts, type Place } from '../api/client';
 import { calculate, feePercent, money, type Finance, type Values } from '../lib/calc';
 import { scoreText, type Parts } from '../lib/score';
+import type { Point } from '../lib/shape';
 
 const day = (text: string | null) => text ? new Date(text).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'unknown date';
 
@@ -21,10 +23,17 @@ export default function MapPage(props: {
 }) {
   const { state, districts, finance, values } = props;
   const [point, setPoint] = useState<[number, number] | null>(props.view.point), [place, setPlace] = useState<Place | null>(null);
-  const [panel, setPanel] = useState<'area' | 'settings'>('area'), [open, setOpen] = useState(false), [error, setError] = useState('');
+  const [panel, setPanel] = useState<'area' | 'settings' | 'advisor'>('area'), [open, setOpen] = useState(false), [error, setError] = useState('');
   const [color, setColor] = useState<'price' | 'area'>('price');
   const [plots, setPlots] = useState<[number, number][]>([]);
   useEffect(() => { getPlots().then(all => setPlots(all.flatMap(p => p.lng !== null && p.lat !== null ? [[p.lng, p.lat] as [number, number]] : []))).catch(e => setError((e as Error).message)); }, []);
+  // The advisor stays in memory while you look at the details of a place.
+  const [advisor, setAdvisor] = useState(false), [tool, setTool] = useState<Tool>('none');
+  const [line, setLine] = useState<Point[]>([]), [points, setPoints] = useState<Point[]>([]);
+  const [markers, setMarkers] = useState<Marker[]>([]), [picked, setPicked] = useState<{ text: string } | null>(null), [fit, setFit] = useState<Point[] | null>(null);
+  const openAdvisor = () => { setAdvisor(true); setPanel('advisor'); setOpen(true); setPoint(null); setPlace(null); setColor('area'); };
+  const closeAdvisor = () => { setAdvisor(false); setTool('none'); setLine([]); setPoints([]); setMarkers([]); setPanel('area'); };
+  const showPlace = (lng: number, lat: number) => { setPoint([lng, lat]); setPanel('area'); setOpen(true); };
   const latest = useRef(0);
   useEffect(() => {
     if (!point) return;
@@ -41,14 +50,21 @@ export default function MapPage(props: {
 
   return <div className="content full"><div className="map-layout">
     <div className="map-card">
-      <MapView state={state} districts={districts} finance={finance} values={values} color={color} plots={plots} point={point} center={props.view.point} selected={zone?.id ?? null} onPick={(lng, lat) => { setPoint([lng, lat]); setPanel('area'); setOpen(true); }} />
+      <MapView state={state} districts={districts} finance={finance} values={values} color={color} plots={plots} point={point} center={props.view.point} selected={zone?.id ?? null} onPick={(lng, lat) => { if (tool !== 'points') showPlace(lng, lat); else if (panel === 'advisor' && points.length < 5) setPoints([...points, [lng, lat]]); else if (panel !== 'advisor') showPlace(lng, lat); }}
+        tool={panel === 'advisor' ? tool : 'none'} line={line} onLine={setLine} markers={markers} onMarker={text => { setPicked({ text }); setPanel('advisor'); setOpen(true); }} fit={fit} />
       <div className="map-toolbar">{(['price', 'area'] as const).map(c => <button key={c} className={color === c ? 'active' : ''} aria-pressed={color === c} onClick={() => setColor(c)}>{c === 'price' ? 'Price score' : 'Area score'}</button>)}</div>
+      {!advisor && <button className="map-advisor" onClick={openAdvisor}><Compass size={19} /><span>Advisor</span></button>}
       <div className="map-legend"><b>{color === 'price' ? 'Price score: can you pay it?' : 'Area score: is it a good place?'}</b><div className="legend-bar" /><div className="row" style={{ justifyContent: 'space-between', width: 150 }}>{(color === 'price' ? ['≤50', '75', '100'] : ['≤20', '50', '≥80']).map(t => <span key={t}>{t}</span>)}</div><div style={{ marginTop: 6 }}>Gray = outside the area</div></div>
     </div>
-    {panel === 'settings' ? <SettingsPanel {...props} onClose={() => setPanel('area')} /> : <div className={`panel map-panel ${open ? 'open' : ''}`}>
+    {advisor && <div className={`panel map-panel ${open ? 'open' : ''}`} style={panel === 'advisor' ? undefined : { display: 'none' }}>
+      <button className="panel-pull" onClick={() => setOpen(!open)} aria-label={open ? 'Make the panel small' : 'Open the panel'} />
+      <Advisor hidden={panel !== 'advisor'} state={state} finance={finance} values={values} testing={props.testing} line={line} points={points} tool={tool} onTool={next => { setTool(next); if (next !== 'none' && innerWidth <= 720) setOpen(false); }} onLine={setLine} onPoints={setPoints}
+        onMarkers={setMarkers} onFit={setFit} picked={picked} onDetails={([lng, lat]) => showPlace(lng, lat)} onWeights={weights => props.onChange({ ...finance, weights })} onSave={props.onSave} onClose={closeAdvisor} /></div>}
+    {panel === 'advisor' ? null : panel === 'settings' ? <SettingsPanel {...props} onClose={() => setPanel('area')} /> : <div className={`panel map-panel ${open ? 'open' : ''}`}>
       <div className="panel-head" onClick={() => setOpen(!open)}><div><div className="eyebrow">{zone ? zone.municipality && zone.name ? `${zone.municipality} · ${zone.state}` : zone.state : place?.district ? `${place.district.name} · ${place.district.state}` : state.area.label}</div>
         <h2>{zone ? zone.name ?? zone.municipality ?? 'Selected zone' : 'Click the map'}</h2></div>
         <button className="btn" onClick={e => { e.stopPropagation(); setPanel('settings'); }}><SlidersHorizontal size={14} />Settings</button></div>
+      {advisor && <button className="btn soft" style={{ marginTop: 12 }} onClick={() => setPanel('advisor')}><ArrowLeft size={14} />Back to the advisor</button>}
       {props.testing && <p className="tag warn">Testing - not saved</p>}
       {error && <p className="tag warn">{error}</p>}
       {props.view.plotId && <p className="note"><b>Click the place of your plot</b>, then click the button.</p>}

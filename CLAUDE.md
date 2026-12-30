@@ -52,6 +52,10 @@ Extras: heat pump, solar, workshop.
 
 Niedersachsen land values: first real run was ok (799 zones, 29 Dec 2026).
 
+Advisor: `advice.go` (search and ranking), `web/src/lib/advice.ts` (reasons in words, only from data),
+`Advisor.tsx`. It uses no AI. States without land values get their own list (no price, not comparable).
+Drawing on a map: `web/src/lib/draw.ts`, shared by the advisor and the Admin page.
+
 Map speed: `/api/state` has a `version`. Tiles and districts are kept by the browser for each
 version (`cacheVersion` in `server.go`). Change `mapFormat` when the content of tiles changes.
 

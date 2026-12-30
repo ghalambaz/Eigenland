@@ -4,6 +4,9 @@ import type { AppState, Districts } from '../api/client';
 import { budgetOf, buildingCost, landFactor, PURCHASE_TAX, type Finance, type Values } from '../lib/calc';
 import { firstLabel, loadBasemap } from '../lib/basemap';
 import { areaColor } from '../lib/score';
+import { addDrawing, showDrawing } from '../lib/draw';
+import type { Point } from '../lib/shape';
+import type { Marker, Tool } from './Advisor';
 
 // The same formula as calculate(), but as a map expression: budget / total × 100.
 function scoreColor(finance: Finance, values: Values): ExpressionSpecification {
@@ -17,12 +20,16 @@ const NO_DATA = '#aab2ad';
 
 const tilesOf = (version: string) => [`${location.origin}/api/tiles/{z}/{x}/{y}?v=${encodeURIComponent(version)}`];
 
-export default function MapView({ state, districts, finance, values, color, plots, point, center, selected, onPick }: {
+export default function MapView({ state, districts, finance, values, color, plots, point, center, selected, onPick, tool, line, onLine, markers, onMarker, fit }: {
+  tool: Tool; line: Point[]; onLine: (line: Point[]) => void; markers: Marker[]; onMarker: (text: string) => void; fit: Point[] | null; // for the advisor
   color: 'price' | 'area'; plots: [number, number][]; point: [number, number] | null; center: [number, number] | null; // center = show this place at the start
   state: AppState; districts: Districts | null; finance: Finance; values: Values; selected: string | null; onPick: (lng: number, lat: number) => void;
 }) {
   const box = useRef<HTMLDivElement>(null), pick = useRef(onPick);
   pick.current = onPick;
+  // The map events always see the newest values through these.
+  const draw = useRef({ tool, line, onLine });
+  draw.current = { tool, line, onLine };
   const [map, setMap] = useState<MLMap | null>(null);
   const start = useRef(state);
 
@@ -50,7 +57,8 @@ export default function MapView({ state, districts, finance, values, color, plot
         m.addLayer({ id: 'zone-selected', type: 'line', source: 'zones', 'source-layer': 'zones', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': '#24302c', 'line-width': 3 } });
         m.addSource('dots', { type: 'geojson', data: none });
         m.addLayer({ id: 'dots', type: 'circle', source: 'dots', paint: { 'circle-radius': ['case', ['get', 'plot'], 7, 5], 'circle-color': ['case', ['get', 'plot'], '#24302c', '#fff'], 'circle-stroke-color': ['case', ['get', 'plot'], '#fff', '#24302c'], 'circle-stroke-width': 2.5 } });
-        m.on('click', e => pick.current(e.lngLat.lng, e.lngLat.lat));
+        addDrawing(m, '#24302c', { active: () => draw.current.tool === 'line', get: () => draw.current.line, set: next => { draw.current.line = next; draw.current.onLine(next); } });
+        m.on('click', e => { if (draw.current.tool !== 'line') pick.current(e.lngLat.lng, e.lngLat.lat); });
         m.getCanvas().style.cursor = 'pointer';
         setMap(m);
       });
@@ -78,6 +86,27 @@ export default function MapView({ state, districts, finance, values, color, plot
     const dot = (coordinates: [number, number], plot: boolean) => ({ type: 'Feature' as const, properties: { plot }, geometry: { type: 'Point' as const, coordinates } });
     (map?.getSource('dots') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: [...plots.map(p => dot(p, true)), ...(point ? [dot(point, false)] : [])] });
   }, [map, plots, point]);
+  useEffect(() => { if (map) showDrawing(map, line); }, [map, line]);
+  useEffect(() => { if (map) map.getCanvas().style.cursor = tool === 'none' ? 'pointer' : 'crosshair'; }, [map, tool]);
+  const mark = useRef(onMarker);
+  mark.current = onMarker;
+  useEffect(() => {
+    if (!map) return;
+    const made = markers.map(({ lng, lat, text, plain, active }) => {
+      const element = document.createElement('button');
+      element.className = `map-number ${plain ? 'plain' : ''} ${active ? 'active' : ''}`; element.textContent = text; element.ariaLabel = `Place ${text}`;
+      element.onclick = e => { e.stopPropagation(); mark.current(text); };
+      return new maplibregl.Marker({ element }).setLngLat([lng, lat]).addTo(map);
+    });
+    return () => made.forEach(m => m.remove());
+  }, [map, markers]);
+  useEffect(() => {
+    if (!map || !fit?.length) return;
+    // On a phone, the open panel covers the lower part of the map.
+    const covered = innerWidth <= 720 ? map.getContainer().clientHeight * .6 : 0;
+    if (fit.length === 1) map.easeTo({ center: fit[0], zoom: Math.max(map.getZoom(), 13), offset: [0, -covered / 2] });
+    else map.fitBounds(fit.reduce((b, p) => b.extend(p), new maplibregl.LngLatBounds()), { padding: { top: 70, left: 45, right: 60, bottom: covered || 70 }, maxZoom: 14 }); // b = bounds
+  }, [map, fit]);
   useEffect(() => { map?.setFilter('zone-selected', ['==', ['get', 'id'], selected ?? '']); }, [map, selected]);
 
   return <div ref={box} className="map-canvas" aria-label={`Map of ${state.area.label}`} />;

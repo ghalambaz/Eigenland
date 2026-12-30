@@ -9,7 +9,7 @@ export const FLOOD = {
   planned: 'Planned flood area (vorläufig gesichert). The same rules can already count.',
   risk: 'Flood risk area (Risikogebiet). Water can come here in a strong or very rare flood.',
 };
-const far = (metres: number) => metres < 1000 ? `${Math.round(metres / 10) * 10} m` : `${(metres / 1000).toFixed(1)} km`;
+export const far = (metres: number) => metres < 1000 ? `${Math.round(metres / 10) * 10} m` : `${(metres / 1000).toFixed(1)} km`;
 const short = (lines: string) => { const all = lines.split(', '); return all.length > 5 ? `${all.slice(0, 5).join(', ')} +${all.length - 5}` : lines; };
 
 // What is near the clicked place? "No data" and "nothing near" are different answers.
