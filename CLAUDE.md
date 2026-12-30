@@ -90,8 +90,8 @@ Collectors that ran "ok" with the real services on 30 Dec 2026 (hvv 3,697, osm 3
 flood-hamburg 24,198). Values not yet compared with the official maps. flood-niedersachsen: check.
 hvv timetable (`transport.go`), OpenStreetMap places (`places.go`), flood (`flood.go`).
 The field names and file formats were read from the real files on 29 Dec 2026.
-flood-schleswig-holstein: new, from `WFS_UWAT` (legal areas and the storm surge area without dikes). Names,
-number of shapes and pages were checked in the browser on 30 Dec 2026, the collector has not run there yet.
+flood-schleswig-holstein: from `WFS_UWAT` (legal areas and the storm surge area without dikes). "ok" on
+30 Dec 2026 (3,467). Its pages need `SORTBY`, without it shapes come twice and others are missing.
 On "Near this place" the distances are straight lines. 
 
 Noise (`noise.go`): Umweltbundesamt (roads) and Eisenbahn-Bundesamt (railways), maps 2022, table
@@ -125,7 +125,7 @@ Do this first:
 0. After `make start`: hvv and osm run again (lines, timetable, gas stations). Compare one trip with hvv.de.
    Look at line names and place names on the real street map. noise-road and noise-rail must end with "ok" (`make status`). Click a place in
    Sasel and compare plan, groundwater and prices with geoportal-hamburg.de.
-1. Check with `make status` that flood-schleswig-holstein ended with "ok" (new), and compare one place
+1. Compare one place
    with hvv.de and one flood area with the official map.
 2. Book, check again in January 2027: income tax reform (§ 35a: 15% or 20%?), new IFB Hamburg
    rules (the old ones end on 31 Dec 2026), Hamburg green roof details, EU yes to EEG 2027,

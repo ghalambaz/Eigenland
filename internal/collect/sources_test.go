@@ -190,7 +190,11 @@ func TestFloodSquares(t *testing.T) {
 			fmt.Sscan(q.Get("STARTINDEX"), &start)
 			fmt.Sscan(q.Get("COUNT"), &count)
 			for i := start; i < min(start+count, shapes-missing); i++ {
-				item(fmt.Sprint("S", i), 586000+float64(i)*100, 5950000, 80, "")
+				n := i // n = number of the shape in this place of the list
+				if q.Get("SORTBY") == "" && start > 0 && i == start {
+					n = 0 // like the real service: without an order a shape comes twice
+				}
+				item(fmt.Sprint("S", n), 586000+float64(n)*100, 5950000, 80, "")
 			}
 		}
 		fmt.Fprint(w, `</FeatureCollection>`)

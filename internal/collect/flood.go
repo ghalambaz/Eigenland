@@ -106,6 +106,9 @@ func (c *Collector) floodSquares(ctx context.Context, src Source, layer Layer, s
 	const step = 25
 	query := objects(layer.Name, box, [2]string{layer.AreaField + ">", "2000"})
 	query.Set("COUNT", strconv.Itoa(step))
+	// Without an order the service gives some shapes twice and others never
+	// (30 Dec 2026: only 246 of 271 were different).
+	query.Set("SORTBY", "app:objectid")
 	seen := map[string]bool{}
 	for start := 0; ; start += step {
 		query.Set("STARTINDEX", strconv.Itoa(start))
@@ -132,6 +135,7 @@ func (c *Collector) floodSquares(ctx context.Context, src Source, layer Layer, s
 	// Is it complete? The service can also tell how many shapes there are.
 	query.Del("COUNT")
 	query.Del("STARTINDEX")
+	query.Del("SORTBY")
 	query.Set("RESULTTYPE", "hits")
 	page, err := c.client.page(ctx, layer.URL, query)
 	if err != nil {
