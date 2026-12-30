@@ -213,6 +213,13 @@ CREATE TABLE IF NOT EXISTS plot_vote (
     PRIMARY KEY (plot_id, user_id)
 );
 
+-- The changed book, one row for each text file. Empty = the book inside the program.
+CREATE TABLE IF NOT EXISTS book_file (
+    name     text PRIMARY KEY,              -- 01-start.md, words.txt, checked.txt
+    text     text NOT NULL,
+    saved_at timestamptz NOT NULL DEFAULT now()
+);
+
 -- Version 30 Dec 2026: lines, timetable and gas stations are new, so these two
 -- collectors must run again. An old start time makes them due; this happens once.
 DO $$ BEGIN

@@ -26,13 +26,14 @@ type Server struct {
 	ui        fs.FS
 	jobs      context.Context // lives as long as the app, not as one request
 	logins    logins
-	book      *book.Book
+	library   library
 	assistant Assistant
-	askText   string // rules and the whole book for the AI
 }
 
 func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.FS, text *book.Book, ai Assistant) http.Handler {
-	s := &Server{db: db, collector: collector, lookup: collect.NewLookup(db), ui: ui, jobs: jobs, logins: newLogins(), book: text, assistant: ai, askText: askText(text)}
+	s := &Server{db: db, collector: collector, lookup: collect.NewLookup(db), ui: ui, jobs: jobs, logins: newLogins(), assistant: ai}
+	s.library.set(text, nil)
+	s.loadBook(jobs)
 	mux := http.NewServeMux() // mux = multiplexer, the router
 	mux.HandleFunc("GET /health", s.health)
 	mux.HandleFunc("GET /api/districts", s.districts)
@@ -69,6 +70,9 @@ func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.F
 	mux.HandleFunc("DELETE /api/notes/{id}", s.needs(false, s.deleteNote))
 	mux.HandleFunc("POST /api/advice", s.needs(false, s.advice))
 	mux.HandleFunc("GET /api/book", s.needs(false, s.readBook))
+	mux.HandleFunc("GET /api/book/zip", s.needs(false, s.bookZip))
+	mux.HandleFunc("PUT /api/admin/book", s.needs(true, s.saveBook))
+	mux.HandleFunc("DELETE /api/admin/book", s.needs(true, s.originalBook))
 	mux.HandleFunc("POST /api/ask", s.needs(false, s.ask))
 	// No login here: "make collect" uses it, and it only starts a download.
 	mux.HandleFunc("POST /api/admin/collect/{source}", s.collect)

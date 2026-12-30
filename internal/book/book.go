@@ -1,21 +1,17 @@
 // Package book reads the knowledge book. The text is in chapters/*.md, one
 // file for each part. A chapter starts with "# id", then lines like
-// "en: title", then the English text, "=== fa" and the Farsi text.
+// "en: title", then the English text, "=== fa" and the Farsi text. The admin can
+// download all files as a zip, change them and upload them again (zip.go).
 package book
 
 import (
 	"embed"
 	"fmt"
-	"io/fs"
 	"strings"
 )
 
 //go:embed chapters
-var files embed.FS
-
-// Checked is the day when the facts were compared with the sources.
-// Change it only after a new check.
-const Checked = "2026-12-29"
+var embedded embed.FS
 
 type Title struct {
 	De string `json:"de"` // De = Deutsch
@@ -47,48 +43,26 @@ type Part struct {
 }
 
 type Book struct {
-	Checked string  `json:"checked"`
+	Checked string  `json:"checked"` // day when the facts were compared with the sources (checked.txt)
 	Parts   []Part  `json:"parts"`
 	Words   []Title `json:"words"`
 }
 
-// Load reads the whole book. The files are inside the program, so an error
-// means a mistake in a text file. The test finds it.
+// Load reads the book that is inside the program. An error means a mistake in a
+// text file. The test finds it.
 func Load() (*Book, error) {
-	names, err := fs.Glob(files, "chapters/*.md") // sorted by name
+	files, err := BuiltIn()
 	if err != nil {
 		return nil, err
 	}
-	b := &Book{Checked: Checked} // b = book
-	for _, name := range names {
-		text, err := files.ReadFile(name)
-		if err != nil {
-			return nil, err
-		}
-		part, err := parsePart(string(text))
-		if err != nil {
-			return nil, fmt.Errorf("%s: %w", name, err)
-		}
-		b.Parts = append(b.Parts, part)
-	}
-	words, err := files.ReadFile("chapters/words.txt")
-	if err != nil {
-		return nil, err
-	}
-	for line := range strings.Lines(string(words)) {
-		title, err := parseTitle(line)
-		if err != nil {
-			return nil, err
-		}
-		b.Words = append(b.Words, title)
-	}
-	return b, nil
+	b, _, err := Read(files) // b = book
+	return b, err
 }
 
 func parseTitle(line string) (Title, error) {
 	cells := strings.Split(line, "|")
 	if len(cells) != 3 {
-		return Title{}, fmt.Errorf("need 3 languages: %q", line)
+		return Title{}, fmt.Errorf("need German | English | Farsi in the line %.80q", strings.TrimSpace(line))
 	}
 	return Title{strings.TrimSpace(cells[0]), strings.TrimSpace(cells[1]), strings.TrimSpace(cells[2])}, nil
 }
@@ -132,6 +106,7 @@ func parseChapter(block string) (Chapter, error) {
 		case "source":
 			title, url, _ := strings.Cut(value, " | ")
 			c.Sources = append(c.Sources, Source{title, url})
+		case "":
 		default:
 			return Chapter{}, fmt.Errorf("chapter %q: unknown line %q", id, line)
 		}

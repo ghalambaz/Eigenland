@@ -54,7 +54,7 @@ backup: ## Save the data to a zip file in backups/
 	if [ "$$running" != "0" ]; then echo "A collector is running. Wait until it is finished (make status), then try again."; exit 1; fi
 	@mkdir -p backups; tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
 	file=backups/eigenland-$$(date +%Y-%m-%d-%H%M%S).zip; \
-	$(DB) pg_dump -U eigenland -d eigenland --data-only -t collection_area -t zone -t job -t setting -t place -t flood -t noise -t transport_line -t timetable -t cell -t app_user -t company -t note -t plot -t plot_vote > "$$tmp/eigenland.sql" && \
+	$(DB) pg_dump -U eigenland -d eigenland --data-only -t collection_area -t zone -t job -t setting -t place -t flood -t noise -t transport_line -t timetable -t cell -t book_file -t app_user -t company -t note -t plot -t plot_vote > "$$tmp/eigenland.sql" && \
 	python3 -m zipfile -c "$$file" "$$tmp/eigenland.sql" && \
 	echo "Saved: $$file ($$(du -h "$$file" | cut -f1))"
 

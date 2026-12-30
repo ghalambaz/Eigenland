@@ -33,8 +33,10 @@ Companies, notes and users with own settings are real and in the database.
 Area score: rules in `area_score` (`schema.sql`), calculated for all house zones by `score.go` after the
 last collector; the weights are in the user settings. Plots with votes: `plots.go`.
 Book (English, Farsi, German terms): text files in `internal/book/chapters`, format in `book.go`.
-Facts were checked on 29 Dec 2026 (`Checked` in `book.go`). "≈" = guide value without a source.
-Every fact change must be made in both languages; `book_test.go` compares their build.
+Facts were checked on 29 Dec 2026 (`internal/book/chapters/checked.txt`). "≈" = guide value without a source.
+The admin can download the book as a zip, change it and upload it (`internal/book/zip.go`, `internal/web/book.go`,
+table `book_file`). An uploaded book replaces the one in the code, so changes in the code are only visible after
+"Back to the original book". Every fact change must be made in both languages; `book_test.go` compares their build.
 Ask AI (`internal/web/ask.go`): sends the whole English book and the question to the Claude API.
 Never send salary, savings or plots. The key is in `.env`; never read or print it.
 Not tested with the real Claude API yet, only with a test server.

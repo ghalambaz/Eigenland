@@ -1,69 +1,128 @@
 package book
 
 import (
-	"regexp"
+	"archive/zip"
+	"bytes"
 	"strings"
 	"testing"
 )
 
 func TestBook(t *testing.T) {
-	b, err := Load() // b = book
+	files, err := BuiltIn()
 	if err != nil {
 		t.Fatal(err)
 	}
-	ids := map[string]bool{}
+	b, warnings, err := Read(files) // b = book
+	if err != nil || len(warnings) > 0 {
+		t.Fatal(err, strings.Join(warnings, "\n"))
+	}
+	chapters := 0
 	for _, part := range b.Parts {
 		for _, c := range part.Chapters { // c = chapter
-			if ids[c.ID] {
-				t.Errorf("%s: this id is used twice", c.ID)
-			}
-			ids[c.ID] = true
-		}
-	}
-	link := regexp.MustCompile(`\[\[([^\]]*)\]\]`)
-	count := func(text, start string) int { return strings.Count("\n"+text, "\n"+start) }
-	for _, part := range b.Parts {
-		for _, c := range part.Chapters {
-			if c.Title.De == "" || c.Title.En == "" || c.Title.Fa == "" || c.Text.En == "" || c.Text.Fa == "" || c.Keys == "" {
-				t.Errorf("%s: something is empty", c.ID)
-			}
-			for _, source := range c.Sources {
-				if source.Title == "" || !strings.HasPrefix(source.URL, "https://") {
-					t.Errorf("%s: bad source %v", c.ID, source)
-				}
-			}
-			for _, found := range link.FindAllStringSubmatch(c.Text.En+c.Text.Fa, -1) {
-				if !ids[found[1]] {
-					t.Errorf("%s: link to unknown chapter %q", c.ID, found[1])
-				}
-			}
-			// Both languages must have the same build, so nothing is missing.
-			for _, start := range []string{"## ", "|", "- ", "> ", "```", "1. "} {
-				if en, fa := count(c.Text.En, start), count(c.Text.Fa, start); en != fa {
-					t.Errorf("%s: %q is %d times in English and %d times in Farsi", c.ID, start, en, fa)
-				}
-			}
-			// Every row of a table has the same number of cells.
-			for _, text := range []string{c.Text.En, c.Text.Fa} {
-				cells := 0
-				for line := range strings.Lines(text) {
-					if !strings.HasPrefix(line, "|") {
-						cells = 0
-						continue
-					}
-					if n := strings.Count(line, "|"); cells != 0 && n != cells { // n = number
-						t.Errorf("%s: wrong number of cells: %s", c.ID, line)
-					} else {
-						cells = n
-					}
-				}
+			chapters++
+			if c.Keys == "" {
+				t.Errorf("%s: no words for the search", c.ID)
 			}
 		}
 	}
-	if len(ids) < 40 || len(b.Words) < 70 {
-		t.Errorf("%d chapters, %d words", len(ids), len(b.Words))
+	if chapters < 40 || len(b.Words) < 70 || b.Checked == "" {
+		t.Errorf("%d chapters, %d words, checked %q", chapters, len(b.Words), b.Checked)
 	}
 	if text := b.English(); !strings.Contains(text, `<chapter id="kfw"`) || strings.Contains(text, "=== fa") {
 		t.Error("bad text for the AI")
+	}
+}
+
+func pack(t *testing.T, files map[string]string) []byte {
+	t.Helper()
+	var out bytes.Buffer
+	w := zip.NewWriter(&out) // w = writer
+	for name, text := range files {
+		f, err := w.Create(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.Write([]byte(text))
+	}
+	w.Close()
+	return out.Bytes()
+}
+
+func TestZip(t *testing.T) {
+	files, err := BuiltIn()
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := files.Zip()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Download and upload without a change must give the same book.
+	back, err := Unzip(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	delete(files, howTo)
+	if len(back) != len(files) {
+		t.Fatal(len(back), len(files))
+	}
+	for name, text := range files {
+		if back[name] != text {
+			t.Errorf("%s is different after the way through the zip", name)
+		}
+	}
+
+	// A zip from Windows and macOS, with other line ends and extra files.
+	good := map[string]string{
+		"my book/01-a.md": "\ufeffpart: A | B | C\r\n\r\n# my-plan\r\nde: D\r\nen: E\r\nfa: F\r\n\r\nText [[words]]\r\n- one\r\n\r\n=== fa\r\n\r\nمتن\r\n- یک\r\n\r\n" +
+			"# words\r\nde: D\r\nen: E\r\nfa: F\r\n\r\nText\r\n\r\n=== fa\r\n\r\nمتن\r\n",
+		"my book/words.txt": "a | b | c\r\n\r\n", "my book/checked.txt": "2027-01-15\r\n",
+		"__MACOSX/my book/._01-a.md": "x", "my book/photo.jpg": "x", "my book/how-to.txt": "x",
+	}
+	read := func(change func(map[string]string)) (*Book, []string, error) {
+		t.Helper()
+		files := map[string]string{}
+		for name, text := range good {
+			files[name] = text
+		}
+		change(files)
+		unpacked, err := Unzip(pack(t, files))
+		if err != nil {
+			return nil, nil, err
+		}
+		return Read(unpacked)
+	}
+	b, warnings, err := read(func(map[string]string) {})
+	if err != nil || len(warnings) != 0 || b.Checked != "2027-01-15" || len(b.Parts[0].Chapters) != 2 || b.Parts[0].Chapters[0].Text.En != "Text [[words]]\n- one" {
+		t.Fatalf("%v %v %+v", err, warnings, b)
+	}
+	replace := func(name, old, new string) func(map[string]string) {
+		return func(files map[string]string) { files[name] = strings.Replace(files[name], old, new, 1) }
+	}
+	if _, warnings, err := read(replace("my book/01-a.md", "- یک", "")); err != nil || len(warnings) != 1 || !strings.Contains(warnings[0], "1 in English, 0 in Farsi") {
+		t.Fatal(err, warnings)
+	}
+	for want, change := range map[string]func(map[string]string){
+		"unknown chapter \"wrong\"": replace("my book/01-a.md", "[[words]]", "[[wrong]]"),
+		"has no Farsi text":         replace("my book/01-a.md", "=== fa", "fa"),
+		"used twice":                replace("my book/01-a.md", "# words", "# my-plan"),
+		"must stay":                 replace("my book/01-a.md", "# my-plan", "# plan"),
+		"unknown line":              replace("my book/01-a.md", "de: D", "dd: D"),
+		"a title is missing":        replace("my book/01-a.md", "de: D\r\n", ""),
+		"https://":                  replace("my book/01-a.md", "de: D", "source: X | javascript:alert(1)\r\nde: D"),
+		"a date like":               replace("my book/checked.txt", "2027-01-15", "today"),
+		"words.txt: need German":    replace("my book/words.txt", "| c", ""),
+		"words.txt is missing":      func(files map[string]string) { delete(files, "my book/words.txt") },
+		"no parts of the book":      func(files map[string]string) { delete(files, "my book/01-a.md") },
+		"twice":                     func(files map[string]string) { files["other/01-a.md"] = "x" },
+		"UTF-8":                     replace("my book/01-a.md", "Text", "\xff\xfe"),
+		"larger than 2 MB":          func(files map[string]string) { files["02-b.md"] = strings.Repeat("x", 3<<20) },
+	} {
+		if _, _, err := read(change); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("want %q, got %v", want, err)
+		}
+	}
+	if _, err := Unzip([]byte("hello")); err == nil {
+		t.Error("this is no zip")
 	}
 }

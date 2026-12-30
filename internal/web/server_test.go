@@ -34,7 +34,7 @@ func TestAPI(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer conn.Close()
-	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area, setting, place, flood, noise, transport_line, timetable, cell, app_user, company, note, plot, plot_vote;
+	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area, setting, place, flood, noise, transport_line, timetable, cell, book_file, app_user, company, note, plot, plot_vote;
 		INSERT INTO collection_area SELECT 1, name, geom, with_margin(geom) FROM district WHERE id = 'DE600';
 		INSERT INTO zone (source, ext_id, state, name, value, kind, job_id, geom) VALUES
 		('hamburg', 'big', 'Hamburg', 'Big', 900, 'flat', 1, ST_Multi(ST_MakeEnvelope(10.1, 53.5, 10.2, 53.65, 4326))),
@@ -150,6 +150,8 @@ func TestAPI(t *testing.T) {
 		t.Fatal("a user can see the settings of another user")
 	}
 	call("PUT", "/api/admin/values", `{}`, 403)
+	call("PUT", "/api/admin/book", "x", 403)
+	call("DELETE", "/api/admin/book", "", 403)
 	call("POST", "/api/login", `{"name":"Mohammad","password":"wrong"}`, 403)
 	call("POST", "/api/login", `{"name":"nobody","password":"wrong"}`, 403)
 	back := call("POST", "/api/login", `{"name":"Mohammad","password":"ab-c1"}`, 200)
@@ -163,6 +165,7 @@ func TestAPI(t *testing.T) {
 	cookie = admin
 
 	testTravel(t, conn, call)
+	testBookZip(t, conn, handler, call, admin)
 	if n := len(call("GET", "/api/districts", "", 200)["features"].([]any)); n != 400 {
 		t.Fatal(n)
 	}
@@ -369,4 +372,63 @@ func testTravel(t *testing.T, conn *sql.DB, call func(method, path, body string,
 	call("POST", "/api/travel", `{"from":{"lng":10,"lat":53.5},"targets":[]}`, 400)
 	call("POST", "/api/road", `{"mode":"plane","from":{"lng":10,"lat":53.5},"targets":[{"lng":10.1,"lat":53.5}]}`, 400)
 	call("POST", "/api/travel", `{"from":{"lng":0,"lat":0},"targets":[{"lng":10.1,"lat":53.5}]}`, 400)
+}
+
+func testBookZip(t *testing.T, conn *sql.DB, handler http.Handler, call func(method, path, body string, wantCode int) map[string]any, admin *http.Cookie) {
+	t.Helper()
+	download := func() []byte {
+		t.Helper()
+		w, r := httptest.NewRecorder(), httptest.NewRequest("GET", "/api/book/zip", nil)
+		r.AddCookie(admin)
+		handler.ServeHTTP(w, r)
+		if w.Code != 200 || w.Header().Get("Content-Type") != "application/zip" {
+			t.Fatal(w.Code, w.Body)
+		}
+		return w.Body.Bytes()
+	}
+	files, err := book.Unzip(download())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if call("GET", "/api/book", "", 200)["changedAt"] != nil {
+		t.Fatal("the original book has no change date")
+	}
+	files["checked.txt"] = "2027-01-15"
+	files["words.txt"] += "Testwort | test word | آزمایش\n"
+	body, err := files.Zip()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out := call("PUT", "/api/admin/book", string(body), 200); out["chapters"].(float64) < 40 || len(out["warnings"].([]any)) != 0 {
+		t.Fatal(out)
+	}
+	changed := func() {
+		t.Helper()
+		out := call("GET", "/api/book", "", 200)
+		if text, _ := json.Marshal(out); out["changedAt"] == nil || out["book"].(map[string]any)["checked"] != "2027-01-15" || !strings.Contains(string(text), "Testwort") {
+			t.Fatal(out["changedAt"], out["book"].(map[string]any)["checked"])
+		}
+	}
+	changed()
+	// A bad file changes nothing.
+	call("PUT", "/api/admin/book", "hello", 400)
+	files["02-land.md"] = "nothing"
+	body, _ = files.Zip()
+	if out := call("PUT", "/api/admin/book", string(body), 400); !strings.HasPrefix(out["error"].(string), "02-land.md: ") {
+		t.Fatal(out)
+	}
+	changed()
+	if again, err := book.Unzip(download()); err != nil || again["checked.txt"] != "2027-01-15" {
+		t.Fatal(err)
+	}
+	// A new start of the app reads the changed book from the database.
+	s := &Server{db: conn} // s = server
+	s.loadBook(t.Context())
+	if b, at := s.library.get(); b == nil || b.Checked != "2027-01-15" || at == nil || !strings.Contains(s.library.ask(), "Testwort") {
+		t.Fatal("the changed book is lost after a restart")
+	}
+	call("DELETE", "/api/admin/book", "", 204)
+	if out := call("GET", "/api/book", "", 200); out["changedAt"] != nil || out["book"].(map[string]any)["checked"] == "2027-01-15" {
+		t.Fatal("the original book must be back")
+	}
 }

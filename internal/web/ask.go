@@ -43,10 +43,6 @@ type message struct {
 	Content string `json:"content"`
 }
 
-func (s *Server) readBook(w http.ResponseWriter, r *http.Request, _ *user) {
-	send(w, http.StatusOK, map[string]any{"book": s.book, "ai": s.assistant.Key != ""})
-}
-
 // ask sends the question and the last messages of this talk to the AI. Name,
 // salary, savings and plots of the user are not sent.
 func (s *Server) ask(w http.ResponseWriter, r *http.Request, _ *user) {
@@ -65,7 +61,7 @@ func (s *Server) ask(w http.ResponseWriter, r *http.Request, _ *user) {
 		fail(w, http.StatusBadRequest, err.Error(), nil)
 		return
 	}
-	answer, err := s.assistant.answer(r.Context(), s.askText, in.Messages)
+	answer, err := s.assistant.answer(r.Context(), s.library.ask(), in.Messages)
 	if err != nil {
 		fail(w, http.StatusBadGateway, err.Error(), nil)
 		return

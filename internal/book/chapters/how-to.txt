@@ -1,0 +1,36 @@
+HOW TO CHANGE THE BOOK
+
+1. Unpack the zip file. Change the text files with a simple editor (not Word). Save them as UTF-8.
+2. Pack the files into a zip again. You can change some files or all of them, but the zip must have all files.
+3. In the app: Book -> "Update the book" -> choose the zip. Only an admin can do this.
+   The app checks everything first. If something is wrong, the old book stays and you see the reason.
+
+Files
+- 01-start.md, 02-land.md ...: one file for each part of the book. The order of the names is the order in the book.
+- words.txt: the dictionary, one word in each line: German | English | Farsi
+- checked.txt: the day when the facts were compared with the sources (year-month-day). Change it only after a new check.
+
+A part starts with:   part: German title | English title | Farsi title
+A chapter looks like this:
+
+# my-chapter                 (short name without spaces, used only once)
+de: German title
+en: English title
+fa: Farsi title
+keys: more words for the search
+source: Name of the source | https://...      (0 or more lines)
+
+English text ...
+
+=== fa
+
+Farsi text ...
+
+Marks in the text
+## Title        **bold**        - list        1. steps        > important note
+| table | cells |               (one line for each row, no line of dashes)
+[[kfw]]         a link to the chapter "kfw"
+≈               a guide value without a source
+
+Keep the English and the Farsi text the same. The chapters "my-plan" and "words" must stay.
+The AI also answers from this book.
