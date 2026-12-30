@@ -27,7 +27,7 @@ export default function AskPage({ book, ai, talk, onTalk, draft, onDraft, onOpen
     <p>The book and its search work without AI. For questions, the app needs your own key for the Claude API. You pay for each question, usually a few cents.</p>
     <ol className="ask-steps"><li>Open <a href="https://platform.claude.com" target="_blank" rel="noreferrer">platform.claude.com</a>, create a key and set a monthly limit.</li>
       <li>In the project folder, write this line into the file <code>.env</code> (create the file if it is missing):<pre className="letter">ANTHROPIC_API_KEY=your-key</pre></li>
-      <li>Run <code>make start</code> and reload this page.</li></ol>
+      <li>Run <code>make restart</code> and reload this page.</li></ol>
     <p className="tiny">Never send the key to anybody, also not in a chat. Git ignores the file .env.</p></div></div>;
 
   return <div className="content" style={{ maxWidth: 820 }}><div className="tile">

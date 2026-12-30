@@ -11,7 +11,8 @@ COPY go.mod go.sum ./
 RUN go mod download
 COPY cmd cmd
 COPY internal internal
-RUN CGO_ENABLED=0 go build -o /eigenland ./cmd/eigenland
+# The cache keeps compiled packages, so only changed code is compiled again.
+RUN --mount=type=cache,target=/root/.cache/go-build CGO_ENABLED=0 go build -o /eigenland ./cmd/eigenland
 
 FROM alpine:3
 RUN apk add --no-cache ca-certificates && adduser -D eigenland

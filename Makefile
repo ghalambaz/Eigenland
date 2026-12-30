@@ -4,13 +4,24 @@ export PORT
 URL := http://localhost:$(PORT)
 
 .DEFAULT_GOAL := help
-.PHONY: help start collect status logs stop backup restore reset-password
+.PHONY: help start build restart wait collect status logs stop backup restore reset-password
 
 help: ## Show this list
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  make %-15s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 start: ## Build and start the app (also after a code change)
 	docker compose up --build -d
+	@$(MAKE) --no-print-directory wait
+
+build: ## Only build the new version, the app keeps running
+	docker compose build app
+	@echo "Built. Use it with: make restart"
+
+restart: ## Restart the app without a build (after make build or a change in .env)
+	docker compose up -d --no-build --force-recreate app
+	@$(MAKE) --no-print-directory wait
+
+wait:
 	@echo "Waiting for the app ..."
 	@curl -fsS --retry 30 --retry-delay 2 --retry-all-errors $(URL)/health 2>/dev/null || \
 		{ echo "The app does not answer. Last log lines:"; docker compose logs app --tail 30; exit 1; }

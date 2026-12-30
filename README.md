@@ -7,6 +7,8 @@ It starts with Hamburg. The admin can move the collection area to any place in G
 
 ```bash
 make start     # build and start, also after a code change
+make build     # only build, the app keeps running
+make restart   # restart without a build: after "make build" or a change in .env
 make collect   # collect the land values of Hamburg now
 make status    # last collector runs and number of saved values
 make logs      # follow the app log
@@ -54,7 +56,7 @@ Create a key on https://platform.claude.com and write it into the file `.env` in
 ANTHROPIC_API_KEY=your-key
 ```
 
-Then run `make start`. Without a key everything else works. Git ignores `.env`. Another
+Then run `make restart`. Without a key everything else works. Git ignores `.env`. Another
 model: `AI_MODEL=claude-opus-5-6` in the same file. Only the questions and the book are sent.
 
 ## How it works
