@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, List, MessageCircle, Search } from 'lucide-react';
 import type { Book, Chapter, Title } from '../api/client';
+import BookFiles from '../components/BookFiles';
 import { savedLang, saveLang, searchBook, searchWords, type Lang } from '../lib/book';
 import RichText, { minutes, type ChapterLinks } from '../lib/richText';
 import { date, language, t } from '../lib/i18n';
@@ -14,7 +15,8 @@ function Words({ words, dir }: { words: Title[]; dir: 'ltr' | 'rtl' }) {
     <tbody>{words.map(w => <tr key={w.de}><td><b><bdi>{w.de}</bdi></b></td><td><bdi>{w.en}</bdi></td><td lang="fa" dir="rtl">{w.fa}</td></tr>)}</tbody></table></div>;
 }
 
-export default function BookPage({ book, open, onOpen, onAsk }: { book: Book; open: string | null; onOpen: (id: string | null) => void; onAsk: (question: string) => void }) {
+export default function BookPage({ book, changedAt, admin, onChanged, open, onOpen, onAsk }: {
+  book: Book; changedAt: string | null; admin: boolean; onChanged: () => Promise<void>; open: string | null; onOpen: (id: string | null) => void; onAsk: (question: string) => void }) {
   const [lang, setLang] = useState(savedLang), [query, setQuery] = useState('');
   const chapters = useMemo(() => book.parts.flatMap(p => p.chapters.map(chapter => ({ chapter, part: p.title }))), [book]);
   const at = chapters.findIndex(c => c.chapter.id === open), now = chapters[at];
@@ -46,7 +48,8 @@ export default function BookPage({ book, open, onOpen, onAsk }: { book: Book; op
     <button className="btn primary" dir={dir} onClick={() => go('my-plan')}>{main === 'fa' ? 'وقت کم دارید؟ از برنامه هوشمند شروع کنید' : 'Short of time? Start with the smart plan'}</button>
     {book.parts.map((p, i) => <section key={p.title.de} className="book-part" dir={dir} lang={main}><h3><span>{main === 'fa' ? (i + 1).toLocaleString('fa') : i + 1}</span>{p.title[main]} <small><bdi>{p.title.de}</bdi></small></h3>
       <ol>{p.chapters.map(c => <li key={c.id}><button onClick={() => go(c.id)}><b>{c.title[main]}</b><small><bdi>{c.title.de}</bdi></small></button></li>)}</ol></section>)}
-    <Legend checked={book.checked} fa={main === 'fa'} /></div>;
+    <Legend checked={book.checked} fa={main === 'fa'} />
+    <BookFiles admin={admin} changedAt={changedAt} onChanged={onChanged} /></div>;
 }
 
 function Legend({ checked, fa }: { checked: string; fa: boolean }) {

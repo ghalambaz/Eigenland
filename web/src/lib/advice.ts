@@ -49,7 +49,7 @@ export function reasons({ place, parts }: Option, weights: number[], finance: Fi
   if (parts.transport === null) bad.push([transport, t('No data about transport')]);
   else if (parts.transport >= 60 && stop) {
     const vars = { name: stop.name ?? t('Stop'), modes: stop.modes ? modeText(stop.modes) : t('stop'), distance: far(stop.distance), n: Math.max(1, Math.round(stop.perHour ?? 0)) };
-    good.push([transport, stop.perHour ? t('{name} ({modes}) is {distance} away, {n} departures per hour', vars) : t('{name} ({modes}) is {distance} away', vars)]);
+    good.push([transport, stop.perHour ? vars.n === 1 ? t('{name} ({modes}) is {distance} away, 1 departure per hour', vars) : t('{name} ({modes}) is {distance} away, {n} departures per hour', vars) : t('{name} ({modes}) is {distance} away', vars)]);
   }
   else if (parts.transport < 45) bad.push([transport, station ? t('The nearest train or U-Bahn station is {distance} away', { distance: far(station.distance) }) : t('No train or U-Bahn station within 5 km')]);
 

@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpDown, X } from 'lucide-react';
-import { getRoad, getTravel, type Road, type RoadMode, type Trip } from '../api/client';
+import { ArrowUpDown, Bike, Car, Footprints, TrainFront, X } from 'lucide-react';
+import { getRoad, getTravel, type Road, type RoadMode } from '../api/client';
 import type { SavedPlace } from '../lib/calc';
 import type { Part } from '../lib/mapLayers';
 import { raw, t } from '../lib/i18n';
-import { changes, clock, minutes, perHour, placeName, useAsk } from '../lib/travel';
+import { minutes, placeName, useAsk } from '../lib/travel';
 import { far } from './NearBy';
 import { Failed, RoadNote, TimetableNote } from './RoadNotes';
 import SearchBox from './SearchBox';
+import Ways from './Ways';
 
 export type Ends = [SavedPlace | null, SavedPlace | null]; // from, to
 export type Way = 'transit' | RoadMode;
-const WAYS: [Way, string][] = [['transit', 'Public transport'], ['car', 'Car'], ['bike', 'Bicycle'], ['foot', 'Walking']];
+const MODES = [['transit', 'Public transport', TrainFront], ['car', 'Car', Car], ['bike', 'Bicycle', Bike], ['foot', 'Walking', Footprints]] as const;
 
 export default function Directions({ ends, aim, places, version, way, onWay, onEnds, onAim, onClickMap, onRoute, onClose }: {
   ends: Ends; aim: number; places: SavedPlace[]; version: string; way: Way; // aim = the field that a map click fills (0 or 1)
@@ -26,11 +27,16 @@ export default function Directions({ ends, aim, places, version, way, onWay, onE
   const bike = useAsk(question && `bike one ${question}`, signal => getRoad('bike', from!, [to!], signal), good, 600);
   const foot = useAsk(question && `foot one ${question}`, signal => getRoad('foot', from!, [to!], signal), good, 600);
   const roads = { car, bike, foot }, answer = travel.value?.answers[0];
-  const trip = answer?.trip, road = way === 'transit' ? undefined : roads[way].value?.[0];
+  const road = way === 'transit' ? undefined : roads[way].value?.[0];
+  // All ways by public transport, the fastest first.
+  const ways = useMemo(() => travel.value?.ways?.length ? travel.value.ways : answer?.trip ? [answer.trip] : [], [travel.value, answer]);
+  const [picked, setPicked] = useState({ question: '', i: 0 });
+  const selected = picked.question === question && picked.i < ways.length ? picked.i : 0;
 
   const route = useMemo((): Part[] => way === 'transit'
-    ? trip?.legs.filter(leg => leg.minutes > 0 && leg.path?.length > 1).map(({ path, line, mode }) => ({ path, line, mode })) ?? []
-    : road?.status === 'ok' && road.path.length > 1 ? [{ path: road.path, line: '', mode: 'road' }] : [], [way, trip, road]);
+    ? ways.flatMap((w, n) => w.legs.filter(leg => (leg.line || n === selected && leg.minutes > 0) && leg.path?.length > 1)
+      .map(({ path, line, mode, color }) => ({ path, line, mode, color, pale: n !== selected })))
+    : road?.status === 'ok' && road.path.length > 1 ? [{ path: road.path, line: '', mode: 'road' }] : [], [way, ways, selected, road]);
   useEffect(() => onRoute(route), [route]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (i: number, place: SavedPlace | null) => {
@@ -55,21 +61,12 @@ export default function Directions({ ends, aim, places, version, way, onWay, onE
   // The time on a card of one way.
   const short = (w: Way) => {
     if (!question) return <span>–</span>;
-    if (w === 'transit') return travel.busy ? <span>{t('Asking ...')}</span> : trip ? <><b>{minutes(trip.minutes)}</b><small>{t('{distance} in a straight line', { distance: far(answer!.metres) })}</small></>
+    if (w === 'transit') return travel.busy ? <span>{t('Asking ...')}</span> : ways.length ? <><b>{minutes(ways[0].minutes)}</b><small>{ways.length === 1 ? t('1 way') : t('{n} ways', { n: ways.length })} · {t('{distance} in a straight line', { distance: far(answer!.metres) })}</small></>
       : <span>{answer && travel.value?.day ? t('No way found') : t('No data')}</span>;
     const { value, busy } = roads[w], found = value?.[0];
     return busy ? <span>{t('Asking ...')}</span> : found?.status === 'ok' ? <><b>{minutes(found.minutes)}</b><small>{far(found.metres)}</small></>
       : <span>{found?.status === 'none' ? t('No way found') : t('No data')}</span>;
   };
-
-  const steps = (trip: Trip) => <>
-    <p className="way-sum"><b>{minutes(trip.minutes)}</b>{t(', ')}{changes(trip.changes)}{t(', ')}{perHour(trip.choices)}<br />
-      {t('Start {depart}, arrive {arrive}. Walking: ≈ {n} min.', { depart: clock(trip.depart), arrive: clock(trip.arrive), n: trip.legs.reduce((sum, leg) => sum + (leg.line ? 0 : leg.minutes), 0) })}</p>
-    <ol className="steps">{trip.legs.filter(leg => leg.minutes > 0).map((leg, i) => <li key={i}>
-      {leg.line ? <div dir="ltr">{clock(leg.depart)} <span className="line-name">{leg.line}</span> {leg.from} → {leg.to} {clock(leg.arrive)}</div>
-        : <div>{leg.to ? t('Walk ≈ {n} min to {to}', { n: leg.minutes, to: leg.to }) : t('Walk ≈ {n} min to the target (B)', { n: leg.minutes })}</div>}
-    </li>)}</ol>
-    <p className="tiny">{t('On the map the line goes straight from stop to stop.')}</p></>;
 
   const chosen = way === 'transit' ? travel : roads[way];
   return <>
@@ -77,12 +74,13 @@ export default function Directions({ ends, aim, places, version, way, onWay, onE
     {field(0)}
     <button className="btn small" onClick={() => onEnds([to, from])} disabled={!from && !to}><ArrowUpDown size={14} />{t('Swap A and B')}</button>
     {field(1)}
-    <div className="way-cards" role="group" aria-label={t('How do you want to go?')}>{WAYS.map(([w, name]) => <button key={w} className={`way-card ${way === w ? 'active' : ''}`} aria-pressed={way === w} onClick={() => onWay(w)}><span>{t(name)}</span>{short(w)}</button>)}</div>
+    <div className="way-cards" role="group" aria-label={t('How do you want to go?')}>{MODES.map(([w, name, Icon]) => <button key={w} className={`way-card ${way === w ? 'active' : ''}`} aria-pressed={way === w} onClick={() => onWay(w)}><span><Icon size={14} aria-hidden />{t(name)}</span>{short(w)}</button>)}</div>
     {!question && <p className="note">{t('Choose A and B to see the ways.')}</p>}
     <div aria-live="polite">
       {question && chosen.busy && <p className="note">{t('Asking ...')}</p>}
       {chosen.error && <Failed message={chosen.error} onRetry={chosen.retry} />}
-      {way === 'transit' ? answer && (!travel.value!.day ? null : trip ? steps(trip) : <p className="note">{t('No public transport way found, or walking is faster (≈ {n} min).', { n: answer.walk })}</p>)
+      {way === 'transit' ? answer && (!travel.value!.day ? null : ways.length ? <><Ways ways={ways} selected={selected} onSelect={i => setPicked({ question: question!, i })} />
+          <p className="tiny">{t('On the map the line goes straight from stop to stop.')}</p></> : <p className="note">{t('No public transport way found, or walking is faster (≈ {n} min).', { n: answer.walk })}</p>)
         : road?.status === 'failed' ? <Failed message={t('The route service does not answer now')} onRetry={roads[way].retry} />
           : road?.status === 'none' && <p className="note">{t('No way found between A and B.')}</p>}
     </div>

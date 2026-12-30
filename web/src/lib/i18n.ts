@@ -60,10 +60,37 @@ export const areaName = (label: string) => label.split(' + ').map(part => {
   return count ? t('{n} districts', { n: +count }) : t(part);
 }).join(' + ');
 
+// Why an uploaded book was not taken, and its small mistakes (internal/book).
+const BOOK: [RegExp, string][] = [
+  [/^(?<file>[\w.-]+\.(md|txt)): (?<rest>.+)$/, '{file}: {rest}'],
+  [/^the file (?<name>.+) is in the zip twice$/, 'the file {name} is in the zip twice'],
+  [/^(?<name>.+) is not readable$/, '{name} is not readable'],
+  [/^(?<name>.+) is not saved as UTF-8 text$/, '{name} is not saved as UTF-8 text'],
+  [/^the book is larger than (?<mb>\d+) MB$/, 'the book is larger than {mb} MB'],
+  [/^the zip file is larger than (?<mb>\d+) MB$/, 'the zip file is larger than {mb} MB'],
+  [/^checked\.txt must have a date like (?<example>.+)$/, 'checked.txt must have a date like {example}'],
+  [/^the zip has no parts of the book \(files like (?<example>.+)\)$/, 'the zip has no parts of the book (files like {example})'],
+  [/^need German \| English \| Farsi in the line (?<line>.+)$/, 'need German | English | Farsi in the line {line}'],
+  [/^chapter "(?<id>.*)" has no Farsi text$/, 'chapter "{id}" has no Farsi text'],
+  [/^chapter "(?<id>.*)": unknown line (?<line>.+)$/, 'chapter "{id}": unknown line {line}'],
+  [/^chapter "(?<id>.*)": the short name can have only a-z, 0-9 and -$/, 'chapter "{id}": the short name can have only a-z, 0-9 and -'],
+  [/^chapter "(?<id>.*)": this short name is used twice$/, 'chapter "{id}": this short name is used twice'],
+  [/^chapter "(?<id>.*)": a title is missing \(de, en, fa\)$/, 'chapter "{id}": a title is missing (de, en, fa)'],
+  [/^chapter "(?<id>.*)": the English or the Farsi text is empty$/, 'chapter "{id}": the English or the Farsi text is empty'],
+  [/^chapter "(?<id>.*)": a source needs a name and an address with https:\/\/$/, 'chapter "{id}": a source needs a name and an address with https://'],
+  [/^chapter "(?<id>.*)": link to an unknown chapter "(?<link>.*)"$/, 'chapter "{id}": link to an unknown chapter "{link}"'],
+  [/^chapter "(?<id>.*)": (?<mark>titles \(##\)|table rows|list points|notes \(>\)|copy boxes|step lists): (?<en>\d+) in English, (?<fa>\d+) in Farsi$/, 'chapter "{id}": {mark}: {en} in English, {fa} in Farsi'],
+  [/^chapter "(?<id>.*)": a table row has another number of cells: (?<line>.+)$/, 'chapter "{id}": a table row has another number of cells: {line}'],
+];
+
 // Messages of the server and of the collectors arrive in English.
 export function serverText(message: string): string {
   const long = message.match(/^the text is too long \(more than (\d+) letters\)$/)?.[1];
   if (long) return t('the text is too long (more than {n} letters)', { n: +long });
+  for (const [pattern, text] of BOOK) {
+    const found = message.match(pattern);
+    if (found) return t(text, Object.fromEntries(Object.entries(found.groups ?? {}).map(([key, value]) => [key, key === 'rest' ? serverText(value) : key === 'mark' ? t(value) : /^\d+$/.test(value) ? +value : value])));
+  }
   const skipped = message.match(/^(\d+) objects without value or shape were skipped$/)?.[1];
   return skipped ? t('{n} objects without value or shape were skipped', { n: +skipped }) : t(message);
 }

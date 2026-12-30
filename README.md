@@ -44,8 +44,9 @@ Delete everything, also the data: `docker compose down -v`.
   own line, or compares up to 5 points, and says why
 - Map: public transport lines, and when you zoom in stations, stops, supermarkets, schools,
   kindergartens, culture and gas stations
-- Directions between two places by public transport (hvv timetable), car, bicycle or on foot, and
+- Directions between two places by public transport (hvv timetable, up to 5 ways), car, bicycle or on foot, and
   travel times from any point to your own places
+- Report for a place: lines, stops, supermarkets, schools ... within 1 to 30 minutes on foot
 - Plots for sale with votes, price check, flood warning and own total cost
 - Companies (builders and banks) and notes, shared by all users
 - Users: everybody can add a name and a password (4 to 6 characters) on the first page. The
@@ -56,6 +57,7 @@ Delete everything, also the data: `docker compose down -v`.
 
 - Book: 42 chapters about land, house types, costs, loans, taxes and contracts, in English and
   Farsi with the German terms, with search, letters and a dictionary
+- The book as a zip: every user can download it, an admin can change the texts and upload it
 - Ask AI: answers questions from the book (needs a key, see below)
 
 ### Ask AI

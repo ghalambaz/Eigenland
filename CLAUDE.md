@@ -86,7 +86,8 @@ On 30 Dec 2026 the same method gave good times with the real timetable, for exam
 rules: one request per second (`turn` in `roads.go`), show the source and a link to "fix the map". No traffic jams.
 `/api/search`: places by name. `cell`: squares with an area score for states without land values.
 UI: `mapLayers.ts` (lines, places, chosen way), `Directions.tsx`, `GetThere.tsx` (own places, `places` and
-`nearCount` in the user settings), `SearchBox.tsx`. Not tested yet with the real collectors and the real route service
+`nearCount` in the user settings), `SearchBox.tsx`,
+`Ways.tsx` (several ways, `Router.Ways`), `LineBadge.tsx`, `Report.tsx` (`/api/around`). Not tested yet with the real collectors and the real route service
 in the running app.
 
 Languages: every UI text goes through `t('English text', {vars})` in `web/src/lib/i18n.ts`; the English text is

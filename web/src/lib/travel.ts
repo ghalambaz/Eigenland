@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Result, Trip } from '../api/client';
+import type { Result } from '../api/client';
 import { DEFAULT_PLACES, type SavedPlace } from './calc';
 import { raw, t } from './i18n';
 
@@ -10,7 +10,8 @@ export const KIND_NAMES: Record<Result['kind'], string> = {
 
 export const placeName = ({ name }: SavedPlace) => !name ? t('Point on the map') : DEFAULT_PLACES.some(p => p.name === name) ? t(name) : name;
 export const minutes = (n: number) => t('{n} min', { n: Math.max(1, Math.round(n)) });
-export const lineNames = (trip: Trip) => trip.legs.filter(leg => leg.line).map(leg => leg.line).join(' → ');
+export const departures = (perHour: number) => perHour < 1 ? t('less than 1 departure per hour')
+  : Math.round(perHour) === 1 ? t('1 departure per hour') : t('{n} departures per hour', { n: Math.round(perHour) });
 export const changes = (n: number) => n === 0 ? t('no change') : n === 1 ? t('1 change') : t('{n} changes', { n });
 export const perHour = (n: number) => n === 1 ? t('about 1 trip per hour') : t('about {n} trips per hour', { n });
 export const clock = (time: string) => raw(time);

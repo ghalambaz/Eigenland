@@ -75,7 +75,7 @@ function Home({ login, me, onLogin, onLogout }: { login: Login; me: NonNullable<
   const [chosen, setChosen] = useState<{ id?: number; point: [number, number] } | null>(null);
   const [state, setState] = useState<AppState | null>(null), [districts, setDistricts] = useState<Districts | null>(null), [error, setError] = useState('');
 
-  const [library, setLibrary] = useState<{ book: Book; ai: boolean } | null>(null), [chapter, setChapter] = useState<string | null>(null);
+  const [library, setLibrary] = useState<{ book: Book; ai: boolean; changedAt: string | null } | null>(null), [chapter, setChapter] = useState<string | null>(null);
   const [talk, setTalk] = useState<Message[]>([]), [question, setQuestion] = useState('');
   const reads = page === 'Book' || page === 'Ask AI';
   useEffect(() => { if (reads && !library) getBook().then(setLibrary).catch(e => setError((e as Error).message)); }, [reads, library]);
@@ -111,7 +111,7 @@ function Home({ login, me, onLogin, onLogout }: { login: Login; me: NonNullable<
       {error && <p className="tag warn" style={{ margin: '14px 30px 0' }}>{error}</p>}
       {page === 'Settings' ? <div className="content" style={{ maxWidth: 650 }}><LanguageChoice onChange={changeLanguage} /><SettingsPanel {...settings} /><button className="btn" style={{ marginTop: 14 }} onClick={() => setWizard(true)}>{t('Start the setup again')}</button></div>
         : page === 'Plots' ? <PlotsPage user={user} finance={finance} values={values} start={chosen} onStartUsed={() => setChosen(null)} onShow={(point, plotId) => { setView({ point, plotId }); setPage('Map'); }} /> : page === 'Companies' ? <CompaniesPage /> : page === 'Notes' ? <NotesPage /> : reads ? !library ? <div className="empty">{t('Loading ...')}</div>
-          : page === 'Book' ? <BookPage book={library.book} open={chapter} onOpen={setChapter} onAsk={text => { setQuestion(text); setPage('Ask AI'); }} />
+          : page === 'Book' ? <BookPage book={library.book} changedAt={library.changedAt} admin={me.admin} onChanged={() => getBook().then(setLibrary)} open={chapter} onOpen={setChapter} onAsk={text => { setQuestion(text); setPage('Ask AI'); }} />
           : <AskPage {...library} talk={talk} onTalk={setTalk} draft={question} onDraft={setQuestion} onOpen={id => { setChapter(id); setPage('Book'); }} />
         : !state ? <div className="empty">{t('Loading ...')}</div>
         : page === 'Admin' && me.admin ? !districts ? <div className="empty">{t('Loading ...')}</div> : <AdminPage login={login} onLogin={onLogin} state={state} districts={districts} values={values} onState={load} />

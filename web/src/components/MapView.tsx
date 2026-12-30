@@ -6,7 +6,7 @@ import { firstLabel, loadBasemap, mapLabels } from '../lib/basemap';
 import { areaName, language, raw, t } from '../lib/i18n';
 import { areaColor } from '../lib/score';
 import { addDrawing, showDrawing } from '../lib/draw';
-import { addTravelLayers, filterPlaces, linesOf, PLACE_LAYERS, showLines, showRoute, type Part } from '../lib/mapLayers';
+import { addTravelLayers, filterPlaces, linesOf, PLACE_LAYERS, circle, showArea, showLines, showRoute, type Area, type Part } from '../lib/mapLayers';
 import type { Point } from '../lib/shape';
 import type { Marker, Tool } from './Advisor';
 
@@ -22,7 +22,8 @@ const NO_DATA = '#aab2ad';
 
 const tilesOf = (version: string) => [`${location.origin}/api/tiles/{z}/{x}/{y}?v=${encodeURIComponent(version)}`];
 
-export default function MapView({ state, districts, finance, values, color, plots, point, center, selected, onPick, tool, line, onLine, markers, onMarker, fit, lines, hidden, route, ends }: {
+export default function MapView({ state, districts, finance, values, color, plots, point, center, selected, onPick, tool, line, onLine, markers, onMarker, fit, lines, hidden, route, ends, area, focus }: {
+  area: Area | null; focus: [number, number] | null; // the report: circle, places and the chosen place
   lines: boolean; hidden: string[]; route: Part[]; ends: ([number, number] | null)[]; // ends = A and B of the directions
   tool: Tool; line: Point[]; onLine: (line: Point[]) => void; markers: Marker[]; onMarker: (text: string) => void; fit: Point[] | null; // for the advisor
   color: 'price' | 'area'; plots: [number, number][]; point: [number, number] | null; center: [number, number] | null; // center = show this place at the start
@@ -129,15 +130,8 @@ export default function MapView({ state, districts, finance, values, color, plot
     else map.fitBounds(fit.reduce((b, p) => b.extend(p), new maplibregl.LngLatBounds()), { padding: { top: 70, left: 45, right: 60, bottom: covered || 70 }, maxZoom: 14 }); // b = bounds
   }, [map, fit]);
   useEffect(() => { if (map) filterPlaces(map, hidden); }, [map, hidden]);
-  useEffect(() => {
-    if (!map) return;
-    showLines(map, lines, route);
-    showRoute(map, route);
-    // The official colors are known when the lines are loaded.
-    const again = () => showRoute(map, route);
-    if (route.some(part => part.line)) map.once('idle', again);
-    return () => { map.off('idle', again); };
-  }, [map, lines, route]);
+  useEffect(() => { if (map) showLines(map, lines); }, [map, lines]);
+  useEffect(() => { if (map) showRoute(map, route); }, [map, route]);
   // A and B of the directions.
   useEffect(() => {
     if (!map) return;
@@ -157,6 +151,17 @@ export default function MapView({ state, districts, finance, values, color, plot
     if (ends[0] && ends[1]) map.fitBounds(points.reduce((b, p) => b.extend(p), new maplibregl.LngLatBounds()), { padding: covered ? { top: 150, left: 35, right: 55, bottom: covered } : { top: 120, left: 190, right: 190, bottom: 150 }, maxZoom: 14 }); // b = bounds. Room for buttons and legend.
     else if (points.length && !map.getBounds().contains(points[0])) map.easeTo({ center: points[0], offset: [0, -covered / 2] });
   }, [map, ends, route]);
+  useEffect(() => { if (map) showArea(map, area, focus); }, [map, area, focus]);
+  // The report opens or changes: show the whole circle.
+  const around = area ? `${area.center} ${area.metres}` : '';
+  useEffect(() => {
+    if (!map || !area) return;
+    const covered = innerWidth <= 720 ? map.getContainer().clientHeight * .6 : 0;
+    map.fitBounds(circle(area).reduce((b, p) => b.extend(p), new maplibregl.LngLatBounds()), { padding: covered ? { top: 50, left: 55, right: 55, bottom: covered * .95 } : 60, maxZoom: 16 });
+  }, [map, around]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (map && focus) map.easeTo({ center: focus, offset: [0, innerWidth <= 720 ? -20 : 0] });
+  }, [map, focus]);
   useEffect(() => { map?.setFilter('zone-selected', ['==', ['get', 'id'], selected ?? '']); }, [map, selected]);
 
   return <div ref={box} className="map-canvas" dir="ltr" aria-label={t('Map of {area}', { area: areaName(state.area.label) })} />;

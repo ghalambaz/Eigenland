@@ -1,5 +1,8 @@
 import type { AppState, Place, PlaceKind } from '../api/client';
 import { date, raw, rich, t } from '../lib/i18n';
+import { departures } from '../lib/travel';
+import { StopLines } from './LineBadge';
+import { knownLines, useAround } from './Report';
 
 const ROWS: [PlaceKind, string, 'transport' | 'places'][] = [
   ['station', 'Train, S-Bahn, U-Bahn', 'transport'], ['bus', 'Bus, ferry', 'transport'], ['supermarket', 'Supermarket', 'places'],
@@ -18,10 +21,11 @@ export const noiseText = (level: number) => {
 };
 // "U-Bahn, Bus": only the words Bus and Ferry have a translation.
 export const modeText = (modes: string) => modes.split(', ').map(mode => t(mode)).join(t(', '));
-const short = (lines: string) => { const all = lines.split(', '); return all.length > 5 ? `${all.slice(0, 5).join(', ')} +${all.length - 5}` : lines; };
 
 // What is near the clicked place? "No data" and "nothing near" are different answers.
-export default function NearBy({ place, state, count, onCount }: { place: Place; state: AppState; count: number; onCount: (count: number) => void }) {
+export default function NearBy({ place, point, state, count, onCount }: { place: Place; point: [number, number]; state: AppState; count: number; onCount: (count: number) => void }) {
+  // Kind and official color of the lines near here (up to 30 minutes on foot).
+  const known = knownLines(useAround(point, 30, state.version).value);
   const home = place.district?.state, flood = place.flood.map(f => f.kind);
   const ready = (kind: string) => state.sources.some(s => s.kind === kind && s.lastOk);
   const floodReady = state.sources.some(s => s.kind === 'flood' && s.state === home && s.lastOk);
@@ -37,7 +41,7 @@ export default function NearBy({ place, state, count, onCount }: { place: Place;
     <label className="near-count">{t('Show per kind:')}<select value={count} onChange={e => onCount(+e.target.value)}>{Array.from({ length: 10 }, (_, i) => <option key={i} value={i + 1}>{raw(i + 1)}</option>)}</select></label>
     <table className="breakdown near"><tbody>{ROWS.map(([kind, label, source]) => <tr key={kind}><td>{t(label)}</td><td>
       {place.near[kind]?.slice(0, count).map((n, i) => <div key={i}><bdi>{n.name ?? t('without name')}</bdi> · {far(n.distance)} · <span className="walk">{t('≈ {n} min', { n: n.walk })}</span>
-        {n.lines && <small><bdi dir="ltr">{short(n.lines)}</bdi>{n.perHour !== null && ` · ${n.perHour < 1 ? t('less than 1 departures per hour') : t('{n} departures per hour', { n: Math.round(n.perHour) })}`}</small>}</div>)
+        {n.lines && <><StopLines lines={n.lines} modes={n.modes} known={known} />{n.perHour !== null && <small>{departures(n.perHour)}</small>}</>}</div>)
         ?? (ready(source) ? t('none') : t('No data'))}</td></tr>)}</tbody></table>
     <p className="tiny">{t('≈ walking time, an estimate: straight line + 30%, 4.8 km/h.')}<br />{t('Departures: all lines and directions together, on a working day from 6:00 to 20:00. Only hvv.')}<br />
       {state.sources.filter(s => s.lastOk && (s.kind === 'transport' || s.kind === 'places' || s.kind === 'noise' || s.kind === 'flood' && s.state === home)).map(s => <span key={s.key}>{rich('{source}, collected {date}', { source: <bdi dir="ltr">{s.attribution}</bdi>, date: date(s.lastOk!) })}<br /></span>)}</p>

@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { getRoad, getTravel, type Road, type RoadMode } from '../api/client';
 import type { SavedPlace } from '../lib/calc';
-import { raw, t } from '../lib/i18n';
-import { changes, lineNames, minutes, perHour, placeName, useAsk } from '../lib/travel';
+import { t } from '../lib/i18n';
+import { changes, minutes, perHour, placeName, useAsk } from '../lib/travel';
+import { Chain } from './LineBadge';
 import { far } from './NearBy';
 import { Failed, RoadNote, TimetableNote } from './RoadNotes';
 import SearchBox from './SearchBox';
@@ -35,7 +36,7 @@ export default function GetThere({ point, pointName, places, version, onPlaces, 
     if (travel.busy) return <div><span>{t('Public transport')}</span> {t('Asking ...')}</div>;
     if (!answer || !travel.value?.day) return <div><span>{t('Public transport')}</span> {t('No data')}</div>;
     if (!trip) return <div><span>{t('Public transport')}</span> {t('No way found, or walking is faster (≈ {n} min).', { n: answer.walk })}</div>;
-    return <div><span>{t('Public transport')}</span> <b>{minutes(trip.minutes)}</b><small><bdi dir="ltr">{lineNames(trip)}</bdi>{t(', ')}{changes(trip.changes)}{t(', ')}{perHour(trip.choices)}</small></div>;
+    return <div><span>{t('Public transport')}</span> <b>{minutes(trip.minutes)}</b><Chain legs={trip.legs} /><small>{changes(trip.changes)}{t(', ')}{perHour(trip.choices)}</small></div>;
   };
   const rename = (i: number, name: string) => {
     if (name && name !== placeName(places[i])) onPlaces(places.map((p, n) => n === i ? { ...p, name } : p));

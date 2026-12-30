@@ -38,7 +38,9 @@ export interface History { state: string; status: Status; source: string; street
 
 async function call<T>(path: string, method = 'GET', body?: unknown, signal?: AbortSignal): Promise<T> {
   const res = await fetch(path, {
-    method, signal, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined,
+    // A file is sent as it is, everything else as JSON.
+    method, signal, headers: body ? { 'Content-Type': body instanceof Blob ? 'application/zip' : 'application/json' } : undefined,
+    body: body instanceof Blob ? body : body ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) {
     const problem = await res.json().catch(() => null);
@@ -59,15 +61,24 @@ export const getPlace = (lng: number, lat: number, near?: number) => call<Place>
 
 // Ways: by public transport (own server), by car, bicycle and on foot (outside service).
 export interface Spot { lng: number; lat: number }
-export interface Leg { line: string; mode: string; from: string; to: string; depart: string; arrive: string; minutes: number; path: [number, number][] } // line '' = walk
+export interface Leg { line: string; mode: string; color: string; from: string; to: string; depart: string; arrive: string; minutes: number; path: [number, number][] } // line '' = walk
 export interface Trip { minutes: number; depart: string; arrive: string; changes: number; choices: number; legs: Leg[] }
-export interface Travel { day: string; answers: { metres: number; walk: number; trip: Trip | null }[] } // day '' = no timetable yet
+export type Way = Trip & { starts?: string[] }; // starts = example departures with the same lines
+// ways: only with one target
+export interface Travel { day: string; ways?: Way[]; answers: { metres: number; walk: number; trip: Trip | null }[] } // day '' = no timetable yet
 export type RoadMode = 'car' | 'bike' | 'foot';
 export interface Road { status: 'ok' | 'none' | 'failed'; minutes: number; metres: number; path: [number, number][] }
 export interface Result { name: string; kind: PlaceKind | 'area'; near: string | null; lng: number; lat: number }
 const spot = ({ lng, lat }: Spot) => ({ lng, lat }); // the server accepts no other fields
 export const getTravel = (from: Spot, targets: Spot[], signal: AbortSignal) => call<Travel>('/api/travel', 'POST', { from: spot(from), targets: targets.map(spot) }, signal);
 export const getRoad = (mode: RoadMode, from: Spot, targets: Spot[], signal: AbortSignal) => call<Road[]>('/api/road', 'POST', { mode, from: spot(from), targets: targets.map(spot) }, signal);
+export interface AroundPlace { name: string | null; distance: number; walk: number; modes: string | null; lines: string | null; perHour: number | null; lng: number; lat: number }
+export interface Around {
+  inside: boolean; minutes: number; metres: number; // metres = radius in a straight line
+  lines: { line: string; mode: string | null; color: string | null; stop: string; walk: number }[];
+  places: Partial<Record<PlaceKind, AroundPlace[]>>;
+}
+export const getAround = (lng: number, lat: number, minutes: number, signal: AbortSignal) => call<Around>(`/api/around?lng=${lng}&lat=${lat}&minutes=${minutes}`, 'GET', undefined, signal);
 export const searchPlaces = (text: string, signal: AbortSignal) => call<Result[]>(`/api/search?q=${encodeURIComponent(text)}`, 'GET', undefined, signal);
 export const getGround = (lng: number, lat: number, signal: AbortSignal) => call<Ground>(`/api/ground?lng=${lng}&lat=${lat}`, 'GET', undefined, signal);
 export const getHistory = (lng: number, lat: number, signal: AbortSignal) => call<History>(`/api/history?lng=${lng}&lat=${lat}`, 'GET', undefined, signal);
@@ -102,7 +113,10 @@ export const votePlot = (id: number, vote: Vote) => call<void>(`/api/plots/${id}
 export interface Title { de: string; en: string; fa: string }
 export interface Chapter { id: string; title: Title; keys: string; sources: { title: string; url: string }[]; text: { en: string; fa: string } }
 export interface Book { checked: string; parts: { title: Title; chapters: Chapter[] }[]; words: Title[] }
-export const getBook = () => call<{ book: Book; ai: boolean }>('/api/book');
+export const getBook = () => call<{ book: Book; ai: boolean; changedAt: string | null }>('/api/book'); // changedAt null = the book of the app
+export interface BookResult { chapters: number; words: number; warnings: string[] }
+export const uploadBook = (file: File) => call<BookResult>('/api/admin/book', 'PUT', file);
+export const originalBook = () => call<void>('/api/admin/book', 'DELETE');
 export interface Message { role: 'user' | 'assistant'; content: string }
 export const ask = (messages: Message[]) => call<{ answer: string }>('/api/ask', 'POST', { messages }).then(r => r.answer);
 
