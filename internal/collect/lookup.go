@@ -27,6 +27,11 @@ type Lookup struct {
 
 	mu    sync.Mutex // mu = mutex, protects saved
 	saved map[string]savedAnswer
+
+	roadsURL  string
+	roadPause time.Duration // between two requests to the routing service
+	roadMu    sync.Mutex    // protects roadNext
+	roadNext  time.Time     // when the next request is allowed
 }
 
 type savedAnswer struct {
@@ -44,6 +49,8 @@ func NewLookup(db *sql.DB) *Lookup {
 		soilURL:   "https://umweltgeodienste.schleswig-holstein.de/WFS_BodenkundlicheKarten",
 		valuesURL: "https://geodienste.hamburg.de/HH_WFS_Bodenrichtwerte",
 		saved:     map[string]savedAnswer{},
+		roadsURL:  roadsURL,
+		roadPause: 1100 * time.Millisecond,
 	}
 }
 

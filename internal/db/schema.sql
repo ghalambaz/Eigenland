@@ -185,6 +185,15 @@ SELECT
             FROM public.noise WHERE public.ST_Intersects(geom, p)) END
 $$;
 
+-- Squares of 300 m with an area score, only for states that do not give us land
+-- values. Without them these states would be gray on the map.
+CREATE TABLE IF NOT EXISTS cell (
+    state       text NOT NULL,
+    s_transport int, s_shops int, s_culture int, s_noise int,
+    geom        geometry(Polygon, 4326) NOT NULL
+);
+CREATE INDEX IF NOT EXISTS cell_geom ON cell USING gist (geom);
+
 -- Plots for sale, typed in by the users. All users see them.
 CREATE TABLE IF NOT EXISTS plot (
     id         bigserial PRIMARY KEY,

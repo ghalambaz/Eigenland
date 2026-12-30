@@ -46,6 +46,9 @@ func TestFind(t *testing.T) {
 	if text := show(trip.Legs); text != want {
 		t.Fatal(text)
 	}
+	if path := fmt.Sprint(trip.Legs[2].Path, trip.Legs[3].Path); path != "[[10.05 53.5] [10.0501 53.5]] [[10.0501 53.5] [10.1 53.5]]" {
+		t.Fatal(path)
+	}
 	if b := got[1].Trip; b == nil || b.Minutes != 5 || b.Changes != 0 {
 		t.Fatalf("%+v", b)
 	}
@@ -111,7 +114,8 @@ func TestAgainstSimple(t *testing.T) {
 			t.Fatalf("round %d: %+v, want %d minutes", round, got, best)
 		}
 		for i := 1; i < len(got.Legs); i++ { // no part may start before the part before it ends
-			if got.Legs[i].Depart < got.Legs[i-1].Arrive || got.Legs[i].From != got.Legs[i-1].To {
+			if got.Legs[i].Depart < got.Legs[i-1].Arrive || got.Legs[i].From != got.Legs[i-1].To ||
+				got.Legs[i].Path[0] != got.Legs[i-1].Path[len(got.Legs[i-1].Path)-1] {
 				t.Fatalf("round %d: %s", round, show(got.Legs))
 			}
 		}

@@ -39,6 +39,8 @@ func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.F
 	mux.HandleFunc("GET /api/state", s.state)
 	mux.HandleFunc("GET /api/at", s.at)
 	mux.HandleFunc("GET /api/lines/{z}/{x}/{y}", s.lines)
+	mux.HandleFunc("POST /api/road", s.needs(false, s.road))
+	mux.HandleFunc("GET /api/search", s.search)
 	mux.HandleFunc("POST /api/travel", s.needs(false, s.travel))
 	mux.HandleFunc("GET /api/ground", s.live(s.lookup.Ground))
 	mux.HandleFunc("GET /api/history", s.live(s.lookup.History))
@@ -312,7 +314,7 @@ const placeSQL = `
 
 // mapFormat is a part of the data version. Change it when the content of
 // tiles or districts changes, so no browser uses old saved ones.
-const mapFormat = "2"
+const mapFormat = "3"
 
 // cacheVersion lets the browser keep an answer when its address has the data
 // version (?v=...). New data has a new version, so nothing old is shown.
@@ -350,7 +352,11 @@ func (s *Server) tile(w http.ResponseWriter, r *http.Request) {
 			FROM zone z, box
 			WHERE z.kind = 'house' AND z.geom && ST_Transform(box.b, 4326)
 			ORDER BY z.geom, z.value)
-		SELECT coalesce(ST_AsMVT(shapes, 'zones', $4), '') FROM shapes WHERE geom IS NOT NULL`, z, x, y, extent).Scan(&body)
+		SELECT coalesce((SELECT ST_AsMVT(shapes, 'zones', $4) FROM shapes WHERE geom IS NOT NULL), '')
+		    || coalesce((SELECT ST_AsMVT(squares, 'cells', $4) FROM (
+				SELECT c.s_transport AS st, c.s_shops AS ss, c.s_culture AS sc, c.s_noise AS sn,
+				       ST_AsMVTGeom(ST_Transform(c.geom, 3857), box.b, $4, $4 / 16) AS geom
+				FROM cell c, box WHERE c.geom && ST_Transform(box.b, 4326)) squares WHERE geom IS NOT NULL), '')`, z, x, y, extent).Scan(&body)
 	if err != nil {
 		if r.Context().Err() == nil { // moving the map cancels old requests
 			fail(w, http.StatusInternalServerError, "database error", err)

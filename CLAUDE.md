@@ -80,7 +80,10 @@ Public transport: `lines.go` reads line paths, rides and change times from the h
 is `internal/travel` (connection scan, start 7:30-8:30 on one working day, tested against a slow simple
 search). Walking is an estimate: straight line + 30%, 80 m per minute. `/api/travel`, `/api/lines`.
 On 30 Dec 2026 the same method gave good times with the real timetable, for example Ahrensburg-Hbf 24 min.
-UI for it: not built yet (own places of each user, number of near places, lines on the map).
+`/api/road`: car, bicycle and walking on real roads, asked live from routing.openstreetmap.de (FOSSGIS). Its
+rules: one request per second (`turn` in `roads.go`), show the source and a link to "fix the map". No traffic jams.
+`/api/search`: places by name. `cell`: squares with an area score for states without land values.
+UI for all of this: not built yet.
 
 Do this first:
 0. After `make start`: noise-road and noise-rail must end with "ok" (`make status`). Click a place in

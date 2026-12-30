@@ -258,4 +258,11 @@ func TestScores(t *testing.T) {
 	if got != "100/80/100/20 0/0/0/0" {
 		t.Fatal(got)
 	}
+	// Here Hamburg gives no land values (no source for it), so the map needs squares:
+	// one near the station with good points, but none far away from everything.
+	var near, far int
+	if err := conn.QueryRow(`SELECT count(*) FILTER (WHERE ST_Intersects(geom, ST_SetSRID(ST_MakePoint(10.03, 53.55), 4326)) AND s_shops = 100 AND s_transport > 50),
+		count(*) FILTER (WHERE ST_DistanceSphere(ST_Centroid(geom), ST_SetSRID(ST_MakePoint(10.03, 53.5525), 4326)) > 1500) FROM cell`).Scan(&near, &far); err != nil || near != 1 || far != 0 {
+		t.Fatal(err, near, far)
+	}
 }

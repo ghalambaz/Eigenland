@@ -34,7 +34,7 @@ func TestAPI(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer conn.Close()
-	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area, setting, place, flood, noise, transport_line, timetable, app_user, company, note, plot, plot_vote;
+	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area, setting, place, flood, noise, transport_line, timetable, cell, app_user, company, note, plot, plot_vote;
 		INSERT INTO collection_area SELECT 1, name, geom, with_margin(geom) FROM district WHERE id = 'DE600';
 		INSERT INTO zone (source, ext_id, state, name, value, kind, job_id, geom) VALUES
 		('hamburg', 'big', 'Hamburg', 'Big', 900, 'flat', 1, ST_Multi(ST_MakeEnvelope(10.1, 53.5, 10.2, 53.65, 4326))),
@@ -90,6 +90,26 @@ func TestAPI(t *testing.T) {
 	}
 	call("GET", "/api/lines/11/1081/660", "", 200)
 	call("GET", "/api/lines/20/1/1", "", 400)
+	search := func(q string) (list []map[string]any) {
+		t.Helper()
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, httptest.NewRequest("GET", "/api/search?q="+url.QueryEscape(q), nil))
+		if err := json.Unmarshal(w.Body.Bytes(), &list); err != nil || w.Code != 200 {
+			t.Fatal(q, w.Code, w.Body)
+		}
+		return list
+	}
+	if list := search("hous"); len(list) != 1 || list[0]["kind"] != "area" || list[0]["near"] != "Hamburg" {
+		t.Fatal(list)
+	}
+	if list := search("top"); len(list) == 0 || list[0]["kind"] != "station" {
+		t.Fatal(list)
+	}
+	for _, q := range []string{"h", "%%", "_top", `\\`} {
+		if list := search(q); len(list) != 0 {
+			t.Fatal(q, list)
+		}
+	}
 	call("POST", "/api/travel", `{"from":{"lng":10,"lat":53.5},"targets":[{"lng":10.1,"lat":53.5}]}`, 401)
 	near := place["near"].(map[string]any)
 	stations := near["station"].([]any)
@@ -336,5 +356,6 @@ func testTravel(t *testing.T, conn *sql.DB, call func(method, path, body string,
 		}
 	}
 	call("POST", "/api/travel", `{"from":{"lng":10,"lat":53.5},"targets":[]}`, 400)
+	call("POST", "/api/road", `{"mode":"plane","from":{"lng":10,"lat":53.5},"targets":[{"lng":10.1,"lat":53.5}]}`, 400)
 	call("POST", "/api/travel", `{"from":{"lng":0,"lat":0},"targets":[{"lng":10.1,"lat":53.5}]}`, 400)
 }

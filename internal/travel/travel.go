@@ -72,6 +72,10 @@ type Leg struct {
 	Depart  string `json:"depart"`
 	Arrive  string `json:"arrive"`
 	Minutes int    `json:"minutes"`
+	// Path has all stops of this part as [lng, lat], for the map. A walk has only start and end.
+	Path [][2]float64 `json:"path"`
+
+	first, last int32 // numbers of hops; only for rides
 }
 
 type Trip struct {
@@ -241,6 +245,7 @@ func (r *Router) Find(from Point, targets []Point) []Answer {
 			}
 		}
 		if rides > 0 && minutes < answers[i].Walk {
+			r.addPaths(b.legs, from, targets[i])
 			answers[i].Trip = &Trip{Minutes: minutes, Depart: clock(b.start), Arrive: clock(b.arrive), Changes: rides - 1, Choices: choices, Legs: b.legs}
 		}
 	}
@@ -268,7 +273,7 @@ func (r *Router) best(arrival []int, ends []access, last *access) int {
 func (r *Router) legs(came []step, arrival []int, last access, start, arrive int) []Leg {
 	var legs []Leg
 	add := func(line Line, from, to string, depart, at int) {
-		legs = append(legs, Leg{line.Name, line.Mode, from, to, clock(depart), clock(at), at - depart})
+		legs = append(legs, Leg{Line: line.Name, Mode: line.Mode, From: from, To: to, Depart: clock(depart), Arrive: clock(at), Minutes: at - depart, first: -1})
 	}
 	stop := last.stop
 	add(Line{}, r.Stops[stop].Name, "", arrival[stop], arrive)
@@ -283,10 +288,49 @@ func (r *Router) legs(came []step, arrival []int, last access, start, arrive int
 			add(Line{}, r.Stops[end.To].Name, r.Stops[stop].Name, int(end.Arr), arrival[stop])
 		}
 		add(r.Lines[r.Trips[first.Trip]], r.Stops[first.From].Name, r.Stops[end.To].Name, int(first.Dep), int(end.Arr))
+		legs[len(legs)-1].first, legs[len(legs)-1].last = s.first, s.last
 		stop = first.From
 	}
 	slices.Reverse(legs)
+	// Two walks at the end (change the platform, then walk to the target) are one walk.
+	if n := len(legs); n > 1 && legs[n-1].Line == "" && legs[n-2].Line == "" {
+		legs[n-2].To, legs[n-2].Arrive = "", legs[n-1].Arrive
+		legs[n-2].Minutes += legs[n-1].Minutes
+		legs = legs[:n-1]
+	}
 	return legs
+}
+
+// addPaths fills the way of every part. A walk goes from the end of the part
+// before to the start of the next one.
+func (r *Router) addPaths(legs []Leg, from, to Point) {
+	at := func(stop int32) [2]float64 { return [2]float64{r.Stops[stop].Lng, r.Stops[stop].Lat} }
+	for i := range legs {
+		leg := &legs[i]
+		if leg.first < 0 {
+			continue
+		}
+		trip := r.Hops[leg.first].Trip
+		for _, hop := range r.Hops[leg.first : leg.last+1] {
+			if hop.Trip == trip {
+				leg.Path = append(leg.Path, at(hop.From))
+			}
+		}
+		leg.Path = append(leg.Path, at(r.Hops[leg.last].To))
+	}
+	for i := range legs {
+		if legs[i].first >= 0 {
+			continue
+		}
+		a, b := [2]float64{from.Lng, from.Lat}, [2]float64{to.Lng, to.Lat}
+		if i > 0 {
+			a = legs[i-1].Path[len(legs[i-1].Path)-1]
+		}
+		if i+1 < len(legs) {
+			b = at(r.Hops[legs[i+1].first].From)
+		}
+		legs[i].Path = [][2]float64{a, b}
+	}
 }
 
 func clock(minutes int) string { return fmt.Sprintf("%02d:%02d", minutes/60%24, minutes%60) }
