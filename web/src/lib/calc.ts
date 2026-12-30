@@ -1,3 +1,5 @@
+import { language, rtlNumber, type Language } from './i18n';
+
 // Pure calculation, no UI. There is one house per family. The results are for
 // all houses in YOUR loan: 1 house if each family has its own loan, or 2-3
 // houses if families take one loan together. Budget and cost always cover the
@@ -24,6 +26,7 @@ export interface Finance {
   weights: number[]; // area score: land price, transport, supermarkets, culture, quiet; the sum is 100
   workshopTools: number; // € for foundation, power and machines of the workshop
   offer: Offer;
+  language: Language; // the language of the screens, saved for each user
 }
 
 export interface Values {
@@ -56,6 +59,7 @@ export const DEFAULT_FINANCE: Finance = {
   ],
   loanFamilies: 1, estimated: false,
   houses: 2, attached: true, houseSize: 130, plotSize: 350, basement: false, garage: false, flatRoof: false,
+  language: 'en',
   heatPump: false, solar: false, workshop: false, workshopTools: 0, weights: [30, 30, 15, 10, 15],
   offer: { on: false, total: 0, old: false, government: null, interest: null, governmentInterest: null, repayment: null, freeMonths: null },
 };
@@ -70,8 +74,10 @@ export const NOTARY_PERCENT = 2;
 export const BROKER_PERCENT = 3.57;
 export const feePercent = (state: string) => PURCHASE_TAX[state] + NOTARY_PERCENT + BROKER_PERCENT;
 
-export const money = (n: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+// Farsi: the word یورو after the number reads better inside right-to-left text than the € sign.
+export const money = (n: number) => language() === 'fa'
+  ? rtlNumber(`${new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 0 }).format(n)}\u00a0یورو`)
+  : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
 
 export const netOf = (family: Family) => family.netPerPerson.slice(0, family.applicants).reduce((sum, n) => sum + (n || 0), 0);
 export const inLoan = (f: Finance) => f.families.slice(0, f.loanFamilies);

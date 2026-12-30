@@ -48,6 +48,7 @@ Delete everything, also the data: `docker compose down -v`.
   first user is the admin. Forgotten? `make reset-password NAME=Mohammad`
 - Click a place: land value, source, date and the cost of your house
 - Setup, settings and price colors (saved for each user)
+- English or Farsi (right to left, Vazirmatn font, Persian digits), chosen by each user
 
 - Book: 42 chapters about land, house types, costs, loans, taxes and contracts, in English and
   Farsi with the German terms, with search, letters and a dictionary

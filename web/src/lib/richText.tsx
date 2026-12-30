@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Copy } from 'lucide-react';
+import { t } from './i18n';
 
 // A link to a chapter of the book, written as [[chapter-id]].
 export interface ChapterLinks { title: (id: string) => string | undefined; open: (id: string) => void }
@@ -18,7 +19,7 @@ function inline(text: string, links?: ChapterLinks): ReactNode[] {
 
 function CopyBox({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
-  return <div className="copy-box" dir="ltr"><pre className="letter">{text}</pre><button type="button" className="btn" onClick={() => navigator.clipboard?.writeText(text).then(() => setCopied(true))}><Copy size={14} />{copied ? 'Copied' : 'Copy'}</button></div>;
+  return <div className="copy-box" dir="ltr"><pre className="letter">{text}</pre><button type="button" className="btn" onClick={() => navigator.clipboard?.writeText(text).then(() => setCopied(true))}><Copy size={14} />{copied ? t('Copied') : t('Copy')}</button></div>;
 }
 
 const cellsOf = (row: string) => row.trim().replace(/^\||\|$/g, '').split('|').map(cell => cell.trim());

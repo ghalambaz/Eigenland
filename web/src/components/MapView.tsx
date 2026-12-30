@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import maplibregl, { Map as MLMap, type ExpressionSpecification, type GeoJSONSource, type VectorTileSource } from 'maplibre-gl';
 import type { AppState, Districts } from '../api/client';
 import { budgetOf, buildingCost, landFactor, PURCHASE_TAX, type Finance, type Values } from '../lib/calc';
-import { firstLabel, loadBasemap } from '../lib/basemap';
+import { firstLabel, loadBasemap, mapLabels } from '../lib/basemap';
+import { areaName, language, raw, t } from '../lib/i18n';
 import { areaColor } from '../lib/score';
 import { addDrawing, showDrawing } from '../lib/draw';
 import type { Point } from '../lib/shape';
@@ -94,12 +95,13 @@ export default function MapView({ state, districts, finance, values, color, plot
     if (!map) return;
     const made = markers.map(({ lng, lat, text, plain, active }) => {
       const element = document.createElement('button');
-      element.className = `map-number ${plain ? 'plain' : ''} ${active ? 'active' : ''}`; element.textContent = text; element.ariaLabel = `Place ${text}`;
+      element.className = `map-number ${plain ? 'plain' : ''} ${active ? 'active' : ''}`; element.textContent = raw(text); element.ariaLabel = t('Place {name}', { name: raw(text) });
       element.onclick = e => { e.stopPropagation(); mark.current(text); };
       return new maplibregl.Marker({ element }).setLngLat([lng, lat]).addTo(map);
     });
     return () => made.forEach(m => m.remove());
-  }, [map, markers]);
+  }, [map, markers, language()]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (map) mapLabels(map); }, [map, language()]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!map || !fit?.length) return;
     // On a phone, the open panel covers the lower part of the map.
@@ -109,5 +111,5 @@ export default function MapView({ state, districts, finance, values, color, plot
   }, [map, fit]);
   useEffect(() => { map?.setFilter('zone-selected', ['==', ['get', 'id'], selected ?? '']); }, [map, selected]);
 
-  return <div ref={box} className="map-canvas" aria-label={`Map of ${state.area.label}`} />;
+  return <div ref={box} className="map-canvas" dir="ltr" aria-label={t('Map of {area}', { area: areaName(state.area.label) })} />;
 }

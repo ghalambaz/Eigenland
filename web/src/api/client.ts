@@ -1,4 +1,5 @@
 import type { Parts } from '../lib/score';
+import { serverText, t } from '../lib/i18n';
 import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import type { Values } from '../lib/calc';
 
@@ -40,7 +41,7 @@ async function call<T>(path: string, method = 'GET', body?: unknown, signal?: Ab
   });
   if (!res.ok) {
     const problem = await res.json().catch(() => null);
-    throw new Error(problem?.error ?? `Server answered ${res.status}`);
+    throw new Error(problem?.error ? serverText(problem.error) : t('Server answered {status}', { status: res.status }));
   }
   return res.status === 202 || res.status === 204 ? (undefined as T) : res.json();
 }

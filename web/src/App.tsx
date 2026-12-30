@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { BookOpen, Building2, LogOut, NotebookPen, Map as MapIcon, MapPin, MessageCircle, Settings, Shield } from 'lucide-react';
 import { getBook, getDistricts, getLogin, getState, logout, saveSettings, type AppState, type Book, type Districts, type Login, type Message } from './api/client';
 import LoginPage from './components/LoginPage';
+import LanguageChoice from './components/LanguageChoice';
 import SettingsPanel from './components/SettingsPanel';
 import { DEFAULT_FINANCE, DEFAULT_VALUES, type Family, type Finance } from './lib/calc';
+import { areaName, rememberLanguage, savedLanguage, setLanguage, t, type Language } from './lib/i18n';
 import AdminPage from './pages/AdminPage';
 import AskPage from './pages/AskPage';
 import BookPage from './pages/BookPage';
@@ -23,7 +25,7 @@ function upgradeFinance(old: Record<string, unknown>) {
   return { ...rest, families: [{ applicants, netPerPerson, savings, otherLoans }, ...DEFAULT_FINANCE.families.slice(1)] };
 }
 
-const Brand = () => <div className="brand"><span className="brand-mark">e</span><span>eigenland</span></div>;
+const Brand = () => <div className="brand" dir="ltr"><span className="brand-mark">e</span><span>eigenland</span></div>;
 
 // New users start with 0.
 const NEW_USER: Finance = {
@@ -47,17 +49,25 @@ export default function App() {
   const [login, setLogin] = useState<Login | null>(null), [error, setError] = useState('');
   const load = () => getLogin().then(l => { setLogin(l); setError(''); }).catch(e => setError((e as Error).message));
   useEffect(() => { load(); }, []);
+  const [, redraw] = useState(0);
   if (login?.me) return <Home key={login.me.name} login={login} me={login.me} onLogin={setLogin} onLogout={() => { logout().catch(() => {}).then(load); }} />;
-  return <div className="wizard-wrap"><div className="wizard" style={{ maxWidth: 460 }}><Brand /><p className="tagline">Your own land. Your own house. In Germany.</p>
+  // Nobody is logged in: use the last language of this browser.
+  setLanguage(savedLanguage());
+  return <div className="wizard-wrap"><div className="wizard" style={{ maxWidth: 460 }}><Brand /><p className="tagline">{t('Your own land. Your own house. In Germany.')}</p>
+    <LanguageChoice onChange={l => { rememberLanguage(l); setError(''); redraw(n => n + 1); }} />
     {error && <p className="tag warn">{error}</p>}
-    {login ? <LoginPage key={login.users.length} users={login.users} onLogin={setLogin} /> : !error && <p className="intro">Loading ...</p>}
+    {login ? <LoginPage key={login.users.length} users={login.users} onLogin={setLogin} /> : !error && <p className="intro">{t('Loading ...')}</p>}
   </div></div>;
 }
 
 function Home({ login, me, onLogin, onLogout }: { login: Login; me: NonNullable<Login['me']>; onLogin: (login: Login) => void; onLogout: () => void }) {
   const user = me.name;
-  const [saved, setSaved] = useState<Finance>(() => me.settings ? merged(me.settings) : oldSettings(user) ?? (me.admin ? DEFAULT_FINANCE : NEW_USER));
-  const save = (next: Finance) => saveSettings(next).then(() => { setSaved(next); try { localStorage.removeItem(oldKey(user)); } catch { /* private mode */ } });
+  // A new user starts with the language of the login page. A saved language wins.
+  const [saved, setSaved] = useState<Finance>(() => me.settings ? merged(me.settings) : oldSettings(user) ?? { ...(me.admin ? DEFAULT_FINANCE : NEW_USER), language: savedLanguage() });
+  const [stored, setStored] = useState(!!me.settings); // stored = the server has settings of this user
+  setLanguage(saved.language);
+  useEffect(() => rememberLanguage(saved.language), [saved.language]);
+  const save = (next: Finance) => saveSettings(next).then(() => { setSaved(next); setStored(true); try { localStorage.removeItem(oldKey(user)); } catch { /* private mode */ } });
   const [draft, setDraft] = useState<Finance | null>(null), [wizard, setWizard] = useState(!me.settings && !oldSettings(user));
   const [page, setPage] = useState<Page>('Map');
   // Between the map and the plots: which place to show, and which place was chosen.
@@ -77,23 +87,32 @@ function Home({ login, me, onLogin, onLogout }: { login: Login; me: NonNullable<
   const version = state?.version;
   useEffect(() => { if (version) getDistricts(version).then(setDistricts).catch(e => setError(e.message)); }, [version]);
 
+  // Save the new language at once. Other values that are not saved stay only in the draft.
+  // In the first setup nothing is saved yet: the language is saved at the end of it.
+  const changeLanguage = (language: Language) => {
+    const next = { ...saved, language };
+    setSaved(next); setError('');
+    if (draft) setDraft({ ...draft, language });
+    if (stored) saveSettings(next).catch(e => setError((e as Error).message));
+  };
+
   const values = { ...DEFAULT_VALUES, ...state?.values }, finance = draft ?? saved;
-  if (wizard) return <Wizard initial={saved} values={values} onDone={f => { save(f).then(() => setWizard(false)).catch(e => setError((e as Error).message)); }} error={error} />;
+  if (wizard) return <Wizard initial={saved} values={values} onLanguage={changeLanguage} onDone={f => { save({ ...f, language: saved.language }).then(() => setWizard(false)).catch(e => setError((e as Error).message)); }} error={error} />;
 
   const settings = { finance, values, testing: draft !== null, onChange: setDraft, onSave: () => { save(finance).then(() => setDraft(null)).catch(e => setError((e as Error).message)); }, onReset: () => setDraft(null) };
   const pages = PAGES.filter(([name]) => name !== 'Admin' || me.admin);
-  const buttons = pages.map(([name, Icon]) => <button key={name} className={page === name ? 'active' : ''} onClick={() => { setView({ point: null }); setChosen(null); if (page === 'Book') setChapter(null); setPage(name); }}><Icon size={17} /><span>{name}</span></button>);
+  const buttons = pages.map(([name, Icon]) => <button key={name} className={page === name ? 'active' : ''} onClick={() => { setView({ point: null }); setChosen(null); if (page === 'Book') setChapter(null); setPage(name); }}><Icon size={17} /><span>{t(name)}</span></button>);
   return <div className="app-shell">
-    <aside className="sidebar"><Brand /><div className="nav">{buttons}</div><div className="sidebar-bottom"><div className="user-mini"><div className="avatar">{user[0]}</div><div className="user-copy"><b style={{ fontSize: 13 }}>{user}</b><small>{me.admin ? 'Admin' : 'User'}</small></div></div></div></aside>
+    <aside className="sidebar"><Brand /><div className="nav">{buttons}</div><div className="sidebar-bottom"><div className="user-mini"><div className="avatar">{user[0]}</div><div className="user-copy"><b style={{ fontSize: 13 }}><bdi>{user}</bdi></b><small>{me.admin ? t('Admin') : t('User')}</small></div></div></div></aside>
     <main className="main">
-      <div className="topbar"><div><div className="eyebrow">{state?.area.label ?? '...'}{running && ' · collecting data ...'}</div><h1>{page}</h1></div><button className="btn" onClick={onLogout}><LogOut size={15} />Switch user</button></div>
+      <div className="topbar"><div><div className="eyebrow">{state ? areaName(state.area.label) : '...'}{running && t(' · collecting data ...')}</div><h1>{t(page)}</h1></div><button className="btn" onClick={onLogout}><LogOut size={15} className="mirror" />{t('Switch user')}</button></div>
       {error && <p className="tag warn" style={{ margin: '14px 30px 0' }}>{error}</p>}
-      {page === 'Settings' ? <div className="content" style={{ maxWidth: 650 }}><SettingsPanel {...settings} /><button className="btn" style={{ marginTop: 14 }} onClick={() => setWizard(true)}>Start the setup again</button></div>
-        : page === 'Plots' ? <PlotsPage user={user} finance={finance} values={values} start={chosen} onStartUsed={() => setChosen(null)} onShow={(point, plotId) => { setView({ point, plotId }); setPage('Map'); }} /> : page === 'Companies' ? <CompaniesPage /> : page === 'Notes' ? <NotesPage /> : reads ? !library ? <div className="empty">Loading ...</div>
+      {page === 'Settings' ? <div className="content" style={{ maxWidth: 650 }}><LanguageChoice onChange={changeLanguage} /><SettingsPanel {...settings} /><button className="btn" style={{ marginTop: 14 }} onClick={() => setWizard(true)}>{t('Start the setup again')}</button></div>
+        : page === 'Plots' ? <PlotsPage user={user} finance={finance} values={values} start={chosen} onStartUsed={() => setChosen(null)} onShow={(point, plotId) => { setView({ point, plotId }); setPage('Map'); }} /> : page === 'Companies' ? <CompaniesPage /> : page === 'Notes' ? <NotesPage /> : reads ? !library ? <div className="empty">{t('Loading ...')}</div>
           : page === 'Book' ? <BookPage book={library.book} open={chapter} onOpen={setChapter} onAsk={text => { setQuestion(text); setPage('Ask AI'); }} />
           : <AskPage {...library} talk={talk} onTalk={setTalk} draft={question} onDraft={setQuestion} onOpen={id => { setChapter(id); setPage('Book'); }} />
-        : !state ? <div className="empty">Loading ...</div>
-        : page === 'Admin' && me.admin ? !districts ? <div className="empty">Loading ...</div> : <AdminPage login={login} onLogin={onLogin} state={state} districts={districts} values={values} onState={load} />
+        : !state ? <div className="empty">{t('Loading ...')}</div>
+        : page === 'Admin' && me.admin ? !districts ? <div className="empty">{t('Loading ...')}</div> : <AdminPage login={login} onLogin={onLogin} state={state} districts={districts} values={values} onState={load} />
         : <MapPage state={state} districts={districts} {...settings} view={view} onPlot={(point, id) => { setChosen({ point, id }); setPage('Plots'); }} />}
     </main>
     <div className="mobile-bottom">{buttons}</div>

@@ -1,4 +1,5 @@
 import type { Book, Chapter, Title } from '../api/client';
+import { language } from './i18n';
 
 export type Lang = 'en' | 'fa' | 'both';
 
@@ -42,5 +43,6 @@ export const searchWords = (words: Title[], query: string) => {
 };
 
 const KEY = 'eigenland.book.language';
-export const savedLang = (): Lang => { try { const l = localStorage.getItem(KEY); return l === 'fa' || l === 'both' ? l : 'en'; } catch { return 'en'; } };
+// Without an own choice, the book starts in the language of the app.
+export const savedLang = (): Lang => { try { const l = localStorage.getItem(KEY); return l === 'en' || l === 'fa' || l === 'both' ? l : language(); } catch { return language(); } };
 export const saveLang = (lang: Lang) => { try { localStorage.setItem(KEY, lang); } catch { /* private mode */ } };

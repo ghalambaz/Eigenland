@@ -3,9 +3,10 @@ import { ArrowLeft, ArrowRight, List, MessageCircle, Search } from 'lucide-react
 import type { Book, Chapter, Title } from '../api/client';
 import { savedLang, saveLang, searchBook, searchWords, type Lang } from '../lib/book';
 import RichText, { minutes, type ChapterLinks } from '../lib/richText';
+import { date, language, t } from '../lib/i18n';
 
 const LANGS: [Lang, string][] = [['en', 'English'], ['fa', 'فارسی'], ['both', 'Both']];
-const day = (text: string) => new Date(text).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const day = (text: string) => date(text, { day: 'numeric', month: 'long', year: 'numeric' });
 const old = (checked: string) => Date.now() - new Date(checked).getTime() > 182 * 24 * 3600 * 1000; // about 6 months
 
 function Words({ words, dir }: { words: Title[]; dir: 'ltr' | 'rtl' }) {
@@ -23,27 +24,27 @@ export default function BookPage({ book, open, onOpen, onAsk }: { book: Book; op
   const choose = (next: Lang) => { setLang(next); saveLang(next); };
 
   const top = <div className="book-top">
-    <div className="book-search"><Search size={16} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search: tax, Steuer, مالیات ..." aria-label="Search in the book" dir="auto" /></div>
-    <div className="row" role="group" aria-label="Language">{LANGS.map(([key, name]) => <button key={key} className={`btn ${lang === key ? 'primary' : ''}`} aria-pressed={lang === key} onClick={() => choose(key)}>{name}</button>)}</div></div>;
+    <div className="book-search"><Search size={16} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder={t('Search: tax, Steuer, مالیات ...')} aria-label={t('Search in the book')} dir="auto" /></div>
+    <div className="row" role="group" aria-label={t('Language')}>{LANGS.map(([key, name]) => <button key={key} className={`btn ${lang === key ? 'primary' : ''}`} aria-pressed={lang === key} onClick={() => choose(key)}>{t(name)}</button>)}</div></div>;
 
   if (query.trim()) {
     const hits = searchBook(book, query), words = searchWords(book.words, query);
     return <div className="book">{top}
-      <p className="tiny">{hits.length} chapters and {words.length} words found</p>
-      {hits.length + words.length === 0 && <div className="empty">Nothing found. Try one short word, or ask the AI.<br /><button className="btn" style={{ marginTop: 14 }} onClick={() => onAsk(query)}><MessageCircle size={14} />Ask AI</button></div>}
+      <p className="tiny">{t('{chapters} chapters and {words} words found', { chapters: hits.length, words: words.length })}</p>
+      {hits.length + words.length === 0 && <div className="empty">{t('Nothing found. Try one short word, or ask the AI.')}<br /><button className="btn" style={{ marginTop: 14 }} onClick={() => onAsk(query)}><MessageCircle size={14} />{t('Ask AI')}</button></div>}
       {words.length > 0 && words.length <= 8 && <Words words={words} dir="ltr" />}
       {hits.map(({ chapter, part, text, fa }) => <button key={chapter.id} className="story-card" onClick={() => { if (fa && lang === 'en') choose('fa'); go(chapter.id); }}>
-        <span className="eyebrow">{part[main]}</span><h3 dir="auto">{chapter.title[fa ? 'fa' : main]}</h3><p dir={fa ? 'rtl' : 'ltr'}>{text}</p></button>)}</div>;
+        <span className="eyebrow" dir="auto">{part[main]}</span><h3 dir={fa || main === 'fa' ? 'rtl' : 'ltr'}>{chapter.title[fa ? 'fa' : main]}</h3><p dir={fa ? 'rtl' : 'ltr'}>{text}</p></button>)}</div>;
   }
   if (now) return <div className="book">{top}<Reader book={book} chapter={now.chapter} part={now.part} lang={lang} onOpen={go} onAsk={onAsk} />
-    <div className="book-turn">{[[at - 1, 'Before'], [at + 1, 'Next']].map(([i, name]) => { const c = chapters[i as number]?.chapter; return c ? <button key={name} className="btn" onClick={() => go(c.id)}>{name === 'Before' && <ArrowLeft size={14} />}<span>{name}: <bdi>{c.title[main]}</bdi></span>{name === 'Next' && <ArrowRight size={14} />}</button> : <span key={name} />; })}</div></div>;
+    <div className="book-turn">{[[at - 1, 'Before'], [at + 1, 'Next']].map(([i, name]) => { const c = chapters[i as number]?.chapter; return c ? <button key={name} className="btn" onClick={() => go(c.id)}>{name === 'Before' && <ArrowLeft size={14} className="mirror" />}<span>{t(name as string)}: <bdi>{c.title[main]}</bdi></span>{name === 'Next' && <ArrowRight size={14} className="mirror" />}</button> : <span key={name} />; })}</div></div>;
 
   const dir = main === 'fa' ? 'rtl' : 'ltr';
   return <div className="book">{top}
     <div dir={dir} lang={main}><h2 className="book-title">{main === 'fa' ? 'کتاب خانه‌سازی در آلمان' : 'Build your house in Germany'}</h2>
       <p className="intro">{main === 'fa' ? 'از پیدا کردن زمین تا مالیات، با زبان ساده و واژه‌های آلمانی.' : 'From finding land to saving tax, in simple words, with the German terms.'}</p></div>
-    <button className="btn primary" onClick={() => go('my-plan')}>{main === 'fa' ? 'وقت کم دارید؟ از برنامه هوشمند شروع کنید' : 'Short of time? Start with the smart plan'}</button>
-    {book.parts.map((p, i) => <section key={p.title.de} className="book-part" dir={dir} lang={main}><h3><span>{i + 1}</span>{p.title[main]} <small><bdi>{p.title.de}</bdi></small></h3>
+    <button className="btn primary" dir={dir} onClick={() => go('my-plan')}>{main === 'fa' ? 'وقت کم دارید؟ از برنامه هوشمند شروع کنید' : 'Short of time? Start with the smart plan'}</button>
+    {book.parts.map((p, i) => <section key={p.title.de} className="book-part" dir={dir} lang={main}><h3><span>{main === 'fa' ? (i + 1).toLocaleString('fa') : i + 1}</span>{p.title[main]} <small><bdi>{p.title.de}</bdi></small></h3>
       <ol>{p.chapters.map(c => <li key={c.id}><button onClick={() => go(c.id)}><b>{c.title[main]}</b><small><bdi>{c.title.de}</bdi></small></button></li>)}</ol></section>)}
     <Legend checked={book.checked} fa={main === 'fa'} /></div>;
 }
@@ -64,8 +65,8 @@ function Reader({ book, chapter, part, lang, onOpen, onAsk }: { book: Book; chap
       <div className="byline"><span><b><bdi>{chapter.title.de}</bdi></b> · {l === 'fa' ? `${minutes(chapter.text.fa).toLocaleString('fa')} دقیقه` : `${minutes(chapter.text.en)} min read`}</span></div>
       <div className="story-text"><RichText text={chapter.text[l].replace('@words', '')} dir={dir} links={links} />{chapter.text[l].includes('@words') && <Words words={book.words} dir={dir} />}</div></article>;
   };
-  return <><div className="row" style={{ margin: '4px 0 20px' }}><button className="btn" onClick={() => onOpen(null)}><List size={14} />Contents</button><button className="btn" onClick={() => onAsk(`About "${chapter.title.en}" (${chapter.title.de}): `)}><MessageCircle size={14} />Ask AI about this</button></div>
+  return <><div className="row" style={{ margin: '4px 0 20px' }}><button className="btn" onClick={() => onOpen(null)}><List size={14} />{t('Contents')}</button><button className="btn" onClick={() => onAsk(t('About "{title}" ({de}): ', { title: language() === 'fa' ? chapter.title.fa : chapter.title.en, de: chapter.title.de }))}><MessageCircle size={14} />{t('Ask AI about this')}</button></div>
     <div className={show.length > 1 ? 'book-both' : 'book-one'}>{show.map(column)}</div>
-    {chapter.sources.length > 0 && <div className="book-sources"><h4>Sources, checked {day(book.checked)}</h4><ul>{chapter.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a></li>)}</ul></div>}
+    {chapter.sources.length > 0 && <div className="book-sources"><h4>{t('Sources, checked {date}', { date: day(book.checked) })}</h4><ul>{chapter.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer"><bdi>{s.title}</bdi></a></li>)}</ul></div>}
     <Legend checked={book.checked} fa={lang === 'fa'} /></>;
 }

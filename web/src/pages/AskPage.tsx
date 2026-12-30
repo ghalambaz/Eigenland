@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { RotateCcw, Send } from 'lucide-react';
 import { ask, type Book, type Message } from '../api/client';
 import RichText, { type ChapterLinks } from '../lib/richText';
+import { rich, t } from '../lib/i18n';
 
 const IDEAS = ['How can I pay less purchase tax?', 'What does "Bereitstellungszinsen" mean?', 'با واحد دوم چقدر مالیات کم می‌شود؟', 'Which house type is cheapest for two families?'];
 const farsi = (text: string) => /[\u0600-\u06ff]/.test(text);
@@ -23,20 +24,20 @@ export default function AskPage({ book, ai, talk, onTalk, draft, onDraft, onOpen
       .catch(e => { setError((e as Error).message); onDraft(content); }).finally(() => setBusy(false));
   };
 
-  if (!ai) return <div className="content" style={{ maxWidth: 750 }}><div className="tile"><h2 className="section-title">Connect the AI first</h2>
-    <p>The book and its search work without AI. For questions, the app needs your own key for the Claude API. You pay for each question, usually a few cents.</p>
-    <ol className="ask-steps"><li>Open <a href="https://platform.claude.com" target="_blank" rel="noreferrer">platform.claude.com</a>, create a key and set a monthly limit.</li>
-      <li>In the project folder, write this line into the file <code>.env</code> (create the file if it is missing):<pre className="letter">ANTHROPIC_API_KEY=your-key</pre></li>
-      <li>Run <code>make restart</code> and reload this page.</li></ol>
-    <p className="tiny">Never send the key to anybody, also not in a chat. Git ignores the file .env.</p></div></div>;
+  if (!ai) return <div className="content" style={{ maxWidth: 750 }}><div className="tile"><h2 className="section-title">{t('Connect the AI first')}</h2>
+    <p>{t('The book and its search work without AI. For questions, the app needs your own key for the Claude API. You pay for each question, usually a few cents.')}</p>
+    <ol className="ask-steps"><li>{rich('Open {link}, create a key and set a monthly limit.', { link: <a href="https://platform.claude.com" target="_blank" rel="noreferrer">platform.claude.com</a> })}</li>
+      <li>{rich('In the project folder, write this line into the file {file} (create the file if it is missing):', { file: <code dir="ltr">.env</code> })}<pre className="letter" dir="ltr">ANTHROPIC_API_KEY=your-key</pre></li>
+      <li>{rich('Run {command} and reload this page.', { command: <code dir="ltr">make restart</code> })}</li></ol>
+    <p className="tiny">{t('Never send the key to anybody, also not in a chat. Git ignores the file .env.')}</p></div></div>;
 
   return <div className="content" style={{ maxWidth: 820 }}><div className="tile">
-    <div className="row" style={{ justifyContent: 'space-between' }}><h2 className="section-title">Ask the book</h2>{talk.length > 0 && <button className="btn" disabled={busy} onClick={() => { onTalk([]); setError(''); }}><RotateCcw size={14} />New talk</button>}</div>
-    <p className="tiny">Write in English, Farsi or German. Only your questions and the book go to the AI service (Anthropic), not your salary, savings or plots. The AI can make mistakes, so open the named chapters.</p>
-    {talk.length === 0 && !busy && <div className="row" style={{ margin: '16px 0' }}>{IDEAS.map(idea => <button key={idea} className="btn" dir="auto" onClick={() => send(idea)}>{idea}</button>)}</div>}
+    <div className="row" style={{ justifyContent: 'space-between' }}><h2 className="section-title">{t('Ask the book')}</h2>{talk.length > 0 && <button className="btn" disabled={busy} onClick={() => { onTalk([]); setError(''); }}><RotateCcw size={14} />{t('New talk')}</button>}</div>
+    <p className="tiny">{t('Write in English, Farsi or German. Only your questions and the book go to the AI service (Anthropic), not your salary, savings or plots. The AI can make mistakes, so open the named chapters.')}</p>
+    {talk.length === 0 && !busy && <div className="row" style={{ margin: '16px 0' }}>{IDEAS.map(idea => <button key={idea} className="btn" dir="auto" onClick={() => send(t(idea))}>{t(idea)}</button>)}</div>}
     <div aria-live="polite">{talk.map((m, i) => { const fa = farsi(m.content); return <div key={i} className={`chat-bubble ${m.role === 'user' ? 'user' : 'answer'}`} dir={fa ? 'rtl' : 'ltr'}>{m.role === 'user' ? m.content : <RichText text={m.content} dir={fa ? 'rtl' : 'ltr'} links={links(fa)} />}</div>; })}
-      {busy && <div className="chat-bubble">Reading the book ... this can take half a minute.</div>}</div>
+      {busy && <div className="chat-bubble">{t('Reading the book ... this can take half a minute.')}</div>}</div>
     {error && <p className="tag warn">{error}</p>}<div ref={end} />
-    <form className="row ask-form" onSubmit={e => { e.preventDefault(); send(draft); }}><textarea ref={box} value={draft} maxLength={2000} rows={2} dir="auto" aria-label="Your question" onChange={e => onDraft(e.target.value)} placeholder="Ask a question ..."
-      onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(draft); } }} /><button className="btn primary" disabled={busy || !draft.trim()}><Send size={15} />Send</button></form></div></div>;
+    <form className="row ask-form" onSubmit={e => { e.preventDefault(); send(draft); }}><textarea ref={box} value={draft} maxLength={2000} rows={2} dir="auto" aria-label={t('Your question')} onChange={e => onDraft(e.target.value)} placeholder={t('Ask a question ...')}
+      onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(draft); } }} /><button className="btn primary" disabled={busy || !draft.trim()}><Send size={15} className="mirror" />{t('Send')}</button></form></div></div>;
 }

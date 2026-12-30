@@ -85,6 +85,11 @@ rules: one request per second (`turn` in `roads.go`), show the source and a link
 `/api/search`: places by name. `cell`: squares with an area score for states without land values.
 UI for all of this: not built yet.
 
+Languages: every UI text goes through `t('English text', {vars})` in `web/src/lib/i18n.ts`; the English text is
+the key in `fa.ts`. A new text needs a Farsi line there. Numbers: `num`, `raw`, `money`; dates: `date`. Saved
+values stay English. In CSS use logical properties (`margin-inline-start`), because Farsi is right to left.
+The language is `language` in the settings of each user. Font: `web/src/fonts/Vazirmatn.woff2` (OFL).
+
 Do this first:
 0. After `make start`: noise-road and noise-rail must end with "ok" (`make status`). Click a place in
    Sasel and compare plan, groundwater and prices with geoportal-hamburg.de.

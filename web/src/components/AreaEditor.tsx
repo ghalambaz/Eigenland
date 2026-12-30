@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import maplibregl, { Map as MLMap, type GeoJSONSource } from 'maplibre-gl';
 import { saveArea, type AppState, type Districts } from '../api/client';
-import { firstLabel, GERMANY, loadBasemap } from '../lib/basemap';
+import { firstLabel, GERMANY, loadBasemap, mapLabels } from '../lib/basemap';
+import { areaName, language, t } from '../lib/i18n';
 import { addDrawing, showDrawing } from '../lib/draw';
 import { crossesItself, type Point } from '../lib/shape';
 
@@ -51,6 +52,7 @@ export default function AreaEditor({ state, districts, onSaved }: { state: AppSt
     return () => { closed = true; made?.remove(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => { if (map) mapLabels(map); }, [map, language()]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { (map?.getSource('area') as GeoJSONSource | undefined)?.setData(state.area.geometry); }, [map, state.area.geometry]);
   useEffect(() => { map?.setPaintProperty('fill', 'fill-opacity', ['case', ['in', ['get', 'id'], ['literal', ids]], .35, 0]); }, [map, ids]);
   useEffect(() => {
@@ -84,24 +86,24 @@ export default function AreaEditor({ state, districts, onSaved }: { state: AppSt
   };
 
   return <div className="tile">
-    <h2 className="section-title">Collection area: {state.area.label}</h2>
-    <p>The app collects data only inside the green line. Choose districts with a click or the search, or draw your own line. Then add it to the current area, or replace the current area.</p>
+    <h2 className="section-title">{t('Collection area: {area}', { area: areaName(state.area.label) })}</h2>
+    <p>{t('The app collects data only inside the green line. Choose districts with a click or the search, or draw your own line. Then add it to the current area, or replace the current area.')}</p>
     <div className="row" style={{ marginBottom: 12 }}>
-      <button className={`btn ${mode === 'districts' ? 'soft' : ''}`} onClick={() => { setMode('districts'); setLine([]); }}>Choose districts</button>
-      <button className={`btn ${mode === 'line' ? 'soft' : ''}`} onClick={() => { setMode('line'); setIds([]); }}>Draw a line</button>
-      <button className="btn" onClick={() => { setMode('districts'); setLine([]); setIds(districts.features.map(f => f.properties.id)); map?.fitBounds(GERMANY, { padding: 20 }); }}>Whole Germany</button>
-      <input className="search" list="district-names" value={search} onChange={e => find(e.target.value)} placeholder="Search: München, Leipzig, Harburg ..." aria-label="Search a district" />
+      <button className={`btn ${mode === 'districts' ? 'soft' : ''}`} onClick={() => { setMode('districts'); setLine([]); }}>{t('Choose districts')}</button>
+      <button className={`btn ${mode === 'line' ? 'soft' : ''}`} onClick={() => { setMode('line'); setIds([]); }}>{t('Draw a line')}</button>
+      <button className="btn" onClick={() => { setMode('districts'); setLine([]); setIds(districts.features.map(f => f.properties.id)); map?.fitBounds(GERMANY, { padding: 20 }); }}>{t('Whole Germany')}</button>
+      <input className="search" list="district-names" value={search} onChange={e => find(e.target.value)} placeholder={t('Search: München, Leipzig, Harburg ...')} aria-label={t('Search a district')} />
       <datalist id="district-names">{districts.features.map(f => <option key={f.properties.id} value={`${f.properties.name} · ${f.properties.state}`} />)}</datalist>
     </div>
-    <div style={{ position: 'relative', height: 440, borderRadius: 12, overflow: 'hidden' }}><div ref={box} className="map-canvas" /></div>
+    <div style={{ position: 'relative', height: 440, borderRadius: 12, overflow: 'hidden' }}><div ref={box} className="map-canvas" dir="ltr" /></div>
     <div className="row" style={{ marginTop: 12 }}>
-      <button className="btn primary" disabled={!ready || saving} onClick={() => save(true)}>{saving ? 'Saving ...' : ready ? `Add ${label} to ${current}` : 'Add to the area'}</button>
-      <button className="btn" disabled={!ready || saving} onClick={() => save(false)}>{ready ? `Replace ${current}` : 'Replace the area'}</button>
-      <button className="btn" disabled={!ids.length && !line.length} onClick={() => { setIds([]); setLine([]); }}>Clear</button>
-      {mode === 'line' && line.length > 0 && <button className="btn" onClick={() => setLine(line.slice(0, -1))}>Remove last point</button>}
-      <span className="tiny">{mode === 'line' ? `${line.length} points${line.length < 3 ? ' (you need 3 or more)' : ''}. Hold the mouse button and draw around the area, or click point by point. Drag a point to move it. Drag the line to add a point there. Zoom with the mouse wheel.` : ids.length ? `${ids.length} selected.` : 'Click a district to select it.'}</span>
+      <button className="btn primary" disabled={!ready || saving} onClick={() => save(true)}>{saving ? t('Saving ...') : ready ? t('Add {label} to {current}', { label: areaName(label), current: areaName(current) }) : t('Add to the area')}</button>
+      <button className="btn" disabled={!ready || saving} onClick={() => save(false)}>{ready ? t('Replace {current}', { current: areaName(current) }) : t('Replace the area')}</button>
+      <button className="btn" disabled={!ids.length && !line.length} onClick={() => { setIds([]); setLine([]); }}>{t('Clear')}</button>
+      {mode === 'line' && line.length > 0 && <button className="btn" onClick={() => setLine(line.slice(0, -1))}>{t('Remove last point')}</button>}
+      <span className="tiny">{mode === 'line' ? `${line.length < 3 ? t('{n} points (you need 3 or more).', { n: line.length }) : t('{n} points.', { n: line.length })} ${t('Hold the mouse button and draw around the area, or click point by point. Drag a point to move it. Drag the line to add a point there. Zoom with the mouse wheel.')}` : ids.length ? t('{n} selected.', { n: ids.length }) : t('Click a district to select it.')}</span>
     </div>
-    {crossed && <p className="tag warn">The lines cross each other. Drag a point until they do not cross.</p>}
+    {crossed && <p className="tag warn">{t('The lines cross each other. Drag a point until they do not cross.')}</p>}
     {error && <p className="tag warn">{error}</p>}
   </div>;
 }

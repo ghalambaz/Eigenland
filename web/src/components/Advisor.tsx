@@ -4,6 +4,7 @@ import { getAdvice, getPlace, type AppState } from '../api/client';
 import { maxValues, nameOf, option, reasons, whyFirst, type Option } from '../lib/advice';
 import { budgetOf, money, type Finance, type Values } from '../lib/calc';
 import { PARTS, scoreText } from '../lib/score';
+import { num, raw, t } from '../lib/i18n';
 import { crossesItself, type Point } from '../lib/shape';
 import { Weights } from './AreaScore';
 
@@ -63,47 +64,47 @@ export default function Advisor({ hidden, state, finance, values, testing, line,
   const card = ({ text, plain, option: o }: typeof shown[number]) => {
     const { good, bad } = reasons(o, used, finance, values, mode === 'find' ? found?.median ?? null : null), name = nameOf(o);
     return <div key={text} data-place={text} className={`advice-card ${text === active ? 'active' : ''}`}>
-      <button className="advice-head" onClick={() => { setActive(text); onFit([[o.lng, o.lat]]); }}><span className={`advice-number ${plain ? 'plain' : ''}`}>{text}</span><span><b>{name.title}</b><small>{name.near}</small></span>
-        <strong style={{ color: o.score === null ? undefined : scoreText(o.score, 20, 80) }}>{o.score ?? '–'}</strong></button>
-      <ul>{good.map(t => <li key={t}><Check size={14} className="good" aria-label="Good:" /><span>{t}</span></li>)}{bad.map(t => <li key={t}><Minus size={14} className="bad" aria-label="Not so good:" /><span>{t}</span></li>)}</ul>
-      <div className="row"><button className="btn" onClick={() => { setActive(text); onDetails([o.lng, o.lat]); }}>All details</button>
-        {mode === 'compare' && <button className="btn" onClick={() => onPoints(points.filter(p => p[0] !== o.lng || p[1] !== o.lat))}>Remove</button>}</div></div>;
+      <button className="advice-head" onClick={() => { setActive(text); onFit([[o.lng, o.lat]]); }}><span className={`advice-number ${plain ? 'plain' : ''}`}>{raw(text)}</span><span><b><bdi>{name.title}</bdi></b><small><bdi>{name.near}</bdi></small></span>
+        <strong style={{ color: o.score === null ? undefined : scoreText(o.score, 20, 80) }}>{o.score === null ? '–' : raw(o.score)}</strong></button>
+      <ul>{good.map(line => <li key={line}><Check size={14} className="good" aria-label={t('Good:')} /><span>{line}</span></li>)}{bad.map(line => <li key={line}><Minus size={14} className="bad" aria-label={t('Not so good:')} /><span>{line}</span></li>)}</ul>
+      <div className="row"><button className="btn" onClick={() => { setActive(text); onDetails([o.lng, o.lat]); }}>{t('All details')}</button>
+        {mode === 'compare' && <button className="btn" onClick={() => onPoints(points.filter(p => p[0] !== o.lng || p[1] !== o.lat))}>{t('Remove')}</button>}</div></div>;
   };
   const priced = shown.filter(s => !s.plain), plain = shown.filter(s => s.plain);
 
   return <>
-    <div className="panel-head"><div><div className="eyebrow">Advisor</div><h2>Where is it best for you?</h2></div><button className="btn" onClick={onClose} aria-label="Close the advisor"><X size={14} /></button></div>
-    <div className="row" style={{ margin: '12px 0' }} role="group" aria-label="What should the advisor do?">
-      <button className={`btn ${mode === 'find' ? 'soft' : ''}`} aria-pressed={mode === 'find'} onClick={() => change('find')}><Search size={14} />Find places</button>
-      <button className={`btn ${mode === 'compare' ? 'soft' : ''}`} aria-pressed={mode === 'compare'} onClick={() => change('compare')}><MapPin size={14} />Compare my points</button></div>
+    <div className="panel-head"><div><div className="eyebrow">{t('Advisor')}</div><h2>{t('Where is it best for you?')}</h2></div><button className="btn" onClick={onClose} aria-label={t('Close the advisor')}><X size={14} /></button></div>
+    <div className="row" style={{ margin: '12px 0' }} role="group" aria-label={t('What should the advisor do?')}>
+      <button className={`btn ${mode === 'find' ? 'soft' : ''}`} aria-pressed={mode === 'find'} onClick={() => change('find')}><Search size={14} />{t('Find places')}</button>
+      <button className={`btn ${mode === 'compare' ? 'soft' : ''}`} aria-pressed={mode === 'compare'} onClick={() => change('compare')}><MapPin size={14} />{t('Compare my points')}</button></div>
 
     {mode === 'find' ? <>
-      <b>Where?</b>
-      <div className="row" style={{ margin: '6px 0' }}><button className={`btn ${!inside ? 'soft' : ''}`} aria-pressed={!inside} onClick={() => { setInside(false); onTool('none'); onLine([]); }}>Whole area</button>
-        <button className={`btn ${inside ? 'soft' : ''}`} aria-pressed={inside} onClick={() => { setInside(true); onTool('line'); }}><PenLine size={14} />Draw a line</button>
-        {inside && line.length > 0 && <button className="btn" onClick={() => { onLine([]); onTool('line'); }}>Clear</button>}</div>
-      {inside && <p className="tiny">{tool === 'line' ? 'Hold the mouse button and draw around the places you like, or click point by point. Drag a point to move it.' : 'The ranking uses only places inside your line.'}</p>}
-      {crossed && <p className="tag warn">The lines cross each other. Drag a point until they do not cross.</p>}
-    </> : <p className="note">{points.length < 2 ? 'Click 2 to 5 places on the map. The advisor ranks them for you.' : points.length < 5 ? 'Click the map to add one more place (up to 5).' : 'This is the maximum: 5 places.'}
-      {points.length > 0 && <> <button className="chapter-link" onClick={() => onPoints([])}>Remove all</button></>}</p>}
+      <b>{t('Where?')}</b>
+      <div className="row" style={{ margin: '6px 0' }}><button className={`btn ${!inside ? 'soft' : ''}`} aria-pressed={!inside} onClick={() => { setInside(false); onTool('none'); onLine([]); }}>{t('Whole area')}</button>
+        <button className={`btn ${inside ? 'soft' : ''}`} aria-pressed={inside} onClick={() => { setInside(true); onTool('line'); }}><PenLine size={14} />{t('Draw a line')}</button>
+        {inside && line.length > 0 && <button className="btn" onClick={() => { onLine([]); onTool('line'); }}>{t('Clear')}</button>}</div>
+      {inside && <p className="tiny">{tool === 'line' ? t('Hold the mouse button and draw around the places you like, or click point by point. Drag a point to move it.') : t('The ranking uses only places inside your line.')}</p>}
+      {crossed && <p className="tag warn">{t('The lines cross each other. Drag a point until they do not cross.')}</p>}
+    </> : <p className="note">{points.length < 2 ? t('Click 2 to 5 places on the map. The advisor ranks them for you.') : points.length < 5 ? t('Click the map to add one more place (up to 5).') : t('This is the maximum: 5 places.')}
+      {points.length > 0 && <> <button className="chapter-link" onClick={() => onPoints([])}>{t('Remove all')}</button></>}</p>}
 
-    <details className="guide"><summary>Your priorities: {PARTS.map(([, name], i) => [name, Math.round(weights[i])] as const).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([name, n]) => `${name} ${n}%`).join(', ')}</summary><div style={{ padding: '0 14px 12px' }}>
-      <Weights weights={weights} onWeights={onWeights} /><button className="btn primary" disabled={!testing} onClick={onSave}>Save as my default</button></div></details>
+    <details className="guide"><summary>{t('Your priorities: {list}', { list: PARTS.map(([, name], i) => [name, Math.round(weights[i])] as const).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([name, n]) => t('{name} {n}%', { name: t(name), n })).join(t(', ')) })}</summary><div style={{ padding: '0 14px 12px' }}>
+      <Weights weights={weights} onWeights={onWeights} /><button className="btn primary" disabled={!testing} onClick={onSave}>{t('Save as my default')}</button></div></details>
     {mode === 'find' && <>
-      <label className="advice-check"><input type="checkbox" checked={avoidFlood} onChange={e => setAvoidFlood(e.target.checked)} />No places in official flood areas</label>
-      <label className="advice-check"><input type="checkbox" checked={budgetOnly} disabled={budget <= 0} onChange={e => setBudgetOnly(e.target.checked)} />Only places that fit my budget ({money(budget)})</label>
-      <button className="btn primary" style={{ width: '100%', justifyContent: 'center', marginTop: 10 }} disabled={busy || inside && (line.length < 3 || crossed)} onClick={search}><Search size={15} />{busy ? 'Searching ...' : 'Find the best places'}</button>
+      <label className="advice-check"><input type="checkbox" checked={avoidFlood} onChange={e => setAvoidFlood(e.target.checked)} />{t('No places in official flood areas')}</label>
+      <label className="advice-check"><input type="checkbox" checked={budgetOnly} disabled={budget <= 0} onChange={e => setBudgetOnly(e.target.checked)} />{t('Only places that fit my budget ({amount})', { amount: money(budget) })}</label>
+      <button className="btn primary" style={{ width: '100%', justifyContent: 'center', marginTop: 10 }} disabled={busy || inside && (line.length < 3 || crossed)} onClick={search}><Search size={15} />{busy ? t('Searching ...') : t('Find the best places')}</button>
     </>}
     {error && <p className="tag warn">{error}</p>}
 
     <div ref={list} aria-live="polite">
-      {mode === 'find' && found && found.key !== key && !busy && <p className="tag warn">You changed something. Search again to update the ranking.</p>}
-      {mode === 'find' && found && priced.length === 0 && <p className="note"><b>No place with a land price found.</b> {found.checked === 0 ? 'There are no land values for houses inside this line.' : budgetOnly ? `None of the ${found.checked.toLocaleString('en-US')} checked zones fits your budget. Try a smaller house or plot in the settings, or remove the budget limit.` : 'The collectors are perhaps not finished yet, or everything here is a flood area.'}</p>}
-      {priced.length > 1 && <><p className="advice-why"><b>Why number 1?</b> {whyFirst(priced[0].option, priced[1].option, used)}</p>
-        <table className="advice-table"><thead><tr><th />{PARTS.map(([k, name]) => <th key={k}>{name.replace('Land price', 'Price').replace('Supermarkets', 'Shops')}</th>)}<th>All</th></tr></thead>
-          <tbody>{shown.map(({ text, option: o }) => <tr key={text}><td><b>{text}</b></td>{PARTS.map(([k]) => <td key={k} style={{ color: o.parts[k] === null ? '#87918b' : scoreText(o.parts[k]!, 20, 80) }}>{o.parts[k] ?? '–'}</td>)}<td><b>{o.score ?? '–'}</b></td></tr>)}</tbody></table></>}
+      {mode === 'find' && found && found.key !== key && !busy && <p className="tag warn">{t('You changed something. Search again to update the ranking.')}</p>}
+      {mode === 'find' && found && priced.length === 0 && <p className="note"><b>{t('No place with a land price found.')}</b> {found.checked === 0 ? t('There are no land values for houses inside this line.') : budgetOnly ? t('None of the {n} checked zones fits your budget. Try a smaller house or plot in the settings, or remove the budget limit.', { n: num(found.checked) }) : t('The collectors are perhaps not finished yet, or everything here is a flood area.')}</p>}
+      {priced.length > 1 && <><p className="advice-why"><b>{t('Why number 1?')}</b> {whyFirst(priced[0].option, priced[1].option, used)}</p>
+        <table className="advice-table"><thead><tr><th />{PARTS.map(([k, name]) => <th key={k}>{t(name.replace('Land price', 'Price').replace('Supermarkets', 'Shops'))}</th>)}<th>{t('All')}</th></tr></thead>
+          <tbody>{shown.map(({ text, option: o }) => <tr key={text}><td><b>{raw(text)}</b></td>{PARTS.map(([k]) => <td key={k} style={{ color: o.parts[k] === null ? '#87918b' : scoreText(o.parts[k]!, 20, 80) }}>{o.parts[k] === null ? '–' : raw(o.parts[k]!)}</td>)}<td><b>{o.score === null ? '–' : raw(o.score)}</b></td></tr>)}</tbody></table></>}
       {priced.map(card)}
-      {plain.length > 0 && <><h3 className="advice-title">Good places without a land price</h3><p className="tiny">This state does not give its land values to apps. These places are rated only by the other parts, so do not compare their points with the list above.</p>{plain.map(card)}</>}
-      {shown.length > 0 && <p className="tiny">{mode === 'find' && found && <>{found.checked.toLocaleString('en-US')} land value zones checked. </>}100 = best. A place in this list is not a plot for sale: it shows where your search is worth it. The noise maps know only main roads and railways, and nobody knows the neighbours, so visit the place. Building plan and groundwater are in "All details".</p>}
+      {plain.length > 0 && <><h3 className="advice-title">{t('Good places without a land price')}</h3><p className="tiny">{t('This state does not give its land values to apps. These places are rated only by the other parts, so do not compare their points with the list above.')}</p>{plain.map(card)}</>}
+      {shown.length > 0 && <p className="tiny">{mode === 'find' && found && <>{t('{n} land value zones checked.', { n: num(found.checked) })} </>}{t('100 = best. A place in this list is not a plot for sale: it shows where your search is worth it. The noise maps know only main roads and railways, and nobody knows the neighbours, so visit the place. Building plan and groundwater are in "All details".')}</p>}
     </div></>;
 }
