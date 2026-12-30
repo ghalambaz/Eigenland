@@ -7,6 +7,7 @@ fa: بانک چطور تصمیم می‌گیرد؟
 keys: Eigenkapital SCHUFA Beleihung own money documents Bonität مدارک آورده اعتبار Beleihungsauslauf
 source: Interest rate by loan share, Dec 2026 | https://www.baufimanufaktur.de/zins-barometer/
 source: Documents for the bank | https://www.interhyp.de/baufinanzierung/welche-unterlagen/
+source: The new SCHUFA score | https://www.schufa.de/scoring-daten/neuer-score/index.html
 
 The bank asks three questions: Can you pay every month? How much own money do you bring? What is the house worth if we must sell it?
 
@@ -26,6 +27,7 @@ This share is called **Beleihungsauslauf**. The steps are important: if you are 
 **What counts as own money?** savings, shares, paid land, building savings (Bausparvertrag), gifts, a loan from family, your own work.
 
 ## 3. Your credit record (SCHUFA)
+- **New score since 2026:** 12 simple points give a number up to 999. From 776 it is excellent (≈ 62% of people have this). You see it for free in the online SCHUFA account, with the reasons. Banks may use the old score until the end of 2028.
 - Get the free copy once a year (**Datenkopie nach Art. 15 DSGVO**) and correct mistakes.
 - Pay back small loans and close credit cards that you do not use, 3-6 months before.
 - Say "**Konditionsanfrage**", not "Kreditanfrage". The first one does not hurt your score.
@@ -55,6 +57,7 @@ Passport, residence title, last 3 salary slips, December slip, tax assessment, b
 **چه چیزی پول شخصی حساب می‌شود؟** پس‌انداز، سهام، زمین پرداخت‌شده، پس‌انداز ساختمانی (Bausparvertrag)، هدیه، قرض خانواده، کار خودتان.
 
 ## ۳. سابقه اعتباری (SCHUFA)
+- **امتیاز جدید از ۲۰۲۶:** ۱۲ معیار ساده عددی تا ۹۹۹ می‌دهد. از ۷۷۶ به بالا عالی است (≈ ۶۲ درصد مردم آن را دارند). در حساب آنلاین SCHUFA رایگان و با دلیل می‌بینید. بانک‌ها تا پایان ۲۰۲۸ می‌توانند از امتیاز قدیمی استفاده کنند.
 - سالی یک بار نسخه رایگان بگیرید (**Datenkopie nach Art. 15 DSGVO**) و اشتباه را اصلاح کنید.
 - ۳ تا ۶ ماه قبل، وام‌های کوچک را تسویه کنید و کارت اعتباری بی‌استفاده را ببندید.
 - بگویید "**Konditionsanfrage**"، نه "Kreditanfrage". اولی به امتیاز شما آسیب نمی‌زند.
@@ -120,6 +123,7 @@ source: End of level EH 55 on 1 Dec 2026 | https://www.foerderhero.de/ratgeber/f
 source: KfW 297/298 interest, Dec 2026 | https://www.polarstern-energie.de/magazin/artikel/kfw-40-und-kfw-40-plus-das-foerderprogramm/
 source: KfW 300 limits and amounts | https://rechner-portal.de/immobilien/finanzierung-kredit/neubau-foerderkredit-rechner
 source: Official KfW page | https://www.kfw.de/297
+source: KfW 300, conditions and 2027 (28 Dec 2026) | https://www.finanztip.de/kfw-foerderung/wohneigentum-fuer-familien/
 
 | Number | For whom | Loan for each flat | Condition |
 | **297** | you live in it | €100,000, with QNG €150,000 | Effizienzhaus 40, no gas or oil |
@@ -130,10 +134,17 @@ source: Official KfW page | https://www.kfw.de/297
 
 **Interest example, December 2026:** 297/298 with 10 years, pay everything at the end: 2.90% per year. A normal bank loan is ≈ 4.05%.
 
-**Income limit for 300:** €90,000 taxable income with one child, plus €10,000 for each more child. This is **after** deductions, not your gross salary.
+**Income limit for 300:** €90,000 taxable income with one child, plus €10,000 for each more child. This is **after** deductions, not your gross salary. KfW takes the average of the second and third year before the request: for a request in 2027 the years 2024 and 2025.
+
+**Two hard conditions of 300:** the child must already live with you on the day of the request. And nobody in the family may own a home or a **part** of a home in Germany, also not a rented one.
 
 ## The trick with two flats
 KfW counts **flats**, not houses. A house with your flat and a small rented flat: 297 for your flat + 298 for the rented one = **€200,000**, or €300,000 with QNG. A real flat needs its own door that can be locked, kitchen, bath, and its own meters.
+
+## What changes in 2027?
+- From 1 January 2027 only heat pumps with a natural cooling liquid (for example propane) are allowed in KfW houses. See [[heating]].
+- The government wants only two programmes in future: one for new buildings, one for old ones. It is announced for summer 2027. Until then the programmes above continue. The new conditions are not known yet.
+- The money of the state can be empty early. This happened with EH 55. So do not wait when your papers are ready.
 
 ## The right order
 1. Take an **energy expert** from the official list (energie-effizienz-experten.de).
@@ -154,10 +165,17 @@ KfW counts **flats**, not houses. A house with your flat and a small rented flat
 
 **مثال بهره، دسامبر ۲۰۲۶:** 297/298 ده ساله با پرداخت اصل در پایان: ۲٫۹۰ درصد در سال. وام معمولی بانک ≈ ۴٫۰۵ درصد است.
 
-**حد درآمد برای 300:** ۹۰٬۰۰۰ یورو درآمد مشمول مالیات با یک بچه، به‌علاوه ۱۰٬۰۰۰ برای هر بچه دیگر. این عدد **بعد از** کسر هزینه‌هاست، نه حقوق ناخالص.
+**حد درآمد برای 300:** ۹۰٬۰۰۰ یورو درآمد مشمول مالیات با یک بچه، به‌علاوه ۱۰٬۰۰۰ برای هر بچه دیگر. این عدد **بعد از** کسر هزینه‌هاست، نه حقوق ناخالص. KfW میانگین سال دوم و سوم قبل از درخواست را می‌گیرد: برای درخواست در ۲۰۲۷ سال‌های ۲۰۲۴ و ۲۰۲۵.
+
+**دو شرط سخت 300:** بچه باید روز درخواست با شما زندگی کند. و هیچ‌کس در خانواده نباید در آلمان خانه یا **سهمی** از خانه داشته باشد، حتی خانه اجاره‌داده‌شده.
 
 ## ترفند دو واحد
 بانک KfW **واحد** را می‌شمارد، نه خانه را. خانه‌ای با واحد شما و یک واحد کوچک اجاره‌ای: 297 برای واحد شما + 298 برای واحد اجاره‌ای = **۲۰۰٬۰۰۰ یورو**، یا ۳۰۰٬۰۰۰ با QNG. واحد واقعی باید در قفل‌دار جدا، آشپزخانه، حمام و کنتور جدا داشته باشد.
+
+## در ۲۰۲۷ چه تغییر می‌کند؟
+- از ۱ ژانویه ۲۰۲۷ در خانه KfW فقط پمپ حرارتی با ماده خنک‌کننده طبیعی (مثلاً پروپان) مجاز است. بخش [[heating]].
+- دولت در آینده فقط دو برنامه می‌خواهد: یکی برای ساخت نو و یکی برای خانه قدیمی. برای تابستان ۲۰۲۷ اعلام شده است. تا آن وقت برنامه‌های بالا ادامه دارند. شرایط جدید هنوز معلوم نیست.
+- پول دولت می‌تواند زود تمام شود. برای EH 55 همین اتفاق افتاد. پس وقتی مدارک آماده است منتظر نمانید.
 
 ## ترتیب درست
 1. یک **کارشناس انرژی** از فهرست رسمی بگیرید (energie-effizienz-experten.de).
@@ -173,6 +191,7 @@ en: IFB Hamburg: 2% loan of the city
 fa: IFB هامبورگ: وام ۲ درصدی شهر
 keys: IFB Hamburg city loan 2 percent Eigenheimdarlehen NBank Investitionsbank وام شهر هامبورگ
 source: IFB rules for new homes (valid until 31 Dec 2026) | https://www.ifbhh.de/resource/blob/1922/d4b0085d06b54f1f52c2c7555948d191/foerderrichtlinie-ifb-eigenheimdarlehen-neubau-data.pdf
+source: IFB loan, conditions and way of the request | https://www.ifbhh.de/foerderprogramm/ifb-eigenheimdarlehen
 
 The city bank **IFB Hamburg** gives a very cheap loan for your own new home in Hamburg.
 
@@ -186,6 +205,8 @@ The city bank **IFB Hamburg** gives a very cheap loan for your own new home in H
 | Together with KfW | allowed |
 
 > **Attention:** these rules end on **31 December 2026**. I found no new rules for 2027. Ask IFB directly before you plan with this money.
+
+You cannot ask IFB yourself. The request goes through a bank that has a contract with IFB. So your first question to every bank is: "Arbeiten Sie mit der IFB Hamburg zusammen?" The IFB loan stands on rank 2 behind the loan of your bank, see [[basics-land]].
 
 ## What is it worth?
 €150,000 with 2% instead of 4.25%: you save ≈ €3,400 interest in the first full year, and ≈ €40,000 in 15 years.
@@ -210,6 +231,8 @@ Niedersachsen has the **NBank** and Schleswig-Holstein the **IB.SH**. Their loan
 | همراه با KfW | مجاز |
 
 > **توجه:** این قانون **۳۱ دسامبر ۲۰۲۶** تمام می‌شود. برای ۲۰۲۷ قانون جدیدی پیدا نکردم. قبل از حساب کردن روی این پول مستقیم از IFB بپرسید.
+
+خودتان نمی‌توانید از IFB درخواست کنید. درخواست از راه بانکی می‌رود که با IFB قرارداد دارد. پس اولین سؤال از هر بانک این است: "Arbeiten Sie mit der IFB Hamburg zusammen?" وام IFB در رتبه ۲ پشت وام بانک شماست، بخش [[basics-land]].
 
 ## چقدر ارزش دارد؟
 ۱۵۰٬۰۰۰ یورو با ۲ درصد به جای ۴٫۲۵ درصد: در سال کامل اول ≈ ۳٬۴۰۰ یورو و در ۱۵ سال ≈ ۴۰٬۰۰۰ یورو بهره کمتر.

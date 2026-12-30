@@ -267,7 +267,7 @@ func testShared(t *testing.T, conn *sql.DB, call func(method, path, body string,
 	call("POST", "/api/companies", strings.Replace(good, "https://example.com", "javascript:alert(1)", 1), 400)
 	call("POST", "/api/companies", strings.Replace(good, "builder", "shop", 1), 400)
 	call("POST", "/api/companies", good, 204)
-	if got := call("GET", "/api/book", "", 200); got["ai"] != false || len(got["book"].(map[string]any)["parts"].([]any)) != 10 {
+	if got := call("GET", "/api/book", "", 200); got["ai"] != false || len(got["book"].(map[string]any)["parts"].([]any)) != 11 {
 		t.Fatal("bad book")
 	}
 	call("POST", "/api/ask", `{"messages":[{"role":"user","content":"Hi"}]}`, 503) // no key

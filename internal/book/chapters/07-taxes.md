@@ -7,6 +7,8 @@ fa: نقشه مالیات: چه چیزی کم می‌شود و چه چیزی ن�
 keys: tax deduct absetzen Steuererklärung ELSTER refund overview مالیات کسر اظهارنامه Finanzamt
 source: State of the 2027 tax reform, 22 Dec 2026 | https://www.finanz.de/news/neue-steuerregeln-2027-aenderungen-11003/
 
+New to taxes? Read [[basics-tax]] first.
+
 The most important sentence of this part: **Germany does not help you with the loan interest of your own home.** Many people think it does. You save tax in other places.
 
 | Cost | Own home | Rented flat |
@@ -27,11 +29,16 @@ The most important sentence of this part: **Germany does not help you with the l
 6. Use gifts from parents and sell at the right time. [[gifts-selling]]
 
 ## What changes in 2027?
-A big income tax reform is planned, but parliament has **not passed it yet** (29 December 2026). It wants to vote in January. Until then the old rules are valid.
+- **Passed on 18 December 2026:** help for energy work in old homes falls from 20% to 15%. See [[old-house]].
+- **Passed:** the power tax falls in 2027. See [[power]].
+- **Passed:** work or rent costs over €10,000 that you pay in **cash** do not count any more. Always pay by bank transfer.
+- **Not passed yet (30 December 2026):** the big income tax reform. It would bring lower income tax, a flat work deduction of €1,430 instead of €1,230, but only 15% instead of 20% for craftsmen. The Bundestag wants to vote in January. Until then the old rules are valid.
 
 > This is general information, not tax advice. Before you choose the plan of the house, pay for one hour with a tax advisor (Steuerberater). A **Lohnsteuerhilfeverein** is cheaper, but it can help with rent income only up to a limit.
 
 === fa
+
+مالیات برایتان جدید است؟ اول [[basics-tax]] را بخوانید.
 
 مهم‌ترین جمله این بخش: **آلمان برای بهره وام خانه شخصی کمک مالیاتی نمی‌دهد.** خیلی‌ها اشتباه فکر می‌کنند. در جاهای دیگر مالیات کم می‌کنید.
 
@@ -53,7 +60,10 @@ A big income tax reform is planned, but parliament has **not passed it yet** (29
 6. هدیه پدر و مادر و فروش در زمان درست. [[gifts-selling]]
 
 ## در ۲۰۲۷ چه تغییر می‌کند؟
-یک اصلاح بزرگ مالیات درآمد برنامه‌ریزی شده، ولی مجلس آن را **هنوز تصویب نکرده است** (۲۹ دسامبر ۲۰۲۶) و می‌خواهد در ژانویه رأی بدهد. تا آن زمان قانون قبلی معتبر است.
+- **تصویب‌شده در ۱۸ دسامبر ۲۰۲۶:** کمک برای کارهای انرژی در خانه قدیمی از ۲۰ به ۱۵ درصد می‌رسد. بخش [[old-house]].
+- **تصویب‌شده:** مالیات برق در ۲۰۲۷ کم می‌شود. بخش [[power]].
+- **تصویب‌شده:** هزینه کاری یا اجاره بالای ۱۰٬۰۰۰ یورو که **نقد** بپردازید دیگر حساب نمی‌شود. همیشه با انتقال بانکی بپردازید.
+- **هنوز تصویب نشده (۳۰ دسامبر ۲۰۲۶):** اصلاح بزرگ مالیات درآمد. مالیات درآمد کمتر و مبلغ ثابت هزینه کاری ۱٬۴۳۰ به جای ۱٬۲۳۰ یورو می‌آورد، ولی برای استادکار فقط ۱۵ به جای ۲۰ درصد. Bundestag می‌خواهد در ژانویه رأی بدهد. تا آن زمان قانون قبلی معتبر است.
 
 > این اطلاعات عمومی است، نه مشاوره مالیاتی. قبل از انتخاب نقشه خانه یک ساعت با مشاور مالیاتی صحبت کنید (Steuerberater). انجمن **Lohnsteuerhilfeverein** ارزان‌تر است، ولی درآمد اجاره را فقط تا یک حد مشخص انجام می‌دهد.
 
@@ -64,6 +74,8 @@ fa: مالیات خرید: فقط برای زمین بپردازید
 keys: Grunderwerbsteuer einheitlicher Vertragsgegenstand Bauträger land and house tax trap تله مالیات خرید ملک
 source: Land and house as one deal (BFH II R 7/12) | https://taxout.ag/grunderwerbsteuer-bemessungsgrundlage
 source: Extra wishes and connections (BFH, 30 Oct 2024) | https://ivd.net/bundesverband/grunderwerbsteuer-fuer-nachtraegliche-sonderwuensche/
+source: § 16 GrEStG, tax back within 2 years | https://www.gesetze-im-internet.de/grestg_1983/__16.html
+source: Official purchase tax rate in Hamburg | https://www.hamburg.de/service/info/11311613/n0/
 
 You pay this tax once. The question is: on the land only, or on land **and** house?
 
@@ -87,6 +99,8 @@ When it is clear at the land purchase that you get the land **with a house**. Fo
 - **Connections** for water and power that you order yourself are not taxed (court decision of 2024).
 - **With a friend:** let the seller divide the plot first. Then each family buys its own part. If one buys all and sells half later, the tax is paid **twice**.
 - Buying from parents, children, or your husband or wife: **no** tax.
+- **Get tax back:** if the purchase is cancelled, or the seller lowers the price later (for example because of bad soil), you have 2 years to ask for the tax or a part of it back (§ 16 GrEStG). Most people do not know this.
+- **No special rate for young families in Hamburg:** some websites write about 3.5%. The official page of the city says 5.5% for all.
 
 > Do not hide a link or write a false price. That is tax evasion (Steuerhinterziehung), and the tax office reads notary contracts.
 
@@ -114,6 +128,8 @@ When it is clear at the land purchase that you get the land **with a house**. Fo
 - **اتصال آب و برق** که خودتان سفارش می‌دهید مالیات ندارد (رأی دادگاه ۲۰۲۴).
 - **با دوست:** اول فروشنده زمین را تفکیک کند. بعد هر خانواده بخش خودش را بخرد. اگر یکی همه را بخرد و بعد نصف را بفروشد، مالیات **دو بار** پرداخت می‌شود.
 - خرید از پدر و مادر، فرزند یا همسر: **بدون** مالیات.
+- **مالیات را پس بگیرید:** اگر خرید لغو شود یا فروشنده بعداً قیمت را کم کند (مثلاً به خاطر خاک بد)، ۲ سال وقت دارید همه یا بخشی از مالیات را پس بخواهید (§ 16 GrEStG). بیشتر مردم این را نمی‌دانند.
+- **نرخ ویژه برای خانواده جوان در هامبورگ وجود ندارد:** بعضی سایت‌ها از ۳٫۵ درصد می‌نویسند. صفحه رسمی شهر برای همه ۵٫۵ درصد می‌گوید.
 
 > ارتباط را پنهان نکنید و قیمت دروغ ننویسید. این فرار مالیاتی است (Steuerhinterziehung) و اداره مالیات قرارداد محضری را می‌خواند.
 
@@ -125,6 +141,9 @@ keys: Einliegerwohnung rent out AfA degressive 7b loan allocation Zuordnung depr
 source: Second flat: tax and KfW | https://hausbaujournal.com/hausbau/einliegerwohnung/
 source: Faster deduction and § 7b together | https://finanzexperten.de/degressive-afa-neubau/
 source: Cost limit € 5,200 per m² for § 7b | https://investimmo.de/blog/afa-abschreibung-immobilien-steuer-guide
+source: § 39a EStG, Freibetrag in the payslip | https://www.gesetze-im-internet.de/estg/__39a.html
+source: § 37 EStG, from when rent losses count | https://www.gesetze-im-internet.de/estg/__37.html
+source: HBauO § 49, no parking duty for homes | https://www.hamburg.de/resource/blob/1120174/a1f3778eb712e7a95605fbc6872df915/hamburgische-bauordnung-hbauo-2025-nichtamtliche-lesefassung-data.pdf
 
 You build a small flat in your house and rent it out. For this part the house is a business, and you can deduct the interest and the building cost.
 
@@ -160,10 +179,19 @@ Then 100% of the interest of this loan counts. In the example: €7,200 and not 
 
 You cannot repair this later. Speak with the bank and the tax advisor **before** the first payment.
 
+## Get the money every month, not next year
+You do not have to wait for the tax return. Ask the tax office for a **Freibetrag** in your payslip (form "Lohnsteuer-Ermäßigung"). Then your employer takes less tax each month. With a loss of €7,120 and 35% this is ≈ €208 per month. You can put it directly into the extra repayment.
+
+- Normally this works from the year **after** the house is finished. With § 7b it can start earlier.
+- You can ask from 1 November of the year before until 30 November of the year itself. After that you must hand in a tax return.
+
+## Costs before the first tenant
+Interest and fees for the loan of the rented flat normally count already in the year when you pay them, also while you still build. You need a clear plan to rent it out: keep adverts, emails to tenants and the split of the loan. Ask your tax advisor.
+
 ## Other rules
 - Rent to parents or friends: at least **66%** of the normal local rent, then all costs count.
-- The flat needs its own door, kitchen and bath. The building plan must allow it, and it often needs a parking place.
-- It costs ≈ €50,000-80,000 more for technology, bath and kitchen. Check if you find a tenant.
+- The flat needs its own door, kitchen and bath. The building plan must allow it. In Hamburg homes need **no car parking place** by law any more, only places for bicycles. Outside Hamburg ask the town.
+- It costs ≈ €50,000-80,000 more for technology, bath and kitchen. Check if you find a tenant, and read [[rent-out]] before you sign a rent contract.
 
 > **Forbidden trick:** you rent your house to your friend, and your friend rents his house to you, only to save tax. Courts see this as abuse (Gestaltungsmissbrauch, § 42 AO).
 
@@ -203,10 +231,19 @@ You cannot repair this later. Speak with the bank and the tax advisor **before**
 
 بعداً نمی‌توانید درستش کنید. **قبل از** اولین پرداخت با بانک و مشاور مالیاتی صحبت کنید.
 
+## پول را هر ماه بگیرید، نه سال بعد
+لازم نیست منتظر اظهارنامه بمانید. از اداره مالیات یک **Freibetrag** در فیش حقوقی بخواهید (فرم "Lohnsteuer-Ermäßigung"). آن وقت کارفرما هر ماه مالیات کمتری کم می‌کند. با زیان ۷٬۱۲۰ یورو و نرخ ۳۵ درصد ≈ ۲۰۸ یورو در ماه است. می‌توانید آن را مستقیم به پرداخت اضافه وام بدهید.
+
+- معمولاً از سال **بعد از** تمام شدن خانه ممکن است. با § 7b می‌تواند زودتر شروع شود.
+- از ۱ نوامبر سال قبل تا ۳۰ نوامبر همان سال می‌توانید درخواست کنید. بعد از آن باید اظهارنامه بدهید.
+
+## هزینه‌های قبل از اولین مستأجر
+بهره و هزینه‌های وام واحد اجاره‌ای معمولاً همان سالی که می‌پردازید حساب می‌شود، حتی وقتی هنوز می‌سازید. باید برنامه روشن برای اجاره داشته باشید: آگهی، ایمیل به مستأجرها و تقسیم وام را نگه دارید. از مشاور مالیاتی بپرسید.
+
 ## قانون‌های دیگر
 - اجاره به پدر و مادر یا دوست: حداقل **۶۶ درصد** اجاره معمول محل، تا همه هزینه‌ها حساب شود.
-- واحد باید در، آشپزخانه و حمام خودش را داشته باشد. ضوابط ساخت باید اجازه بدهد و اغلب جای پارک می‌خواهد.
-- برای تأسیسات، حمام و آشپزخانه ≈ ۵۰٬۰۰۰ تا ۸۰٬۰۰۰ یورو بیشتر هزینه دارد. ببینید مستأجر پیدا می‌شود یا نه.
+- واحد باید در، آشپزخانه و حمام خودش را داشته باشد. ضوابط ساخت باید اجازه بدهد. در هامبورگ قانون برای خانه دیگر **جای پارک ماشین نمی‌خواهد**، فقط جای دوچرخه. بیرون هامبورگ از شهر بپرسید.
+- برای تأسیسات، حمام و آشپزخانه ≈ ۵۰٬۰۰۰ تا ۸۰٬۰۰۰ یورو بیشتر هزینه دارد. ببینید مستأجر پیدا می‌شود یا نه، و قبل از قرارداد اجاره [[rent-out]] را بخوانید.
 
 > **ترفند ممنوع:** خانه‌تان را به دوستتان اجاره می‌دهید و او خانه‌اش را به شما، فقط برای مالیات کمتر. دادگاه آن را سوءاستفاده می‌داند (Gestaltungsmissbrauch, § 42 AO).
 

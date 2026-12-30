@@ -187,6 +187,8 @@ fa: هزینه ماهانه خانه
 keys: Grundsteuer property tax insurance repairs Instandhaltung Nebenkosten مالیات ملک بیمه تعمیر
 source: Hamburg property tax, official examples | https://www.hamburg.de/resource/blob/930162/319aba8f5cafe4bbb0d1ca941369f7c7/berechnungsbeispiele-fuer-die-neue-grundsteuer-data.pdf
 source: Hamburg property tax calculation | https://meinegrundsteuer.de/grundsteuer-berechnen/hamburg/
+source: § 228 BewG, report changes | https://www.gesetze-im-internet.de/bewg/__228.html
+source: Rain water in Hamburg (Hamburg Wasser) | https://www.hamburgwasser.de/service/preise-und-informationen/regenwasser
 
 After you move in there is no landlord. You pay these costs too. Example 140 m²:
 
@@ -212,6 +214,10 @@ The tax uses the size, not the price of your house:
 
 ## Attention: empty building land
 For some building land that stands empty, Hamburg takes a much higher rate (**Grundsteuer C**, 8,000%). Example 500 m²: 20 × 80 = €1,600 per year. So do not buy land and wait for years.
+
+## Two things that people forget
+- **Tell the tax office that the house is ready.** Land with a house has another property tax than empty land. You must report it yourself, normally within 3 months after the end of the year. Your state can have its own form.
+- **Rain costs money.** Hamburg takes a fee for every closed m² (roof, parking, terrace) that sends rain into the sewer. If the rain stays in your garden, there is no fee. So use stones with open gaps or gravel, and let the roof water go into a small hollow in the garden.
 
 === fa
 
@@ -240,11 +246,16 @@ For some building land that stands empty, Hamburg takes a much higher rate (**Gr
 ## توجه: زمین خالی
 هامبورگ از بعضی زمین‌های قابل ساخت ولی خالی نرخ خیلی بالاتری می‌گیرد (**Grundsteuer C**، ۸٬۰۰۰ درصد). مثال ۵۰۰ متر: ۲۰ × ۸۰ = ۱٬۶۰۰ یورو در سال. پس زمین نخرید که سال‌ها منتظر بمانید.
 
+## دو چیزی که فراموش می‌شود
+- **به اداره مالیات بگویید خانه آماده است.** زمین با خانه مالیات ملک دیگری از زمین خالی دارد. باید خودتان اعلام کنید، معمولاً تا ۳ ماه بعد از پایان سال. ایالت شما می‌تواند فرم خودش را داشته باشد.
+- **باران پول می‌خواهد.** هامبورگ برای هر متر بسته (سقف، پارکینگ، تراس) که باران را به فاضلاب می‌فرستد هزینه می‌گیرد. اگر باران در حیاط بماند، هزینه‌ای نیست. پس سنگ با درز باز یا شن بگذارید و آب سقف را به یک گودی کوچک در حیاط ببرید.
+
 # save-building
 de: Beim Bauen sparen
 en: 15 ways to build cheaper
 fa: ۱۵ راه برای ساخت ارزان‌تر
 keys: save money cheap discount tricks sparen günstig bauen ارزان تخفیف صرفه‌جویی ترفند
+source: Gebäudetyp E, draft of the government | https://www.bundesregierung.de/breg-de/aktuelles/gebaeudetyp-e-2463364
 
 Sorted by size. The first ones bring more than all small tricks together. The values are ≈ guide values for a 140 m² house.
 
@@ -264,6 +275,11 @@ Sorted by size. The first ones bring more than all small tricks together. The va
 | 13 | Kitchen: old model from the show room | €3,000-8,000 |
 | 14 | Start building in winter: ask for a discount | €2,000-10,000 |
 | 15 | Finish terrace, fence and attic later, see [[craftsmen]] | paid later, with tax bonus |
+
+## Simple standard: Gebäudetyp E
+Many expensive things in German houses are habit, not law: extra strong noise protection, very many sockets, a high comfort level everywhere. The government wants to make it easier to leave them out. On 2 December 2026 it passed a draft for the **Gebäudetyp E**: owner and builder agree on a simple basic standard. In test projects the building cost 10-15% less. It is **not law yet** (30 December 2026), the Bundestag comes next.
+
+You can ask for it today: "Welche Teile sind höher als nötig, und was sparen wir ohne sie?" (Which parts are better than necessary, and what do we save without them?) Write every simpler part into the contract. Do not save on fire protection, statics, sealing and insulation.
 
 ## How to negotiate
 - Have two real offers. Say: "Wir möchten gern mit Ihnen bauen. Was können Sie am Preis noch tun?" (We would like to build with you. What can you still do on the price?)
@@ -291,6 +307,11 @@ Sorted by size. The first ones bring more than all small tricks together. The va
 | ۱۳ | آشپزخانه نمایشگاهی مدل قبل | ۳٬۰۰۰ تا ۸٬۰۰۰ |
 | ۱۴ | شروع ساخت در زمستان: تخفیف بخواهید | ۲٬۰۰۰ تا ۱۰٬۰۰۰ |
 | ۱۵ | تراس، حصار و زیرشیروانی بعداً، بخش [[craftsmen]] | پرداخت بعدی، با تخفیف مالیاتی |
+
+## استاندارد ساده: Gebäudetyp E
+خیلی از چیزهای گران در خانه آلمانی عادت است، نه قانون: عایق صدای خیلی قوی، پریز خیلی زیاد، راحتی بالا در همه جا. دولت می‌خواهد حذف آن‌ها را آسان‌تر کند. در ۲ دسامبر ۲۰۲۶ پیش‌نویس **Gebäudetyp E** را تصویب کرد: مالک و سازنده روی یک استاندارد پایه ساده توافق می‌کنند. در پروژه‌های آزمایشی ساخت ۱۰ تا ۱۵ درصد ارزان‌تر شد. هنوز **قانون نیست** (۳۰ دسامبر ۲۰۲۶) و نوبت Bundestag است.
+
+همین امروز می‌توانید بپرسید: "Welche Teile sind höher als nötig, und was sparen wir ohne sie?" یعنی کدام بخش بهتر از حد لازم است و بدون آن چقدر کم می‌شود؟ هر بخش ساده‌تر را در قرارداد بنویسید. در محافظت از آتش، سازه، عایق رطوبت و عایق حرارتی صرفه‌جویی نکنید.
 
 ## چطور چانه بزنیم
 - دو پیشنهاد واقعی داشته باشید. بگویید: "Wir möchten gern mit Ihnen bauen. Was können Sie am Preis noch tun?" یعنی دوست داریم با شما بسازیم، چه تخفیفی ممکن است؟

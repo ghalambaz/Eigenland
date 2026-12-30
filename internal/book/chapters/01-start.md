@@ -24,6 +24,8 @@ Building a house is a chain of steps. The order saves money: some help from the 
 - **Check before you sign.** At the notary it is too late for questions about soil or building rules.
 - **State loans before the building contract.** KfW and IFB want your request before the project starts. See [[kfw]].
 
+> New to all this? Read part 2, "The basics", first. Start with [[basics-land]]. Each chapter has an example and three test questions.
+
 > Common mistake: people sign with a house company first and look for land later. The house may not fit the plot. If you sign early, you need a free right to leave when no land is found (Rücktrittsrecht).
 
 === fa
@@ -45,6 +47,8 @@ Building a house is a chain of steps. The order saves money: some help from the 
 - **اول پول، بعد زمین.** با یک برآورد کتبی از بانک از خریدارهای دیگر سریع‌تر هستید.
 - **اول بررسی، بعد امضا.** در دفترخانه برای سؤال درباره خاک و ضوابط ساخت دیر است.
 - **اول وام دولتی، بعد قرارداد ساخت.** بانک‌های KfW و IFB می‌خواهند درخواست شما قبل از شروع پروژه باشد. بخش [[kfw]] را ببینید.
+
+> همه این‌ها برایتان جدید است؟ اول بخش ۲ "پایه‌ها" را بخوانید. از [[basics-land]] شروع کنید. هر فصل یک مثال و سه سؤال برای امتحان دارد.
 
 > اشتباه رایج: بعضی‌ها اول با شرکت خانه‌سازی قرارداد می‌بندند و بعد دنبال زمین می‌گردند. شاید خانه به آن زمین نخورد. اگر زود امضا می‌کنید، باید حق خروج رایگان داشته باشید (Rücktrittsrecht).
 

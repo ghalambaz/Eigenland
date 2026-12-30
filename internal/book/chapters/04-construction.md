@@ -161,6 +161,7 @@ fa: گرمایش و پمپ حرارتی
 keys: heat pump gas GModG GEG Fußbodenheizung Lüftung Fernwärme پمپ حرارتی گاز
 source: New heating law (GModG) since 29 July 2026 | https://waermepilot.de/ratgeber/heizungsgesetz-gmodg/
 source: Rules for gas and oil from 2029 | https://www.hansetherm.de/waermepumpe/heizungsgesetz
+source: Only natural cooling liquid for KfW from 2027 (28 Dec 2026) | https://www.finanztip.de/kfw-foerderung/wohneigentum-fuer-familien/
 
 Since 29 July 2026 the new law **GModG** is valid. The old rule "65% renewable energy" is gone. Gas is allowed again, but new gas and oil heating needs a growing share of expensive bio fuel: 10% from 2029, 60% from 2040.
 
@@ -176,7 +177,9 @@ Good new house 140 m² × 40 kWh heat = 5,600 kWh, plus warm water ≈ 2,400 = 8
 ## Tips
 - Use **floor heating** (Fußbodenheizung) with low water temperature (30-35 °C). This makes the pump cheap to run.
 - A pump that is too big is bad. Ask for the calculation of the heat need (**Heizlastberechnung**).
-- Think about noise: place it away from bedrooms, yours and the neighbour's.
+- Think about noise: place it away from bedrooms, yours and the neighbour's. In Hamburg a pump up to 2 m high and 3 m long needs no permit and may stand close to the border, but the noise rules still count.
+- **For a KfW house from 1 January 2027:** only pumps with a natural cooling liquid like propane (R290) are allowed. Write this into the building contract, or you can lose the loan.
+- Register the pump with the grid operator and take the discount. See [[power]].
 - The grant for heat pumps is for **old** houses, not for new ones. In a new house the help comes through the KfW loan, see [[kfw]].
 - Ventilation with heat recovery (**Lüftungsanlage mit Wärmerückgewinnung**) costs ≈ €8,000-15,000. It brings fresh air without heat loss and often helps to reach level 40.
 
@@ -196,7 +199,9 @@ Good new house 140 m² × 40 kWh heat = 5,600 kWh, plus warm water ≈ 2,400 = 8
 ## نکته‌ها
 - از **گرمایش کف** با آب کم‌دما (۳۰ تا ۳۵ درجه) استفاده کنید (Fußbodenheizung). پمپ ارزان‌تر کار می‌کند.
 - پمپ خیلی بزرگ بد است. محاسبه نیاز گرمایی را بخواهید (**Heizlastberechnung**).
-- به صدا فکر کنید: دور از اتاق خواب خودتان و همسایه.
+- به صدا فکر کنید: دور از اتاق خواب خودتان و همسایه. در هامبورگ پمپ تا ۲ متر ارتفاع و ۳ متر طول پروانه نمی‌خواهد و می‌تواند نزدیک مرز باشد، ولی قانون صدا اعتبار دارد.
+- **برای خانه KfW از ۱ ژانویه ۲۰۲۷:** فقط پمپ با ماده خنک‌کننده طبیعی مثل پروپان (R290) مجاز است. این را در قرارداد ساخت بنویسید، وگرنه شاید وام را از دست بدهید.
+- پمپ را نزد شرکت شبکه ثبت کنید و تخفیف بگیرید. بخش [[power]].
 - کمک بلاعوض پمپ حرارتی برای خانه **قدیمی** است، نه نو. در خانه نو کمک از راه وام KfW می‌آید، بخش [[kfw]].
 - تهویه با بازیافت گرما (**Lüftungsanlage mit Wärmerückgewinnung**) ≈ ۸٬۰۰۰ تا ۱۵٬۰۰۰ یورو است. هوای تازه بدون هدر رفتن گرما می‌آورد و اغلب برای رسیدن به سطح ۴۰ کمک می‌کند.
 
@@ -231,6 +236,7 @@ The price is fixed for 20 years. Many new systems may send only 50% of their pow
 
 - A battery (Speicher) helps in the evening. Compare its price with ≈ €0.23 gain for each stored kWh.
 - Buying solar has 0% VAT, and the income is tax-free. See [[solar-tax]].
+- From 2029 homes with solar pay a little more for the grid. See [[power]].
 
 === fa
 
@@ -256,6 +262,81 @@ The price is fixed for 20 years. Many new systems may send only 50% of their pow
 
 - باتری (Speicher) برای شب خوب است. قیمتش را با سود ≈ ۰٫۲۳ یورو برای هر کیلووات‌ساعت مقایسه کنید.
 - خرید سیستم خورشیدی مالیات ارزش افزوده صفر دارد و درآمدش هم معاف است. بخش [[solar-tax]].
+- از ۲۰۲۹ خانه‌های خورشیدی کمی بیشتر برای شبکه می‌پردازند. بخش [[power]].
+
+# power
+de: Stromzähler, § 14a und Strom teilen
+en: Electricity: smart meter, grid discount, sharing solar
+fa: برق: کنتور هوشمند، تخفیف شبکه، تقسیم برق خورشیدی
+keys: smart meter 14a EnWG Netzentgelt Modul 1 Energy Sharing 42c Stromsteuer dynamic tariff Wallbox کنتور شبکه تخفیف همسایه
+source: § 30 MsbG, highest price of a smart meter | https://www.gesetze-im-internet.de/messbg/__30.html
+source: Grid fees and § 14a in Hamburg 2026 | https://netzentgelte-rechner.de/plz/20095-hamburg/
+source: Power tax from January 2027 | https://bundesverbraucherblatt.de/energie-wohnen/stromsteuer-sinkt-ab-januar-hoehere-umlagen-zehren-gut-ein-drittel-der-entlastung-auf/
+source: Grid fees for solar homes from 2029 | https://bundesverbraucherblatt.de/energie-wohnen/netzagentur-beschliesst-reform-der-netzentgelte-solarhaushalte-zahlen-ab-2029-mehr/
+source: Energy sharing (ADAC) | https://www.adac.de/rund-ums-haus/energie/versorgung/energy-sharing-mit-nachbarn/
+source: § 42c EnWG, law text | https://www.gesetze-im-internet.de/enwg_2005/__42c.html
+
+With a heat pump, a charger for the car and solar, you are a special customer of the power grid. This brings duties, but also money.
+
+## The smart meter (intelligentes Messsystem)
+You must have one when you have a heat pump with the grid agreement of § 14a, or solar over 7 kW. The law limits the price: for you normally **€50 per year**, and up to €50 more for the control box.
+
+## Grid discount § 14a: take it, it is yours
+Heat pump, car charger (Wallbox) and battery with more than 4.2 kW must be registered with the grid operator. The operator may slow them down to 4.2 kW when the grid is full, but not switch them off. For this you get a discount. You choose:
+
+| Choice | What you get | Good for |
+| Modul 1 | a fixed amount, in Hamburg €166.58 per year (2026) | small use, no second meter |
+| Modul 2 | 60% off the grid price of the device: 3.88 instead of 9.70 cent per kWh, plus VAT (Hamburg 2026) | much use, needs its own meter |
+| Modul 3 | cheaper at night, only together with Modul 1 | car and battery with smart meter |
+
+**Own calculation:** Modul 2 saves ≈ 6.9 cent per kWh with VAT. It is better than Modul 1 only from ≈ 2,400 kWh per year. The heat pump of a good new house needs ≈ 2,000 kWh, see [[heating]]. So **Modul 1** is usually the right choice.
+
+Ask your electrician: "Haben Sie die Anlage nach § 14a beim Netzbetreiber angemeldet?" (Did you register it?) Then look for the discount on your power bill.
+
+## What changes in the price
+- **2027:** the power tax falls from 2.05 to 0.1 cent per kWh. With VAT this is ≈ 2.3 cent less, but other parts of the price rise, so ≈ 1.5 cent stay with you. It is decided only for 2027.
+- **From 2029:** homes with their own solar system pay a higher basic grid fee. The authority expects less than €100 per year.
+- **Also from 2029:** power producers pay a new fee of ≈ €4-7 per kW and year. Systems that already exist are free from it for 20 years. I could not confirm if small roofs must pay it. Ask before you wait with solar.
+- **Dynamic tariff:** every supplier must offer one. The price changes with the hour. This is good only when a car or a battery can wait for the cheap hours.
+
+## Share solar power with your neighbour (Energy Sharing, § 42c EnWG)
+Since 1 June 2026 you may sell your solar power to a neighbour over the public grid. You need two contracts (delivery and sharing), and both homes need a meter that measures every 15 minutes.
+
+The problem: the neighbour still pays the full grid fee, so the gain is only a few cents per kWh. Many grid operators are ready only in 2027.
+
+**For two houses side by side:** normally two own solar systems are better. Each family uses its own power, and nobody has to write bills to a friend.
+
+=== fa
+
+با پمپ حرارتی، شارژر ماشین و برق خورشیدی، مشتری ویژه شبکه برق هستید. این وظیفه می‌آورد، ولی پول هم می‌آورد.
+
+## کنتور هوشمند (intelligentes Messsystem)
+اگر پمپ حرارتی با توافق شبکه § 14a یا برق خورشیدی بیش از ۷ کیلووات دارید، باید کنتور هوشمند داشته باشید. قانون قیمت را محدود می‌کند: برای شما معمولاً **۵۰ یورو در سال** و تا ۵۰ یورو دیگر برای جعبه کنترل.
+
+## تخفیف شبکه § 14a: بگیرید، مال شماست
+پمپ حرارتی، شارژر ماشین (Wallbox) و باتری بالاتر از ۴٫۲ کیلووات باید نزد شرکت شبکه ثبت شود. شرکت شبکه وقتی شبکه پر است می‌تواند آن‌ها را تا ۴٫۲ کیلووات کند کند، ولی خاموش نه. برای این تخفیف می‌گیرید. خودتان انتخاب می‌کنید:
+
+| انتخاب | چه می‌گیرید | مناسب برای |
+| Modul 1 | مبلغ ثابت، در هامبورگ ۱۶۶٫۵۸ یورو در سال (۲۰۲۶) | مصرف کم، بدون کنتور دوم |
+| Modul 2 | ۶۰ درصد کمتر از قیمت شبکه دستگاه: ۳٫۸۸ به جای ۹٫۷۰ سنت برای هر کیلووات‌ساعت، به‌علاوه مالیات (هامبورگ ۲۰۲۶) | مصرف زیاد، کنتور جدا لازم دارد |
+| Modul 3 | شب ارزان‌تر، فقط همراه Modul 1 | ماشین و باتری با کنتور هوشمند |
+
+**محاسبه خود ما:** Modul 2 با مالیات ≈ ۶٫۹ سنت برای هر کیلووات‌ساعت کم می‌کند. فقط از ≈ ۲٬۴۰۰ کیلووات‌ساعت در سال بهتر از Modul 1 است. پمپ حرارتی یک خانه نو خوب ≈ ۲٬۰۰۰ کیلووات‌ساعت لازم دارد، بخش [[heating]]. پس معمولاً **Modul 1** انتخاب درست است.
+
+از برق‌کار بپرسید: "Haben Sie die Anlage nach § 14a beim Netzbetreiber angemeldet?" یعنی آیا آن را ثبت کرده‌اید؟ بعد تخفیف را در قبض برق پیدا کنید.
+
+## چه چیزی در قیمت عوض می‌شود
+- **۲۰۲۷:** مالیات برق از ۲٫۰۵ به ۰٫۱ سنت برای هر کیلووات‌ساعت می‌رسد. با مالیات ارزش افزوده ≈ ۲٫۳ سنت کمتر است، ولی بخش‌های دیگر قیمت بالا می‌روند و ≈ ۱٫۵ سنت برای شما می‌ماند. فقط برای ۲۰۲۷ تصویب شده است.
+- **از ۲۰۲۹:** خانه‌هایی که برق خورشیدی دارند هزینه ثابت شبکه بیشتری می‌دهند. اداره مربوط کمتر از ۱۰۰ یورو در سال پیش‌بینی می‌کند.
+- **باز هم از ۲۰۲۹:** تولیدکننده‌های برق هزینه جدید ≈ ۴ تا ۷ یورو برای هر کیلووات در سال می‌دهند. سیستم‌هایی که از قبل وجود دارند ۲۰ سال معاف هستند. نتوانستم تأیید کنم که سقف‌های کوچک هم باید بپردازند یا نه. قبل از عقب انداختن خورشیدی بپرسید.
+- **تعرفه شناور:** هر شرکت برق باید آن را پیشنهاد بدهد. قیمت با ساعت عوض می‌شود. فقط وقتی خوب است که ماشین یا باتری بتواند منتظر ساعت ارزان بماند.
+
+## برق خورشیدی را با همسایه تقسیم کنید (Energy Sharing, § 42c EnWG)
+از ۱ ژوئن ۲۰۲۶ می‌توانید برق خورشیدی خودتان را از راه شبکه عمومی به همسایه بفروشید. دو قرارداد لازم است (تحویل و تقسیم) و هر دو خانه کنتوری می‌خواهند که هر ۱۵ دقیقه اندازه می‌گیرد.
+
+مشکل: همسایه هنوز هزینه کامل شبکه را می‌دهد، پس سود فقط چند سنت برای هر کیلووات‌ساعت است. خیلی از شرکت‌های شبکه تازه در ۲۰۲۷ آماده می‌شوند.
+
+**برای دو خانه کنار هم:** معمولاً دو سیستم خورشیدی جدا بهتر است. هر خانواده برق خودش را مصرف می‌کند و لازم نیست کسی برای دوستش فاکتور بنویسد.
 
 # workshop
 de: Außenanlagen, Garage und Werkstatt
@@ -263,6 +344,7 @@ en: Garden, garage and workshop
 fa: حیاط، گاراژ و کارگاه
 keys: workshop garage carport garden terrace Werkstatt Gartenhaus shed پارکینگ انبار ابزار
 source: Cost example for outside areas | https://dein-hauskredit.de/baufinanzierung/baunebenkosten/
+source: HBauO, text for reading (§§ 6, 61) | https://www.hamburg.de/resource/blob/1120174/a1f3778eb712e7a95605fbc6872df915/hamburgische-bauordnung-hbauo-2025-nichtamtliche-lesefassung-data.pdf
 
 House companies almost never include the outside. Plan ≈ €20,000-40,000: path, terrace, fence, earth, plants, rainwater.
 
@@ -276,7 +358,8 @@ House companies almost never include the outside. Plan ≈ €20,000-40,000: pat
 ## A useful outside workshop (Werkstatt)
 **What it needs:** ≈ 15-25 m², strong concrete floor, insulated walls, window, wide door, its own electric line with 400 V (Drehstrom), good light, dust extraction, fire extinguisher.
 
-- **Permit:** small sheds are often free of a permit, but the limit is different in each state, and a heated workroom is not a simple shed. Ask the building office with a small drawing.
+- **Permit:** in Hamburg a small building without living rooms is free only up to 30 m³. With 2.5 m height this is ≈ 12 m². So a workshop of 15-25 m² **needs a permit**. The cheapest moment: put it into the building request of the house. Other states have other limits. See [[permit]].
+- **On the border (Hamburg):** a building without living rooms and without a stove may stand directly on the border, with walls up to 3 m and up to 9 m long on each side. A heated room can be seen as a living room, so ask first. And do not call a workshop "garage": the real use counts.
 - **Plan now, build later:** put empty pipes (**Leerrohre**) for electricity, water and data from the house to the place before the garden is made. This costs ≈ €300 now and ≈ €3,000 later.
 - **Cheaper with your friend:** one workshop on the border for two families. You share the building and the machines. Write down who owns what.
 - **Noise:** in living areas use loud machines only on workdays, not in the evening or on Sunday.
@@ -296,7 +379,8 @@ House companies almost never include the outside. Plan ≈ €20,000-40,000: pat
 ## یک کارگاه مفید در حیاط (Werkstatt)
 **چه لازم دارد:** ≈ ۱۵ تا ۲۵ متر، کف بتنی محکم، دیوار عایق، پنجره، در پهن، خط برق جدا با ۴۰۰ ولت (Drehstrom)، نور خوب، مکنده گرد و غبار، کپسول آتش‌نشانی.
 
-- **مجوز:** انبار کوچک اغلب مجوز نمی‌خواهد، ولی حد آن در هر ایالت فرق دارد و کارگاه گرم انبار ساده نیست. با یک نقشه کوچک از اداره ساختمان بپرسید.
+- **مجوز:** در هامبورگ ساختمان کوچک بدون اتاق زندگی فقط تا ۳۰ متر مکعب آزاد است. با ارتفاع ۲٫۵ متر یعنی ≈ ۱۲ متر. پس کارگاه ۱۵ تا ۲۵ متری **پروانه می‌خواهد**. ارزان‌ترین زمان: آن را در درخواست پروانه خانه بگذارید. ایالت‌های دیگر حد دیگری دارند. بخش [[permit]].
+- **روی مرز (هامبورگ):** ساختمان بدون اتاق زندگی و بدون بخاری می‌تواند مستقیم روی مرز باشد، با دیوار تا ۳ متر و تا ۹ متر طول در هر طرف. اتاق گرم می‌تواند اتاق زندگی حساب شود، پس اول بپرسید. و کارگاه را "گاراژ" ننامید: استفاده واقعی مهم است.
 - **حالا برنامه‌ریزی، بعداً ساخت:** قبل از ساخت حیاط لوله خالی برای برق، آب و اینترنت بگذارید (**Leerrohre**). حالا ≈ ۳۰۰ یورو و بعداً ≈ ۳٬۰۰۰ یورو است.
 - **ارزان‌تر با دوست:** یک کارگاه روی مرز برای دو خانواده. ساختمان و دستگاه‌ها مشترک می‌شود. بنویسید چه چیزی مال کیست.
 - **صدا:** در منطقه مسکونی دستگاه پرصدا فقط در روز کاری، نه شب و نه یکشنبه.

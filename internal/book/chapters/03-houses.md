@@ -148,18 +148,22 @@ fa: خرید خانه قدیمی به جای ساختن؟
 keys: renovation used house Sanierung Jung kauft Alt 35c KfW 308 261 بازسازی
 source: KfW 308 for families, 2026 | https://kredofix.de/kfw-foerderung-hauskauf/
 source: § 35c EStG, law text | https://www.gesetze-im-internet.de/estg/__35c.html
+source: § 35c from 2027: 15% (22 Dec 2026) | https://www.finanz.de/news/neue-steuerregeln-2027-aenderungen-11003/
+source: § 35c, start of the work counts (Finanztip) | https://www.finanztip.de/sanierungskosten-absetzen/
 
 Compare honestly. An old house can be cheaper, and the state helps **more** with old houses than with new ones.
 
 | | New house | Old house |
 | Price | known, high | lower, but repairs surprise you |
-| Tax help for your own home | almost none | 20% of energy work, up to €40,000 in 3 years (§ 35c) |
+| Tax help for your own home | almost none | 15% of energy work, up to €30,000 in 3 years (§ 35c, from 2027) |
 | Craftsman bonus | not for the new building | yes, see [[craftsmen]] |
 | Heat pump grant | no | yes |
 | Family loan | KfW 300 | KfW 308 "Jung kauft Alt" |
 | Time | 1.5-3 years | 3-12 months |
 
-**Example § 35c:** new windows, roof insulation and heating for €60,000. 20% = €12,000 less income tax: 7% in year 1, 7% in year 2 and 6% in year 3. The house must be 10 years old or more, you live in it, and a specialist company does the work. For the same work you take **either** a grant **or** this tax help, not both.
+**Example § 35c:** new windows, roof insulation and heating for €60,000. 15% = €9,000 less income tax: 5% in each of 3 years, not more than €10,000 per year. The house must be older than 10 years when the work starts, you live in it, and a specialist company does the work. For the same work you take **either** a grant **or** this tax help, not both.
+
+> **New since December 2026:** until now it was 20% and up to €40,000. The Bundesrat agreed to the cut on 18 December 2026. It only has to be printed in the official law paper (state: 22 December 2026). For the old rate the work must start in 2026. A signed contract is not enough.
 
 ## Look at these five things first
 Roof, wet basement, heating, electricity, windows. Take an expert with you before you sign (≈ €500-1,000). In sales of old houses the seller normally gives no guarantee (**gekauft wie gesehen**).
@@ -170,13 +174,15 @@ Roof, wet basement, heating, electricity, windows. Take an expert with you befor
 
 | | خانه نو | خانه قدیمی |
 | قیمت | معلوم و بالا | کمتر، ولی تعمیر غافلگیر می‌کند |
-| کمک مالیاتی برای خانه خودتان | تقریباً هیچ | ۲۰ درصد کارهای انرژی، تا ۴۰٬۰۰۰ یورو در ۳ سال (§ 35c) |
+| کمک مالیاتی برای خانه خودتان | تقریباً هیچ | ۱۵ درصد کارهای انرژی، تا ۳۰٬۰۰۰ یورو در ۳ سال (§ 35c، از ۲۰۲۷) |
 | تخفیف مالیاتی استادکار | برای ساخت نو نه | بله، بخش [[craftsmen]] |
 | کمک بلاعوض پمپ حرارتی | نه | بله |
 | وام خانواده | KfW 300 | KfW 308 "Jung kauft Alt" |
 | زمان | ۱٫۵ تا ۳ سال | ۳ تا ۱۲ ماه |
 
-**مثال § 35c:** پنجره نو، عایق سقف و گرمایش با هزینه ۶۰٬۰۰۰ یورو. ۲۰ درصد یعنی ۱۲٬۰۰۰ یورو مالیات کمتر: ۷ درصد سال اول، ۷ درصد سال دوم و ۶ درصد سال سوم. خانه باید حداقل ۱۰ ساله باشد، خودتان در آن زندگی کنید و شرکت متخصص کار کند. برای یک کار **یا** کمک بلاعوض می‌گیرید **یا** این تخفیف مالیاتی، نه هر دو.
+**مثال § 35c:** پنجره نو، عایق سقف و گرمایش با هزینه ۶۰٬۰۰۰ یورو. ۱۵ درصد یعنی ۹٬۰۰۰ یورو مالیات کمتر: ۵ درصد در هر یک از ۳ سال، حداکثر ۱۰٬۰۰۰ یورو در سال. خانه باید هنگام شروع کار بیشتر از ۱۰ سال داشته باشد، خودتان در آن زندگی کنید و شرکت متخصص کار کند. برای یک کار **یا** کمک بلاعوض می‌گیرید **یا** این تخفیف مالیاتی، نه هر دو.
+
+> **جدید از دسامبر ۲۰۲۶:** تا حالا ۲۰ درصد و تا ۴۰٬۰۰۰ یورو بود. Bundesrat در ۱۸ دسامبر ۲۰۲۶ با کاهش موافقت کرد. فقط باید در روزنامه رسمی قانون چاپ شود (وضعیت: ۲۲ دسامبر ۲۰۲۶). برای نرخ قدیمی کار باید در ۲۰۲۶ شروع شود. قرارداد امضاشده کافی نیست.
 
 ## اول این پنج چیز را ببینید
 سقف، رطوبت زیرزمین، گرمایش، برق، پنجره. قبل از امضا یک کارشناس ببرید (≈ ۵۰۰ تا ۱٬۰۰۰ یورو). در فروش خانه قدیمی، فروشنده معمولاً ضمانت نمی‌دهد (**gekauft wie gesehen**).

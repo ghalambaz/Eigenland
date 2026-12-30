@@ -33,7 +33,7 @@ Companies, notes and users with own settings are real and in the database.
 Area score: rules in `area_score` (`schema.sql`), calculated for all house zones by `score.go` after the
 last collector; the weights are in the user settings. Plots with votes: `plots.go`.
 Book (English, Farsi, German terms): text files in `internal/book/chapters`, format in `book.go`.
-Facts were checked on 29 Dec 2026 (`internal/book/chapters/checked.txt`). "≈" = guide value without a source.
+Facts were checked on 29 Dec 2026 (`internal/book/chapters/checked.txt`). On 30 Dec 2026 the whole book was reviewed: theory part `01b-basics.md` and the chapters power, permit, builder-bankrupt and rent-out are new. "≈" = guide value without a source.
 The admin can download the book as a zip, change it and upload it (`internal/book/zip.go`, `internal/web/book.go`,
 table `book_file`). An uploaded book replaces the one in the code, so changes in the code are only visible after
 "Back to the original book". Every fact change must be made in both languages; `book_test.go` compares their build.
@@ -102,4 +102,7 @@ Do this first:
 1. Check with `make status` that hvv, osm and flood ended with "ok", and compare one place
    with hvv.de and one flood area with the official map.
 2. Book, check again in January 2027: income tax reform (§ 35a: 15% or 20%?), new IFB Hamburg
-   rules (the old ones end on 31 Dec 2026), Hamburg green roof details, EU yes to EEG 2027.
+   rules (the old ones end on 31 Dec 2026), Hamburg green roof details, EU yes to EEG 2027,
+   § 35c 15% printed in the Bundesgesetzblatt?, rent law in the Bundesrat (next meeting 29 Jan 2027).
+   Later in 2027: only two KfW programmes (announced for summer), Gebäudetyp E in the Bundestag,
+   do small solar roofs pay the new grid fee from 2029?

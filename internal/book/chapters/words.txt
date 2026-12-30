@@ -1,24 +1,35 @@
 Abnahme | acceptance of the building | تحویل گرفتن رسمی ساختمان
 Abschreibung, AfA | yearly tax deduction of the building cost | استهلاک مالیاتی
+Abstandsfläche | free distance to the neighbour | فاصله آزاد تا همسایه
 Altlasten | old pollution in the soil | آلودگی قدیمی خاک
+Anliegerbescheinigung | official paper about open street costs | برگه رسمی هزینه‌های باز خیابان
 Annuität | fixed yearly payment of a loan | قسط ثابت سالانه
+Anschlussfinanzierung | new loan after the fixed time | وام بعدی پس از نرخ ثابت
+Aufenthaltsraum | room for living | اتاق قابل زندگی
 Auflassungsvormerkung | reserved ownership in the land register | رزرو مالکیت در سند
 Ausbauhaus | house you finish yourself | خانه نیمه‌آماده
+Außenbereich | land outside the town | زمین بیرون شهر
 Bauantrag | request for a building permit | درخواست پروانه ساخت
 Baubeschreibung | building description | شرح ساختمان
 Baugenehmigung | building permit | پروانه ساخت
+Baugrenze | line the house must not cross | خط مرزی ساخت
 Baulast | public duty on a plot | تعهد رسمی روی زمین
+Bauleiter | site manager | مدیر ساختمان
+Baulinie | line the house must stand on | خطی که خانه باید روی آن باشد
 Baunebenkosten | side costs of building | هزینه‌های جانبی ساخت
 bauseits | done or paid by the owner | به عهده مالک
 Bauträger | developer who sells land with house | سازنده و فروشنده
 Bauvorbescheid | binding early building answer | پاسخ رسمی اولیه ساخت
 Bebauungsplan (B-Plan) | local building plan | طرح ضوابط ساخت منطقه
+Befreiung | exception from the building plan | استثنا از طرح ضوابط
 Beleihung | loan compared with house value | نسبت وام به ارزش خانه
 Bemusterung | choosing tiles, doors, sockets | انتخاب مصالح و امکانات
 Bereitstellungszinsen | fee for unused loan money | هزینه پول برداشت‌نشده
+Betriebskosten | running costs of a home | هزینه‌های جاری خانه
 Bodengutachten | soil report | گزارش خاک
 Bodenplatte | base plate | صفحه بتنی فونداسیون
 Bodenrichtwert | official land value | قیمت مرجع رسمی زمین
+Bürgschaft | guarantee of a bank | ضمانت‌نامه بانکی
 Dämmung | insulation | عایق
 Darlehen, Kredit | loan | وام
 Doppelhaushälfte | half of a double house | یک واحد از خانه دوقلو
@@ -34,9 +45,13 @@ Fertighaus | prefab house | خانه پیش‌ساخته
 Festpreis | fixed price | قیمت ثابت
 Finanzamt | tax office | اداره مالیات
 Flurstück | official piece of land | قطعه ثبتی زمین
+Freibetrag | amount without tax | مبلغ معاف از مالیات
+Genehmigungsfreistellung | building without a full permit | ساخت بدون پروانه کامل
 Generalunternehmer (GU) | general contractor | پیمانکار کل
+Geschossflächenzahl (GFZ) | floor area compared with the plot | نسبت سطح طبقات به زمین
 Gewährleistung | legal warranty | ضمانت قانونی
 Gewerk | one type of craft | رشته کاری ساختمان
+Grenzsteuersatz | tax rate on your last euros | نرخ مالیات آخرین یوروها
 Grundbuch | land register | دفتر ثبت املاک
 Grunderwerbsteuer | property purchase tax | مالیات خرید ملک
 Grundflächenzahl (GRZ) | how much ground you may cover | ضریب اشغال زمین
@@ -46,28 +61,46 @@ Grundstück | plot of land | قطعه زمین
 Handwerker | craftsman | استادکار
 Hausanschluss | connection for water, power, internet | انشعاب خانه
 Hebesatz | tax factor of the town | ضریب مالیاتی شهر
+Indexmiete | rent that follows the price index | اجاره وابسته به شاخص قیمت
+Insolvenz | bankruptcy | ورشکستگی
 Instandhaltung | repairs and care | نگهداری و تعمیر
+Jahresarbeitszahl (JAZ) | heat from 1 kWh of electricity | گرمای هر کیلووات‌ساعت برق
+Kältemittel | cooling liquid of a heat pump | ماده خنک‌کننده پمپ
 Kaufvertrag | purchase contract | قرارداد خرید
+Kaution | deposit | ودیعه
 Keller | basement | زیرزمین
 Konditionsanfrage | loan question without credit damage | استعلام بدون اثر منفی
+Luftdichtheit | no wind through the walls | بسته بودن در برابر هوا
 Lüftungsanlage | ventilation system | سیستم تهویه
 Makler | broker | بنگاه، واسطه
 Mangel, Mängel | mistake, defects | ایراد
 Massivhaus | stone or brick house | خانه بنایی
+Mieter | tenant | مستأجر
+Nachtrag | paid change after signing | تغییر و هزینه بعد از امضا
+Netzentgelt | fee for the power grid | هزینه شبکه برق
 Notar | notary | سردفتر
 Photovoltaik (PV) | solar power | برق خورشیدی
+Rang | rank in the land register | رتبه در دفتر املاک
 Realteilung | dividing the plot legally | تفکیک رسمی زمین
 Restschuld | rest of the loan | باقی‌مانده وام
 Rohbau | walls and roof without inside | سفت‌کاری
+Schimmel | mould | کپک
 schlüsselfertig | turnkey, but check the details | کلید در دست
+Sollzins | pure interest without fees | بهره خالص
 Sondertilgung | extra repayment | پرداخت اضافه وام
 Sonderwunsch | extra wish | خواسته اضافه
 Statik | structure calculation | محاسبه سازه
 Steuerberater | tax advisor | مشاور مالیاتی
 Steuerbescheid | tax assessment letter | برگه تشخیص مالیات
+Straßenausbaubeitrag | cost for repairing the street | هزینه تعمیر خیابان
 Tilgung | repayment | بازپرداخت اصل وام
 tilgungsfrei | time without repayment | دوره بدون بازپرداخت
+U-Wert | how fast heat escapes | سرعت فرار گرما
+Vergleichsmiete | normal rent of the area | اجاره معمول محل
 Vermessung | land survey | نقشه‌برداری
+Vermieter | landlord | صاحبخانه
+Vollgeschoss | full floor by law | طبقه کامل طبق قانون
+Vollmacht | power of attorney | وکالت‌نامه
 Vorkaufsrecht | right to buy first | حق خرید اول
 Wärmepumpe | heat pump | پمپ حرارتی
 Werbungskosten | work or rent costs for tax | هزینه‌های قابل کسر
