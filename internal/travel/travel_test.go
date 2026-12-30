@@ -153,3 +153,71 @@ func simple(t *Timetable, start int) int {
 	}
 	return ready[11]
 }
+
+func TestWays(t *testing.T) {
+	// From A to C: S1 and bus 5 (20 minutes), or the direct but slower bus 9 (29 minutes),
+	// or bus 77 that needs 90 minutes. Nobody wants the last one.
+	tt := town()
+	tt.Lines = append(tt.Lines, Line{"9", "Bus"}, Line{"77", "Bus"})
+	for minute := 7 * 60; minute < 9*60; minute += 30 {
+		tt.Trips = append(tt.Trips, 2, 3)
+		n := int32(len(tt.Trips)) // n = number of rides
+		tt.Hops = append(tt.Hops, Hop{From: 0, To: 3, Trip: n - 2, Dep: int16(minute + 2), Arr: int16(minute + 31)},
+			Hop{From: 0, To: 3, Trip: n - 1, Dep: int16(minute + 1), Arr: int16(minute + 91)})
+	}
+	sort.SliceStable(tt.Hops, func(i, j int) bool { return tt.Hops[i].Dep < tt.Hops[j].Dep })
+	r := NewRouter(tt)
+	ways := r.Ways(Point{10, 53.5}, Point{10.1, 53.5})
+	if len(ways) != 2 || ways[0].Minutes != 20 || ways[0].Changes != 1 || ways[1].Minutes != 29 || ways[1].Changes != 0 || ways[1].Legs[1].Line != "9" {
+		t.Fatalf("%+v", ways)
+	}
+	if a, b := fmt.Sprint(ways[0].Starts), fmt.Sprint(ways[1].Starts); a != "[07:30 07:40 07:50 08:00 08:10 08:20 08:30]" || b != "[07:32 08:02]" {
+		t.Fatal(a, b)
+	}
+	if ways := r.Ways(Point{10, 53.5}, Point{12, 53.5}); len(ways) != 0 {
+		t.Fatal(ways)
+	}
+	if ways := r.Ways(Point{10, 53.5}, Point{10.001, 53.5}); len(ways) != 0 {
+		t.Fatal("walking is faster", ways)
+	}
+}
+
+// About the size of the real hvv timetable: 17,500 stops and 240,000 hops.
+func BenchmarkWays(b *testing.B) {
+	random := rand.New(rand.NewPCG(3, 4))
+	tt := &Timetable{}
+	for range 17500 {
+		tt.Stops = append(tt.Stops, Stop{"s", 9.7 + random.Float64()*0.6, 53.4 + random.Float64()*0.3})
+	}
+	for line := range 700 {
+		tt.Lines = append(tt.Lines, Line{fmt.Sprint(line), "Bus"})
+		var stops []int32
+		at := random.IntN(17500)
+		for range 25 { // the next stop is one of the nearest of some random ones
+			stops = append(stops, int32(at))
+			best, near := at, 1e9
+			for range 150 {
+				c := random.IntN(17500) // c = candidate
+				if m := metres(Point{tt.Stops[at].Lng, tt.Stops[at].Lat}, Point{tt.Stops[c].Lng, tt.Stops[c].Lat}); m > 300 && m < near {
+					best, near = c, m
+				}
+			}
+			at = best
+		}
+		for start := 7*60 + random.IntN(20); start < 11*60; start += 17 {
+			tt.Trips = append(tt.Trips, int32(line))
+			for i := range 24 {
+				tt.Hops = append(tt.Hops, Hop{From: stops[i], To: stops[i+1], Trip: int32(len(tt.Trips) - 1), Dep: int16(start + 2*i), Arr: int16(start + 2*i + 2)})
+			}
+		}
+	}
+	for range 40000 {
+		tt.Walks = append(tt.Walks, Walk{int32(random.IntN(17500)), int32(random.IntN(17500)), 3})
+	}
+	sort.SliceStable(tt.Hops, func(i, j int) bool { return tt.Hops[i].Dep < tt.Hops[j].Dep })
+	r := NewRouter(tt)
+	b.Logf("%d hops", len(tt.Hops))
+	for b.Loop() {
+		r.Ways(Point{9.8, 53.45}, Point{10.2, 53.65})
+	}
+}

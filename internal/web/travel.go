@@ -16,6 +16,8 @@ type router struct {
 	mu   sync.Mutex // mu = mutex
 	job  int64      // which collector run made this timetable
 	find *travel.Router
+	// colors: line and mode -> official color, for example "S1 S-Bahn" -> "#1a962b"
+	colors map[string]string
 }
 
 func (r *router) newest(ctx context.Context, s *Server) (*travel.Router, error) {
@@ -26,6 +28,9 @@ func (r *router) newest(ctx context.Context, s *Server) (*travel.Router, error) 
 		return nil, err
 	}
 	if table != nil {
+		if r.colors, err = s.lineColors(ctx); err != nil {
+			return nil, err
+		}
 		r.find, r.job = travel.NewRouter(table), job
 	} else if job == 0 {
 		r.find, r.job = nil, 0
@@ -103,7 +108,83 @@ func (s *Server) travel(w http.ResponseWriter, r *http.Request, _ *user) {
 	} else {
 		day = find.Day
 	}
-	send(w, http.StatusOK, map[string]any{"day": day, "answers": find.Find(in.From, in.Targets)})
+	answers := find.Find(in.From, in.Targets)
+	out := map[string]any{"day": day, "answers": answers}
+	for _, answer := range answers {
+		if answer.Trip != nil {
+			s.router.paint(answer.Trip.Legs)
+		}
+	}
+	if len(in.Targets) == 1 { // directions from A to B: also show other ways
+		ways := find.Ways(in.From, in.Targets[0])
+		for _, way := range ways {
+			s.router.paint(way.Legs)
+		}
+		out["ways"] = ways
+	}
+	send(w, http.StatusOK, out)
+}
+
+func (s *Server) lineColors(ctx context.Context) (map[string]string, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT DISTINCT ON (name, mode) name || ' ' || mode, color FROM transport_line WHERE color IS NOT NULL`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	colors := map[string]string{}
+	for rows.Next() {
+		var line, color string
+		if err := rows.Scan(&line, &color); err != nil {
+			return nil, err
+		}
+		colors[line] = color
+	}
+	return colors, rows.Err()
+}
+
+func (r *router) paint(legs []travel.Leg) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for i := range legs {
+		legs[i].Color = r.colors[legs[i].Line+" "+legs[i].Mode]
+	}
+}
+
+// around lists everything that you can reach on foot in some minutes. The time is an
+// estimate, see the constants in travel/travel.go: 5 minutes are about 308 m in a straight line.
+func (s *Server) around(w http.ResponseWriter, r *http.Request) {
+	lng, lat, ok := pointOf(w, r)
+	if !ok {
+		return
+	}
+	minutes, err := strconv.Atoi(r.URL.Query().Get("minutes"))
+	if err != nil || minutes < 1 || minutes > 30 {
+		fail(w, http.StatusBadRequest, "minutes must be 1 to 30", nil)
+		return
+	}
+	s.queryJSON(w, r, `
+		WITH p AS (SELECT ST_SetSRID(ST_MakePoint($1, $2), 4326) AS pt),
+		-- The box makes it fast. One degree is at least 63 km here.
+		found AS (
+			SELECT l.*, ST_Distance(l.geom::geography, p.pt::geography) AS distance
+			FROM place l, p WHERE l.geom && ST_Expand(p.pt, $4::float8 / 63000, $4::float8 / 110000)),
+		near AS (SELECT *, ceil(distance * 1.3 / 80) AS walk FROM found WHERE distance <= $4::float8),
+		-- Every line only once, with its nearest stop.
+		lines AS (
+			SELECT DISTINCT ON (x.line) x.line, coalesce(m.mode, CASE WHEN n.modes NOT LIKE '%,%' THEN n.modes END) AS mode, m.color, n.name AS stop, n.walk, n.distance
+			FROM near n CROSS JOIN LATERAL unnest(string_to_array(n.lines, ', ')) AS x(line)
+			LEFT JOIN LATERAL (SELECT t.mode, t.color FROM transport_line t
+				WHERE t.name = x.line AND t.mode = ANY(string_to_array(n.modes, ', ')) ORDER BY t.color IS NULL LIMIT 1) m ON true
+			ORDER BY x.line, n.distance)
+		SELECT json_build_object(
+			'inside', EXISTS (SELECT 1 FROM collection_area a, p WHERE ST_Intersects(a.geom, p.pt)),
+			'minutes', $3::int, 'metres', round($4::numeric),
+			'lines', coalesce((SELECT json_agg(json_build_object('line', line, 'mode', mode, 'color', color, 'stop', stop, 'walk', walk)
+				ORDER BY array_position(ARRAY['U-Bahn', 'S-Bahn', 'Train', 'Tram', 'Ferry', 'Bus'], mode), length(line), line) FROM lines), '[]'::json),
+			'places', coalesce((SELECT json_object_agg(kind, list) FROM (
+				SELECT kind, json_agg(json_build_object('name', name, 'distance', round(distance), 'walk', walk, 'modes', modes, 'lines', lines,
+				       'perHour', round(per_hour, 1), 'lng', ST_X(geom), 'lat', ST_Y(geom)) ORDER BY distance, ext_id) AS list
+				FROM near GROUP BY kind) k), '{}'::json))`, lng, lat, minutes, travel.Reach(minutes))
 }
 
 // lines returns the public transport lines and all places (stops, shops, schools ...)

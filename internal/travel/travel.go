@@ -2,10 +2,13 @@
 package travel
 
 import (
+	"cmp"
 	"fmt"
+	"maps"
 	"math"
 	"slices"
 	"sort"
+	"strings"
 )
 
 // Timetable is one normal working day. Times are minutes after midnight.
@@ -63,12 +66,16 @@ func metres(a, b Point) float64 {
 
 func walkMinutes(metres float64) int { return int(math.Ceil(metres * wayFactor / metresPerMinute)) }
 
+// Reach is how far you come on foot, in metres in a straight line.
+func Reach(minutes int) float64 { return float64(minutes) * metresPerMinute / wayFactor }
+
 // Leg is one part of a trip. Line "" = walk.
 type Leg struct {
 	Line    string `json:"line"`
 	Mode    string `json:"mode"`
-	From    string `json:"from"` // "" = the start
-	To      string `json:"to"`   // "" = the target
+	Color   string `json:"color"` // official color; the web server fills it
+	From    string `json:"from"`  // "" = the start
+	To      string `json:"to"`    // "" = the target
 	Depart  string `json:"depart"`
 	Arrive  string `json:"arrive"`
 	Minutes int    `json:"minutes"`
@@ -85,6 +92,8 @@ type Trip struct {
 	Changes int    `json:"changes"`
 	Choices int    `json:"choices"` // how many trips of about this length start in this hour
 	Legs    []Leg  `json:"legs"`
+	// Starts are all departures from door to door with the same lines, only from Ways.
+	Starts []string `json:"starts,omitempty"`
 }
 
 type Answer struct {
@@ -141,16 +150,156 @@ type found struct {
 // their departure and remember the earliest arrival at each stop.
 func (r *Router) Find(from Point, targets []Point) []Answer {
 	answers := make([]Answer, len(targets))
-	ends := make([][]access, len(targets))
-	trips := make([][]found, len(targets)) // trips to each target, one for each different arrival
 	for i, target := range targets {
 		m := metres(from, target)
 		answers[i] = Answer{Metres: int(math.Round(m)), Walk: walkMinutes(m)}
+	}
+	for i, list := range r.search(from, targets, nil) {
+		best := -1
+		for j, trip := range list {
+			if best < 0 || trip.minutes() < list[best].minutes() {
+				best = j
+			}
+		}
+		if best < 0 {
+			continue
+		}
+		choices := 0
+		for _, trip := range list {
+			if trip.minutes() <= list[best].minutes()+10 {
+				choices++
+			}
+		}
+		if trip := r.trip(list[best], from, targets[i]); trip != nil && trip.Minutes < answers[i].Walk {
+			trip.Choices = choices
+			answers[i].Trip = trip
+		}
+	}
+	return answers
+}
+
+func (f found) minutes() int { return f.arrive - f.start }
+
+// key says which lines a trip uses: "RB81>S1". Two trips with the same key are the same way.
+func (f found) key() string {
+	var names []string
+	for _, leg := range f.legs {
+		if leg.Line != "" {
+			names = append(names, leg.Line)
+		}
+	}
+	return strings.Join(names, ">")
+}
+
+// trip makes the answer for the browser. nil = no ride in it, only walking.
+func (r *Router) trip(f found, from, to Point) *Trip {
+	key := f.key()
+	if key == "" {
+		return nil
+	}
+	r.addPaths(f.legs, from, to)
+	return &Trip{Minutes: f.minutes(), Depart: clock(f.start), Arrive: clock(f.arrive), Changes: strings.Count(key, ">"), Choices: 1, Legs: f.legs}
+}
+
+const mostWays = 5
+
+// Ways returns up to 5 really different ways to one target, the fastest first.
+// The search knows only the fastest way. So we search again without one of its
+// lines, and so on: the next answer must use another line.
+func (r *Router) Ways(from, to Point) []Trip {
+	all := map[string][]found{} // key -> trips with these lines
+	tried := map[string]bool{}
+	add := func(without []string) (fresh []string) { // fresh = keys that we did not know
+		slices.Sort(without)
+		without = slices.Compact(without)
+		if name := strings.Join(without, "|"); tried[name] || len(tried) >= 12 {
+			return nil
+		} else {
+			tried[name] = true
+		}
+		for _, trip := range r.search(from, []Point{to}, without)[0] {
+			key := trip.key()
+			if key == "" {
+				continue
+			}
+			if all[key] == nil {
+				fresh = append(fresh, key)
+			}
+			if !slices.ContainsFunc(all[key], func(old found) bool { return old.arrive == trip.arrive }) {
+				all[key] = append(all[key], trip)
+			}
+		}
+		return fresh
+	}
+	best := func(key string) found {
+		return slices.MinFunc(all[key], func(a, b found) int { return cmp.Or(a.minutes()-b.minutes(), a.start-b.start) })
+	}
+	sorted := func() []string {
+		keys := slices.Collect(maps.Keys(all))
+		slices.SortFunc(keys, func(a, b string) int {
+			return cmp.Or(best(a).minutes()-best(b).minutes(), strings.Count(a, ">")-strings.Count(b, ">"), strings.Compare(a, b))
+		})
+		return keys
+	}
+	add(nil)
+	if len(all) == 0 {
+		return []Trip{}
+	}
+	fastest := sorted()[0]
+	lines := strings.Split(fastest, ">")
+	for _, name := range lines {
+		add([]string{name})
+	}
+	add(slices.Clone(lines))
+	if keys := sorted(); len(keys) > 1 { // and without the second way too
+		add(append(slices.Clone(lines), strings.Split(keys[1], ">")...))
+	}
+
+	walk, quickest := walkMinutes(metres(from, to)), best(fastest).minutes()
+	ways := []Trip{}
+	for _, key := range sorted() {
+		one := best(key)
+		// Much slower than the best way, or slower than walking: nobody wants it.
+		if one.minutes() >= walk || one.minutes() > quickest*3/2+10 || len(ways) == mostWays {
+			continue
+		}
+		// A longer version of a better way (the same lines plus one more) is not another way.
+		if slices.ContainsFunc(ways, func(w Trip) bool {
+			return strings.Contains(">"+key+">", ">"+found{legs: w.Legs}.key()+">") && w.Changes < strings.Count(key, ">")
+		}) {
+			continue
+		}
+		trip := r.trip(one, from, to)
+		times := all[key]
+		slices.SortFunc(times, func(a, b found) int { return a.start - b.start })
+		for _, t := range times { // t = trip at another time
+			// The last start of the search can include waiting at the first stop.
+			if t.start == lastStart && len(times) > 1 && t.legs[0].Arrive != t.legs[1].Depart {
+				continue
+			}
+			trip.Starts = append(trip.Starts, clock(t.start))
+		}
+		trip.Choices = len(trip.Starts)
+		ways = append(ways, *trip)
+	}
+	return ways
+}
+
+// search returns all useful trips to each target: a later start or an earlier arrival
+// than the others. It does not use the lines in without.
+func (r *Router) search(from Point, targets []Point, without []string) [][]found {
+	trips := make([][]found, len(targets)) // one for each different arrival
+	ends := make([][]access, len(targets))
+	for i, target := range targets {
 		ends[i] = r.near(target)
 	}
 	starts := r.near(from)
 	if len(starts) == 0 {
-		return answers
+		return trips
+	}
+	closed := make([]bool, len(r.Lines))
+	for i, line := range r.Lines {
+		closed[i] = slices.Contains(without, line.Name)
 	}
 	arrival := make([]int, len(r.Stops))
 	byRide := make([]int, len(r.Stops)) // earliest arrival with a ride
@@ -188,7 +337,7 @@ func (r *Router) Find(from Point, targets []Point) []Answer {
 				break
 			}
 			if entered[hop.Trip] < 0 {
-				if hop.NoEntry || arrival[hop.From] > int(hop.Dep) {
+				if hop.NoEntry || closed[r.Trips[hop.Trip]] || arrival[hop.From] > int(hop.Dep) {
 					continue
 				}
 				entered[hop.Trip] = int32(i)
@@ -222,34 +371,7 @@ func (r *Router) Find(from Point, targets []Point) []Answer {
 		}
 	}
 
-	for i := range targets {
-		best := -1
-		for j, trip := range trips[i] {
-			if best < 0 || trip.arrive-trip.start < trips[i][best].arrive-trips[i][best].start {
-				best = j
-			}
-		}
-		if best < 0 {
-			continue
-		}
-		b := trips[i][best] // b = best trip
-		minutes, rides, choices := b.arrive-b.start, 0, 0
-		for _, leg := range b.legs {
-			if leg.Line != "" {
-				rides++
-			}
-		}
-		for _, trip := range trips[i] {
-			if trip.arrive-trip.start <= minutes+10 {
-				choices++
-			}
-		}
-		if rides > 0 && minutes < answers[i].Walk {
-			r.addPaths(b.legs, from, targets[i])
-			answers[i].Trip = &Trip{Minutes: minutes, Depart: clock(b.start), Arrive: clock(b.arrive), Changes: rides - 1, Choices: choices, Legs: b.legs}
-		}
-	}
-	return answers
+	return trips
 }
 
 // best returns the earliest arrival at a target, and the last stop of this trip.

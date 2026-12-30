@@ -40,6 +40,7 @@ func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.F
 	mux.HandleFunc("GET /api/at", s.at)
 	mux.HandleFunc("GET /api/lines/{z}/{x}/{y}", s.lines)
 	mux.HandleFunc("POST /api/road", s.needs(false, s.road))
+	mux.HandleFunc("GET /api/around", s.around)
 	mux.HandleFunc("GET /api/search", s.search)
 	mux.HandleFunc("POST /api/travel", s.needs(false, s.travel))
 	mux.HandleFunc("GET /api/ground", s.live(s.lookup.Ground))

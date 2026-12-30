@@ -90,6 +90,14 @@ func TestAPI(t *testing.T) {
 	}
 	call("GET", "/api/lines/11/1081/660", "", 200)
 	call("GET", "/api/lines/20/1/1", "", 400)
+	// 5 minutes on foot are 308 m: "Stop 1" (111 m) and "Stop 2" (223 m), but not "Stop 3" (334 m).
+	around := call("GET", "/api/around?lng=10.15&lat=53.6&minutes=5", "", 200)
+	reach := around["places"].(map[string]any)["station"].([]any)
+	lines := around["lines"].([]any)
+	if len(reach) != 2 || reach[1].(map[string]any)["walk"] != 4.0 || len(lines) != 1 || lines[0].(map[string]any)["line"] != "U1" || lines[0].(map[string]any)["stop"] != "Stop 1" {
+		t.Fatal(around)
+	}
+	call("GET", "/api/around?lng=10.15&lat=53.6&minutes=31", "", 400)
 	search := func(q string) (list []map[string]any) {
 		t.Helper()
 		w := httptest.NewRecorder()
@@ -351,9 +359,12 @@ func testTravel(t *testing.T, conn *sql.DB, call func(method, path, body string,
 		out = call("POST", "/api/travel", question, 200)
 		answers := out["answers"].([]any)
 		trip := answers[0].(map[string]any)["trip"].(map[string]any)
-		if out["day"] != "2027-01-20" || trip["minutes"] != 12.0 || trip["depart"] != "08:00" || answers[1].(map[string]any)["trip"] != nil {
+		if out["day"] != "2027-01-20" || trip["minutes"] != 12.0 || trip["depart"] != "08:00" || out["ways"] != nil || answers[1].(map[string]any)["trip"] != nil {
 			t.Fatal(out)
 		}
+	}
+	if one := call("POST", "/api/travel", `{"from":{"lng":10,"lat":53.5},"targets":[{"lng":10.1,"lat":53.5}]}`, 200); len(one["ways"].([]any)) != 1 {
+		t.Fatal(one)
 	}
 	call("POST", "/api/travel", `{"from":{"lng":10,"lat":53.5},"targets":[]}`, 400)
 	call("POST", "/api/road", `{"mode":"plane","from":{"lng":10,"lat":53.5},"targets":[{"lng":10.1,"lat":53.5}]}`, 400)
