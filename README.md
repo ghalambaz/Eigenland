@@ -25,8 +25,13 @@ make restore FILE=backups/eigenland-2026-12-29-180000.zip  # replaces all data
 Inside: all collected data, collection area, collector runs, general values, companies, notes, users and their
 settings (also salary and savings, readable). Keep the zip file private. On a new computer: `make start` first, then `make restore`.
 
-Open http://localhost:9090. The first start needs a few minutes. If port 9090 is
+Open http://localhost:9090. On another device in your home network (phone, laptop) open the
+address that `make start` prints, for example `http://192.168.178.20:9090`. The first start needs a few minutes. If port 9090 is
 used, add the port to every command: `make start PORT=9091`.
+
+Everybody in the same network can open the app and add a user, and the connection is not encrypted.
+In a network that is not yours (hotel, train, office), close it first: write `LISTEN_IP=127.0.0.1`
+into `.env` and run `make restart`. Then only this computer can open the app. Never open the port in your router.
 
 Delete everything, also the data: `docker compose down -v`.
 

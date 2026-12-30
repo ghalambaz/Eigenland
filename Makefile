@@ -26,6 +26,9 @@ wait:
 	@curl -fsS --retry 30 --retry-delay 2 --retry-all-errors $(URL)/health 2>/dev/null || \
 		{ echo "The app does not answer. Last log lines:"; docker compose logs app --tail 30; exit 1; }
 	@echo "Ready: $(URL)"
+	@if docker compose port app 9090 | grep -q '^0\.0\.0\.0'; then \
+		ip=$$(ip route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p'); \
+		if [ -n "$$ip" ]; then echo "On another device in your home network: http://$$ip:$(PORT)"; fi; fi
 
 collect: ## Collect the land values of Hamburg now
 	@curl -fsS -X POST $(URL)/api/admin/collect/hamburg

@@ -22,7 +22,9 @@ The full plan (phases P0-P9) is in Notion: "Grund — Land Finder by Building" (
 - Never invent a number. If there is no data, show "No data". Show source and date.
 - No scraping of ImmoScout24. Use official open data.
 - Users log in with a short password (4-6 characters, Mohammad's wish). Everybody can add a user
-  and the map can be read without a login, so the app must still listen only on 127.0.0.1.
+  and the map can be read without a login. Since 30 Dec 2026 the app is open in his home network
+  (`LISTEN_IP` in `docker-compose.yml`, his decision). Never open it to the internet: that needs a
+  real login and HTTPS first. `LISTEN_IP=127.0.0.1` in `.env` closes it.
 - Never store land values of Schleswig-Holstein: copying needs a written permission.
 
 ## State (29 Dec 2026)
