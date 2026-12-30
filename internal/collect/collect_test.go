@@ -217,7 +217,7 @@ func testDB(t *testing.T) *sql.DB {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { conn.Close() })
-	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area, place, flood, noise;
+	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area, place, flood, noise, transport_line, timetable;
 		INSERT INTO collection_area SELECT 1, name, geom, with_margin(geom) FROM district WHERE id = 'DE600'`); err != nil {
 		t.Fatal(err)
 	}

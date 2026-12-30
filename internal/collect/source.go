@@ -84,7 +84,7 @@ var Sources = []Source{
 		URL:         "https://suche.transparenz.hamburg.de/api/3/action/package_search",
 	},
 	{
-		Key: "osm", Kind: "places", Title: "Supermarkets, culture, schools (OpenStreetMap)",
+		Key: "osm", Kind: "places", Title: "Supermarkets, culture, schools, gas stations (OpenStreetMap)",
 		Attribution: "© OpenStreetMap contributors (ODbL), files from Geofabrik",
 		URL:         geofabrik,
 	},

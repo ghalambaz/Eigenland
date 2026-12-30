@@ -16,6 +16,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"eigenland/internal/travel"
 )
 
 // The hvv timetable has the format GTFS: CSV files in a zip. A route is a
@@ -35,8 +37,15 @@ func (c *Collector) collectTransport(ctx context.Context, src Source, jobID int6
 	if err != nil {
 		return "", err
 	}
-	stops, day, err := readTimetable(archive, time.Now())
+	stops, rides, day, err := readTimetable(archive, time.Now())
 	if err != nil {
+		return "", err
+	}
+	paths, err := rides.readPaths(archive)
+	if err != nil {
+		return "", err
+	}
+	if err := c.saveLines(ctx, src, jobID, &rides.table, paths); err != nil {
 		return "", err
 	}
 	return "departures counted for " + day.Format("Mon, 2 Jan 2006") + ", 6:00-20:00", c.savePlaces(ctx, src, jobID, stops)
@@ -142,11 +151,21 @@ func modeOf(line, routeType string) string {
 	return "Bus"
 }
 
+// colorOf returns the official color as "#1a962b". White means: no own color.
+func colorOf(text string) string {
+	if text = strings.ToLower(text); !hexColor.MatchString(text) || text == "ffffff" {
+		return ""
+	}
+	return "#" + text
+}
+
+var hexColor = regexp.MustCompile(`^[0-9a-f]{6}$`)
+
 const firstHour, lastHour = 6, 20 // we count departures from 6:00 to 19:59
 
 // readTimetable counts the departures of one normal working day.
-func readTimetable(archive *zip.Reader, now time.Time) (stops []place, day time.Time, err error) {
-	type line struct{ name, mode string }
+func readTimetable(archive *zip.Reader, now time.Time) (stops []place, all *rides, day time.Time, err error) {
+	all = newRides()
 	routes := map[string]line{}
 	if err = readCSV(archive, "routes.txt", func(get func(string) string) error {
 		name := get("route_short_name")
@@ -154,10 +173,10 @@ func readTimetable(archive *zip.Reader, now time.Time) (stops []place, day time.
 			name = get("route_long_name")
 		}
 		name = strings.Clone(name)
-		routes[strings.Clone(get("route_id"))] = line{name, modeOf(name, get("route_type"))}
+		routes[strings.Clone(get("route_id"))] = line{name, modeOf(name, get("route_type")), colorOf(get("route_color"))}
 		return nil
 	}); err != nil {
-		return nil, day, err
+		return nil, nil, day, err
 	}
 
 	// Which services (groups of trips) run on which day?
@@ -177,7 +196,7 @@ func readTimetable(archive *zip.Reader, now time.Time) (stops []place, day time.
 		runs[strings.Clone(get("service_id"))] = active
 		return nil
 	}); err != nil {
-		return nil, day, err
+		return nil, nil, day, err
 	}
 	if err = readCSV(archive, "calendar_dates.txt", func(get func(string) string) error {
 		i := slices.IndexFunc(days, func(d time.Time) bool { return d.Format("20060102") == get("date") })
@@ -191,14 +210,14 @@ func readTimetable(archive *zip.Reader, now time.Time) (stops []place, day time.
 		runs[service][i] = get("exception_type") == "1" // 1 = added, 2 = removed
 		return nil
 	}); err != nil {
-		return nil, day, err
+		return nil, nil, day, err
 	}
 
-	type trip struct{ route, service string }
+	type trip struct{ route, service, shape string }
 	trips := map[string]trip{}
 	perDay := make([]int, len(days)) // number of trips
 	if err = readCSV(archive, "trips.txt", func(get func(string) string) error {
-		t := trip{strings.Clone(get("route_id")), strings.Clone(get("service_id"))} // t = trip
+		t := trip{strings.Clone(get("route_id")), strings.Clone(get("service_id")), strings.Clone(get("shape_id"))} // t = trip
 		trips[strings.Clone(get("trip_id"))] = t
 		for i, active := range runs[t.service] {
 			if active {
@@ -207,7 +226,7 @@ func readTimetable(archive *zip.Reader, now time.Time) (stops []place, day time.
 		}
 		return nil
 	}); err != nil {
-		return nil, day, err
+		return nil, nil, day, err
 	}
 	// Holidays have fewer trips, so the day with the most trips is a normal one.
 	best := 0
@@ -217,7 +236,7 @@ func readTimetable(archive *zip.Reader, now time.Time) (stops []place, day time.
 		}
 	}
 	if perDay[best] == 0 {
-		return nil, day, errors.New("the timetable has no trips in the next weeks")
+		return nil, nil, day, errors.New("the timetable has no trips in the next weeks")
 	}
 	day = days[best]
 
@@ -241,6 +260,7 @@ func readTimetable(archive *zip.Reader, now time.Time) (stops []place, day time.
 			return nil
 		}
 		key := strings.Clone(keyOf(get("stop_id")))
+		all.addStop(strings.Clone(get("stop_id")), strings.Clone(get("stop_name")), Point{lng, lat})
 		g := groups[key] // g = group
 		if g == nil {
 			g = &group{name: strings.Clone(get("stop_name")), departures: map[line]int{}}
@@ -251,19 +271,21 @@ func readTimetable(archive *zip.Reader, now time.Time) (stops []place, day time.
 		g.platforms++
 		return nil
 	}); err != nil {
-		return nil, day, err
+		return nil, nil, day, err
 	}
 
 	// The rows of a trip follow each other. The last stop has no departure, so
 	// we count a row only when the next row belongs to the same trip.
 	lastTrip, lastStop, lastTime := "", "", ""
+	active, first, shapeID := false, false, "" // of the current trip
 	count := func() {
 		hour, _, _ := strings.Cut(strings.TrimSpace(lastTime), ":")
 		h, err := strconv.Atoi(hour) // h = hour
 		t := trips[lastTrip]
 		g := groups[keyOf(lastStop)]
 		if err == nil && g != nil && h >= firstHour && h < lastHour && runs[t.service] != nil && runs[t.service][best] {
-			g.departures[routes[t.route]]++
+			l := routes[t.route] // l = line
+			g.departures[line{name: l.name, mode: l.mode}]++
 		}
 	}
 	if err = readCSV(archive, "stop_times.txt", func(get func(string) string) error {
@@ -273,6 +295,15 @@ func readTimetable(archive *zip.Reader, now time.Time) (stops []place, day time.
 			}
 		} else {
 			lastTrip = strings.Clone(get("trip_id"))
+			t := trips[lastTrip]
+			active = runs[t.service] != nil && runs[t.service][best]
+			shapeID = t.shape
+			if active {
+				first = all.startTrip(routes[t.route], shapeID)
+			}
+		}
+		if active {
+			all.addTime(get("stop_id"), keyOf(get("stop_id")), get("arrival_time"), get("departure_time"), get("pickup_type"), get("drop_off_type"), shapeID, first)
 		}
 		lastStop, lastTime = strings.Clone(get("stop_id")), strings.Clone(get("departure_time"))
 		if get("pickup_type") == "1" { // 1 = you can only get off here
@@ -280,8 +311,14 @@ func readTimetable(archive *zip.Reader, now time.Time) (stops []place, day time.
 		}
 		return nil
 	}); err != nil {
-		return nil, day, err
+		return nil, nil, day, err
 	}
+
+	if err = all.readWalks(archive, keyOf); err != nil {
+		return nil, nil, day, err
+	}
+	all.table.Day = day.Format("2006-01-02")
+	slices.SortStableFunc(all.table.Hops, func(a, b travel.Hop) int { return int(a.Dep) - int(b.Dep) })
 
 	for key, g := range groups {
 		if len(g.departures) == 0 {
@@ -314,7 +351,7 @@ func readTimetable(archive *zip.Reader, now time.Time) (stops []place, day time.
 	}
 	sort.Slice(stops, func(i, j int) bool { return stops[i].id < stops[j].id })
 	if len(stops) == 0 {
-		return nil, day, errors.New("the timetable has no departures")
+		return nil, nil, day, errors.New("the timetable has no departures")
 	}
-	return stops, day, nil
+	return stops, all, day, nil
 }

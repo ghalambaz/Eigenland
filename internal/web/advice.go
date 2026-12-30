@@ -227,7 +227,7 @@ func (s *Server) describe(ctx context.Context, spots []spot) ([]advicePlace, err
 	places := []advicePlace{}
 	for _, one := range spots {
 		place := advicePlace{Lng: one.lng, Lat: one.lat, Score: int(math.Round(one.score))}
-		if err := s.db.QueryRowContext(ctx, placeSQL, one.lng, one.lat).Scan(&place.Place); err != nil {
+		if err := s.db.QueryRowContext(ctx, placeSQL, one.lng, one.lat, defaultNear).Scan(&place.Place); err != nil {
 			return nil, err
 		}
 		places = append(places, place)

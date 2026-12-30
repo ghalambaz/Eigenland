@@ -1,7 +1,10 @@
 package web
 
 import (
+	"bytes"
+	"compress/gzip"
 	"database/sql"
+	"encoding/gob"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -14,6 +17,7 @@ import (
 	"eigenland/internal/book"
 	"eigenland/internal/collect"
 	"eigenland/internal/db"
+	"eigenland/internal/travel"
 )
 
 // Needs a PostGIS database: TEST_DATABASE_URL=... go test -p 1 ./...
@@ -30,7 +34,7 @@ func TestAPI(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer conn.Close()
-	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area, setting, place, flood, noise, app_user, company, note, plot, plot_vote;
+	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area, setting, place, flood, noise, transport_line, timetable, app_user, company, note, plot, plot_vote;
 		INSERT INTO collection_area SELECT 1, name, geom, with_margin(geom) FROM district WHERE id = 'DE600';
 		INSERT INTO zone (source, ext_id, state, name, value, kind, job_id, geom) VALUES
 		('hamburg', 'big', 'Hamburg', 'Big', 900, 'flat', 1, ST_Multi(ST_MakeEnvelope(10.1, 53.5, 10.2, 53.65, 4326))),
@@ -81,10 +85,16 @@ func TestAPI(t *testing.T) {
 		place["district"].(map[string]any)["state"] != "Bayern" {
 		t.Fatal(place)
 	}
+	if place := call("GET", "/api/at?lng=10.15&lat=53.6&near=5", "", 200); len(place["near"].(map[string]any)["station"].([]any)) != 5 {
+		t.Fatal(place["near"])
+	}
+	call("GET", "/api/lines/11/1081/660", "", 200)
+	call("GET", "/api/lines/20/1/1", "", 400)
+	call("POST", "/api/travel", `{"from":{"lng":10,"lat":53.5},"targets":[{"lng":10.1,"lat":53.5}]}`, 401)
 	near := place["near"].(map[string]any)
 	stations := near["station"].([]any)
 	first := stations[0].(map[string]any)
-	if len(stations) != 3 || first["name"] != "Stop 1" || first["distance"] != 111.0 || first["perHour"] != 12.0 || near["school"] != nil {
+	if len(stations) != 3 || first["name"] != "Stop 1" || first["distance"] != 111.0 || first["walk"] != 2.0 || first["perHour"] != 12.0 || near["school"] != nil {
 		t.Fatal(near)
 	}
 	if flood := place["flood"].([]any); len(flood) != 1 || flood[0].(map[string]any)["kind"] != "legal" {
@@ -124,6 +134,7 @@ func TestAPI(t *testing.T) {
 	testPlots(t, conn, handler, call, admin)
 	cookie = admin
 
+	testTravel(t, conn, call)
 	if n := len(call("GET", "/api/districts", "", 200)["features"].([]any)); n != 400 {
 		t.Fatal(n)
 	}
@@ -296,4 +307,34 @@ func testPlots(t *testing.T, conn *sql.DB, handler http.Handler, call func(metho
 		t.Fatal(empty)
 	}
 	call("DELETE", "/api/plots/"+id, "", 204)
+}
+
+func testTravel(t *testing.T, conn *sql.DB, call func(method, path, body string, wantCode int) map[string]any) {
+	t.Helper()
+	question := `{"from":{"lng":10,"lat":53.5},"targets":[{"lng":10.1,"lat":53.5},{"lng":10.001,"lat":53.5}]}`
+	// Without a timetable there is only the distance.
+	out := call("POST", "/api/travel", question, 200)
+	if far := out["answers"].([]any)[0].(map[string]any); out["day"] != "" || far["trip"] != nil || far["walk"].(float64) < 100 {
+		t.Fatal(out)
+	}
+	var packed bytes.Buffer
+	zipped := gzip.NewWriter(&packed)
+	if err := gob.NewEncoder(zipped).Encode(travel.Timetable{Day: "2027-01-20", Stops: []travel.Stop{{Name: "A", Lng: 10, Lat: 53.5}, {Name: "B", Lng: 10.1, Lat: 53.5}},
+		Lines: []travel.Line{{Name: "S1", Mode: "S-Bahn"}}, Trips: []int32{0}, Hops: []travel.Hop{{From: 0, To: 1, Dep: 480, Arr: 492}}}); err != nil {
+		t.Fatal(err)
+	}
+	zipped.Close()
+	if _, err := conn.Exec(`INSERT INTO timetable VALUES ('hvv', 5, $1)`, packed.Bytes()); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 { // the second time from memory
+		out = call("POST", "/api/travel", question, 200)
+		answers := out["answers"].([]any)
+		trip := answers[0].(map[string]any)["trip"].(map[string]any)
+		if out["day"] != "2027-01-20" || trip["minutes"] != 12.0 || trip["depart"] != "08:00" || answers[1].(map[string]any)["trip"] != nil {
+			t.Fatal(out)
+		}
+	}
+	call("POST", "/api/travel", `{"from":{"lng":10,"lat":53.5},"targets":[]}`, 400)
+	call("POST", "/api/travel", `{"from":{"lng":0,"lat":0},"targets":[{"lng":10.1,"lat":53.5}]}`, 400)
 }

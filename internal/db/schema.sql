@@ -62,11 +62,11 @@ CREATE TABLE IF NOT EXISTS setting (
     value jsonb NOT NULL
 );
 
--- One row per stop, supermarket, school, kindergarten or culture place.
+-- One row per stop, supermarket, school, kindergarten, gas station or culture place.
 CREATE TABLE IF NOT EXISTS place (
     source   text NOT NULL,
     ext_id   text NOT NULL,                 -- id given by the source
-    kind     text NOT NULL,                 -- station, bus, supermarket, school, kindergarten, culture
+    kind     text NOT NULL,                 -- station, bus, supermarket, school, kindergarten, culture, fuel
     name     text,
     modes    text,                          -- only stops: "U-Bahn, Bus"
     lines    text,                          -- only stops: "U1, 26, 167", the busiest first
@@ -75,6 +75,24 @@ CREATE TABLE IF NOT EXISTS place (
     geom     geometry(Point, 4326) NOT NULL
 );
 CREATE INDEX IF NOT EXISTS place_geom ON place USING gist (geom);
+
+-- The way of every public transport line, for the map.
+CREATE TABLE IF NOT EXISTS transport_line (
+    source text NOT NULL,
+    name   text NOT NULL,                   -- "U1"
+    mode   text NOT NULL,                   -- U-Bahn, S-Bahn, Train, Tram, Ferry or Bus
+    color  text,                            -- official color; null = not known
+    job_id bigint NOT NULL,
+    geom   geometry(MultiLineString, 4326) NOT NULL
+);
+CREATE INDEX IF NOT EXISTS transport_line_geom ON transport_line USING gist (geom);
+
+-- All rides of one working morning for the route search (package travel), packed.
+CREATE TABLE IF NOT EXISTS timetable (
+    source text PRIMARY KEY,
+    job_id bigint NOT NULL,
+    data   bytea NOT NULL
+);
 
 -- Official flood shapes, cut into small pieces.
 CREATE TABLE IF NOT EXISTS flood (
@@ -185,3 +203,12 @@ CREATE TABLE IF NOT EXISTS plot_vote (
     vote    text NOT NULL,                  -- yes, maybe or no
     PRIMARY KEY (plot_id, user_id)
 );
+
+-- Version 30 Dec 2026: lines, timetable and gas stations are new, so these two
+-- collectors must run again. An old start time makes them due; this happens once.
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM setting WHERE key = 'collect-lines-again') THEN
+        UPDATE job SET started_at = started_at - interval '60 days' WHERE source IN ('hvv', 'osm');
+        INSERT INTO setting (key, value) VALUES ('collect-lines-again', 'true');
+    END IF;
+END $$;

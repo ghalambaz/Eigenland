@@ -20,6 +20,7 @@ type place struct {
 var placeKinds = map[string]string{
 	"supermarket": "supermarket", "school": "school", "kindergarten": "kindergarten",
 	"theatre": "culture", "cinema": "culture", "museum": "culture", "library": "culture", "arts_centre": "culture",
+	"fuel": "fuel",
 }
 
 const geofabrik = "https://download.geofabrik.de/europe/germany"
@@ -58,7 +59,8 @@ func (c *Collector) collectPlaces(ctx context.Context, src Source, jobID int64) 
 				return "", fmt.Errorf("%s: %w", name, err)
 			}
 			// Small places are points, big buildings and school grounds are areas ("_a_").
-			for _, layer := range []string{"pois_free_1", "pois_a_free_1"} {
+			// Gas stations are in the files about traffic.
+			for _, layer := range []string{"pois_free_1", "pois_a_free_1", "traffic_free_1", "traffic_a_free_1"} {
 				err := readShapes(archive, layer, func(r shapeRecord) error { // r = record
 					kind, id := placeKinds[r.Fields["fclass"]], layer+"/"+r.Fields["osm_id"]
 					if kind != "" && box.contains(r.Center) && !seen[id] {

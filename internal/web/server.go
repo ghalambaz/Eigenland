@@ -22,6 +22,7 @@ type Server struct {
 	db        *sql.DB
 	collector *collect.Collector
 	lookup    *collect.Lookup
+	router    router
 	ui        fs.FS
 	jobs      context.Context // lives as long as the app, not as one request
 	logins    logins
@@ -37,6 +38,8 @@ func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.F
 	mux.HandleFunc("GET /api/districts", s.districts)
 	mux.HandleFunc("GET /api/state", s.state)
 	mux.HandleFunc("GET /api/at", s.at)
+	mux.HandleFunc("GET /api/lines/{z}/{x}/{y}", s.lines)
+	mux.HandleFunc("POST /api/travel", s.needs(false, s.travel))
 	mux.HandleFunc("GET /api/ground", s.live(s.lookup.Ground))
 	mux.HandleFunc("GET /api/history", s.live(s.lookup.History))
 	mux.HandleFunc("GET /api/tiles/{z}/{x}/{y}", s.tile)
@@ -240,9 +243,15 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 // at answers a click on the map.
 func (s *Server) at(w http.ResponseWriter, r *http.Request) {
 	if lng, lat, ok := pointOf(w, r); ok {
-		s.queryJSON(w, r, placeSQL, lng, lat)
+		near := defaultNear
+		if n, err := strconv.Atoi(r.URL.Query().Get("near")); err == nil && n >= 1 && n <= 10 { // n = number
+			near = n
+		}
+		s.queryJSON(w, r, placeSQL, lng, lat, near)
 	}
 }
+
+const defaultNear = 3 // how many places of each kind
 
 func pointOf(w http.ResponseWriter, r *http.Request) (lng, lat float64, ok bool) {
 	lng, errLng := strconv.ParseFloat(r.URL.Query().Get("lng"), 64)
@@ -272,7 +281,7 @@ func (s *Server) live(ask func(ctx context.Context, lng, lat float64) (any, erro
 	}
 }
 
-// placeSQL builds everything the app knows about one point ($1 = lng, $2 = lat).
+// placeSQL builds everything the app knows about one point ($1 = lng, $2 = lat, $3 = number of near places).
 const placeSQL = `
 	WITH p AS (SELECT ST_SetSRID(ST_MakePoint($1, $2), 4326) AS pt),
 	here AS (
@@ -287,14 +296,15 @@ const placeSQL = `
 			'municipality', municipality, 'value', value, 'kind', kind, 'use', use_text,
 			'plotSize', plot_size, 'refDate', ref_date, 'priceScore', s_price)) FROM here), '[]'::json),
 		'score', (SELECT json_build_object('transport', s.transport, 'shops', s.shops, 'culture', s.culture, 'noise', s.noise) FROM p, area_score(p.pt) s),
-		-- Distances are straight lines in metres. "near" = the 3 nearest of each kind within 5 km.
+		-- Distances are straight lines in metres. "near" = the nearest of each kind within 5 km.
+		-- "walk" = minutes, an estimate: see the constants in travel/travel.go.
 		'near', coalesce((SELECT json_object_agg(kind, list) FROM (
-			SELECT kind, json_agg(json_build_object('name', name, 'distance', round(distance), 'modes', modes,
+			SELECT kind, json_agg(json_build_object('name', name, 'distance', round(distance), 'walk', ceil(distance * 1.3 / 80), 'modes', modes,
 			       'lines', lines, 'perHour', round(per_hour, 1)) ORDER BY distance) AS list
 			FROM (SELECT *, row_number() OVER (PARTITION BY kind ORDER BY distance) AS place FROM (
 				SELECT l.*, ST_Distance(l.geom::geography, p.pt::geography) AS distance
 				FROM place l, p WHERE l.geom && ST_Expand(p.pt, 0.08, 0.046)) d WHERE distance <= 5000) n
-			WHERE place <= 3 GROUP BY kind) k), '{}'::json),
+			WHERE place <= $3::int GROUP BY kind) k), '{}'::json),
 		'flood', coalesce((SELECT json_agg(json_build_object('kind', kind, 'name', name)) FROM (
 			SELECT DISTINCT f.kind, f.name FROM flood f, p WHERE ST_Intersects(f.geom, p.pt)) f), '[]'::json),
 		'noise', coalesce((SELECT json_agg(json_build_object('kind', kind, 'level', level) ORDER BY level DESC) FROM (

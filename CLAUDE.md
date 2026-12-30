@@ -76,6 +76,12 @@ memory for one day. Hamburg: plans, groundwater depth, prices since 2010 (one ad
 Niedersachsen: Grundwasserstufe 1-7, no open list of plans or old prices. Schleswig-Holstein: only
 the soil type; its plan service forbids building a second data set, so we only link to the official map.
 
+Public transport: `lines.go` reads line paths, rides and change times from the hvv file; the route search
+is `internal/travel` (connection scan, start 7:30-8:30 on one working day, tested against a slow simple
+search). Walking is an estimate: straight line + 30%, 80 m per minute. `/api/travel`, `/api/lines`.
+On 30 Dec 2026 the same method gave good times with the real timetable, for example Ahrensburg-Hbf 24 min.
+UI for it: not built yet (own places of each user, number of near places, lines on the map).
+
 Do this first:
 0. After `make start`: noise-road and noise-rail must end with "ok" (`make status`). Click a place in
    Sasel and compare plan, groundwater and prices with geoportal-hamburg.de.

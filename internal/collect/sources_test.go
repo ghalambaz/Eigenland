@@ -101,7 +101,9 @@ func TestPlaces(t *testing.T) {
 	shp, dbf := shapefile(columns, [][]string{{"1", "supermarket", "Edeka Müller"}, {"2", "bench", ""}, {"3", "cinema", "Kino"}, {"4", "school", "Munich"}},
 		[][]byte{pointShape(10.0, 53.55), pointShape(10.0, 53.55), pointShape(10.01, 53.56), pointShape(11.5, 48.1)})
 	shpA, dbfA := shapefile(columns, [][]string{{"9", "school", "Big school"}}, [][]byte{areaShape(square(10.0, 53.5, 0.01))})
-	service := serveFile(zipOf(t, map[string][]byte{"gis_osm_pois_free_1.shp": shp, "gis_osm_pois_free_1.dbf": dbf,
+	shpT, dbfT := shapefile(columns, [][]string{{"7", "fuel", "Shell"}, {"8", "parking", "P"}}, [][]byte{pointShape(10.02, 53.55), pointShape(10.02, 53.55)})
+	service := serveFile(zipOf(t, map[string][]byte{"gis_osm_traffic_free_1.shp": shpT, "gis_osm_traffic_free_1.dbf": dbfT,
+		"gis_osm_traffic_a_free_1.shp": make([]byte, 100), "gis_osm_traffic_a_free_1.dbf": dbfT, "gis_osm_pois_free_1.shp": shp, "gis_osm_pois_free_1.dbf": dbf,
 		"gis_osm_pois_a_free_1.shp": shpA, "gis_osm_pois_a_free_1.dbf": dbfA, "gis_osm_roads_free_1.shp": bytes.Repeat([]byte("x"), 3<<20)}))
 	defer service.Close()
 	src := Source{Key: "osm", Kind: "places", URL: service.URL}
@@ -116,7 +118,7 @@ func TestPlaces(t *testing.T) {
 		t.Fatal(err, status, message)
 	}
 	_ = conn.QueryRow(`SELECT string_agg(kind || ':' || name || ':' || round(ST_X(geom)::numeric, 3), ',' ORDER BY kind) FROM place`).Scan(&saved)
-	if saved != "culture:Kino:10.010,school:Big school:10.005,supermarket:Edeka Müller:10.000" {
+	if saved != "culture:Kino:10.010,fuel:Shell:10.020,school:Big school:10.005,supermarket:Edeka Müller:10.000" {
 		t.Fatal(saved)
 	}
 	// A broken service keeps the old data.
@@ -125,7 +127,7 @@ func TestPlaces(t *testing.T) {
 	c.Wait()
 	var left int
 	_ = conn.QueryRow(`SELECT status, zones FROM job ORDER BY id DESC LIMIT 1`).Scan(&status, &left)
-	if status != "failed" || left != 3 {
+	if status != "failed" || left != 4 {
 		t.Fatal(status, left)
 	}
 }
@@ -161,9 +163,9 @@ func TestFloodZip(t *testing.T) {
 
 func TestTimetable(t *testing.T) {
 	now := time.Date(2026, 12, 29, 0, 0, 0, 0, time.UTC) // a Tuesday
-	trips, times := "route_id,service_id,trip_id\n", "trip_id,stop_id,stop_sequence,pickup_type,drop_off_type,stop_headsign,arrival_time,departure_time\n"
+	trips, times := "route_id,service_id,trip_id,shape_id\n", "trip_id,stop_id,stop_sequence,pickup_type,drop_off_type,stop_headsign,arrival_time,departure_time\n"
 	add := func(id, route, service, hour string) {
-		trips += fmt.Sprintf("%s,%s,%s\n", route, service, id)
+		trips += fmt.Sprintf("%s,%s,%s,%s\n", route, service, id, "way-"+route)
 		times += fmt.Sprintf("%s,\"de:02000:1::A\",0,0,0,\"\",%s:00:00,%s:00:00\n%s,\"de:02000:2::A\",1,0,0,\"\",%s:05:00,%s:05:00\n", id, hour, hour, id, hour, hour)
 	}
 	for i := range 14 {
@@ -173,25 +175,59 @@ func TestTimetable(t *testing.T) {
 	add("night", "r1", "week", "23")
 	add("sunday", "r1", "sun", "12")
 	body := zipOf(t, map[string][]byte{
-		"routes.txt":   []byte("\"route_id\",\"route_short_name\",\"route_type\"\r\nr1,\"U1\",1\r\nr2,\"26\",3\r\n"),
+		"routes.txt":   []byte("\"route_id\",\"route_short_name\",\"route_type\",\"route_color\"\r\nr1,\"U1\",1,\"0072BC\"\r\nr2,\"26\",3,\"FFFFFF\"\r\n"),
 		"calendar.txt": []byte("service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\nweek,1,1,1,1,1,0,0,20261222,20271211\nsun,0,0,0,0,0,0,1,20261222,20271211\n"),
 		// The 30th is removed, so the next good day is the 31st.
 		"calendar_dates.txt": []byte("service_id,date,exception_type\nweek,20261230,2\n"),
 		"trips.txt":          []byte(trips),
 		"stops.txt":          []byte("stop_id,stop_name,stop_lat,stop_lon\nde:02000:1::A,Start,53.5,10.0\nde:02000:1::B,Start,53.6,10.0\nde:02000:2::A,End,53.7,10.0\n"),
 		"stop_times.txt":     []byte(times),
+		"transfers.txt": []byte("from_stop_id,to_stop_id,transfer_type,min_transfer_time,from_route_id,to_route_id,from_trip_id,to_trip_id\n" +
+			"de:02000:1::A,de:02000:1::B,2,90,,,,\nde:02000:1::A,de:02000:2::A,2,60,r1,,,\n"),
+		"shapes.txt": []byte("shape_id,shape_pt_lat,shape_pt_lon,shape_pt_sequence\nway-r1,53.7,10.0,2\nway-r1,53.5,10.0,1\nway-r2,53.5,10.0,1\nway-r2,53.6,10.1,2\nway-r2,53.7,10.0,3\nother,1,1,1\n"),
 	})
 	archive, err := zip.NewReader(bytes.NewReader(body), int64(len(body)))
 	if err != nil {
 		t.Fatal(err)
 	}
-	stops, day, err := readTimetable(archive, now)
+	stops, all, day, err := readTimetable(archive, now)
 	if err != nil || len(stops) != 1 || day.Format("2006-01-02") != "2026-12-31" {
 		t.Fatal(err, day, stops) // "End" has no departures
 	}
 	s := stops[0] // s = stop
 	if s.name != "Start" || s.kind != "station" || *s.perHour != 2 || s.lines != "26, U1" || s.modes != "Bus, U-Bahn" || s.point.Y < 53.549 || s.point.Y > 53.551 {
 		t.Fatalf("%+v %v", s, *s.perHour)
+	}
+	// Rides from 7:00 to 11:59: 5 hours, 2 lines. The night ride is not needed.
+	if h := all.table.Hops; len(h) != 10 || h[0].Dep != 7*60 || h[0].Arr != 7*60+5 || h[9].Dep != 11*60 || all.table.Day != "2026-12-31" { // h = hops
+		t.Fatalf("%d %+v", len(h), h)
+	}
+	// A -> B is in the file (90 seconds = 2 minutes), B -> A is our careful guess.
+	if w := fmt.Sprint(all.table.Walks); w != "[{0 1 2} {1 0 4}]" {
+		t.Fatal(w)
+	}
+	paths, err := all.readPaths(archive)
+	if err != nil || len(paths) != 2 || paths[0].name != "U1" || paths[0].color != "#0072bc" || paths[1].color != "" ||
+		lineWKT(paths[0].parts) != "MULTILINESTRING((10.000000 53.500000,10.000000 53.700000))" || len(paths[1].parts[0]) != 3 {
+		t.Fatal(err, paths)
+	}
+
+	// Save it, and read it again like the web server does.
+	conn := testDB(t)
+	c := New(conn, nil)
+	if err := c.saveLines(t.Context(), Source{Key: "hvv"}, 7, &all.table, paths); err != nil {
+		t.Fatal(err)
+	}
+	table, job, err := LoadTimetable(t.Context(), conn, 0)
+	if err != nil || job != 7 || len(table.Hops) != 10 || table.Stops[0].Name != "Start" {
+		t.Fatal(err, job, table)
+	}
+	if table, job, err := LoadTimetable(t.Context(), conn, 7); err != nil || job != 7 || table != nil {
+		t.Fatal("the newest timetable must not be read again", err, job)
+	}
+	var lines string
+	if err := conn.QueryRow(`SELECT string_agg(name || mode || coalesce(color, '-'), ',' ORDER BY name) FROM transport_line`).Scan(&lines); err != nil || lines != "26Bus-,U1U-Bahn#0072bc" {
+		t.Fatal(err, lines)
 	}
 }
 
@@ -208,7 +244,7 @@ func TestScores(t *testing.T) {
 	columns := []string{"osm_id", "fclass", "name"}
 	shp, dbf := shapefile(columns, [][]string{{"1", "supermarket", "A"}, {"2", "library", "B"}, {"3", "museum", "C"}},
 		[][]byte{pointShape(10.03, 53.55), pointShape(10.03, 53.555), pointShape(10.031, 53.55)})
-	service := serveFile(zipOf(t, map[string][]byte{"pois_free_1.shp": shp, "pois_free_1.dbf": dbf, "pois_a_free_1.shp": make([]byte, 100), "pois_a_free_1.dbf": dbf}))
+	service := serveFile(zipOf(t, map[string][]byte{"traffic_free_1.shp": make([]byte, 100), "traffic_free_1.dbf": dbf, "traffic_a_free_1.shp": make([]byte, 100), "traffic_a_free_1.dbf": dbf, "pois_free_1.shp": shp, "pois_free_1.dbf": dbf, "pois_a_free_1.shp": make([]byte, 100), "pois_a_free_1.dbf": dbf}))
 	defer service.Close()
 	c := New(conn, []Source{{Key: "osm", Kind: "places", URL: service.URL}})
 	c.client.Pause = time.Millisecond
