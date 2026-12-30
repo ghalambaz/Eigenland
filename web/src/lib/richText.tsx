@@ -1,15 +1,30 @@
 import { useState, type ReactNode } from 'react';
 import { Copy } from 'lucide-react';
+import type { Title } from '../api/client';
+import Gloss from '../components/Gloss';
+import { findWord, MARK } from './book';
 import { t } from './i18n';
 
 // A link to a chapter of the book, written as [[chapter-id]].
-export interface ChapterLinks { title: (id: string) => string | undefined; open: (id: string) => void }
+// Only the book gives words: then marked words get a line and a translation.
+export interface ChapterLinks { title: (id: string) => string | undefined; open: (id: string) => void; words?: Title[]; lang?: 'en' | 'fa' }
+
+// Parts that stay as they are; the second pattern also cuts out the marked words of the book.
+const PARTS = /(\*\*[^*]+\*\*|\[\[[a-z0-9-]+\]\]|https?:\/\/[^\s<>"]+[^\s<>".,;:!?)])/;
+const PARTS_AND_WORDS = new RegExp(PARTS.source.replace(/\)$/, '|\\{[^{}|\\n]+\\})'));
+const ONE_MARK = new RegExp(`^${MARK.source}$`);
 
 // Shows simple marks as nice text: "## " heading, "- " list, "1. " steps,
 // "> " quote, "| a | b |" table, ``` text to copy ```, **bold** and links. It
 // builds React elements, so no HTML of a user can run.
 function inline(text: string, links?: ChapterLinks): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*|\[\[[a-z0-9-]+\]\]|https?:\/\/[^\s<>"]+[^\s<>".,;:!?)])/).map((part, i) => {
+  const words = links?.words;
+  return text.split(words ? PARTS_AND_WORDS : PARTS).map((part, i) => {
+    const mark = words && part.match(ONE_MARK);
+    if (mark) {
+      const word = findWord(words, mark[2] ?? mark[1]);
+      return word ? <Gloss key={i} word={word} lang={links.lang ?? 'en'}>{mark[1]}</Gloss> : mark[1];
+    }
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return <b key={i}><bdi>{inline(part.slice(2, -2), links)}</bdi></b>;
     if (/^https?:\/\//.test(part)) return <a key={i} href={part} target="_blank" rel="noreferrer">{part.replace(/^https?:\/\/(www\.)?/, '')}</a>;
     const id = links && part.match(/^\[\[(.+)\]\]$/)?.[1], title = id && links.title(id);

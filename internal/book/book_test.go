@@ -28,7 +28,7 @@ func TestBook(t *testing.T) {
 	if chapters < 40 || len(b.Words) < 70 || b.Checked == "" {
 		t.Errorf("%d chapters, %d words, checked %q", chapters, len(b.Words), b.Checked)
 	}
-	if text := b.English(); !strings.Contains(text, `<chapter id="kfw"`) || strings.Contains(text, "=== fa") {
+	if text := b.English(); !strings.Contains(text, `<chapter id="kfw"`) || strings.Contains(text, "=== fa") || strings.Contains(text, "{") {
 		t.Error("bad text for the AI")
 	}
 }
@@ -101,6 +101,18 @@ func TestZip(t *testing.T) {
 	}
 	if _, warnings, err := read(replace("my book/01-a.md", "- یک", "")); err != nil || len(warnings) != 1 || !strings.Contains(warnings[0], "1 in English, 0 in Farsi") {
 		t.Fatal(err, warnings)
+	}
+	// Words with a line under them: a known word is fine, an unknown word is a warning.
+	for text, want := range map[string]int{"{A}": 0, "{the first letter = a}": 0, "{x = Zebra}": 1} {
+		_, warnings, err := read(func(files map[string]string) {
+			files["my book/01-a.md"] = strings.ReplaceAll(files["my book/01-a.md"], "Text", text)
+		})
+		if err != nil || len(warnings) != want*2 {
+			t.Fatal(text, err, warnings)
+		}
+	}
+	if got := plain("The {land value = Bodenrichtwert} and {GRZ}."); got != "The land value (Bodenrichtwert) and GRZ." {
+		t.Error(got)
 	}
 	for want, change := range map[string]func(map[string]string){
 		"unknown chapter \"wrong\"": replace("my book/01-a.md", "[[words]]", "[[wrong]]"),

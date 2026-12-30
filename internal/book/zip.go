@@ -163,7 +163,31 @@ func Read(files Files) (b *Book, warnings []string, err error) { // b = book
 var (
 	chapterLink = regexp.MustCompile(`\[\[([^\]]*)\]\]`)
 	chapterID   = regexp.MustCompile(`^[a-z0-9-]+$`)
+	// A word with a line under it: {shown text = German word} or only {German word}.
+	// The reader sees the translation from words.txt.
+	markedWord = regexp.MustCompile(`\{([^{}=|\n]+?)(?:\s=\s([^{}|\n]+))?\}`)
 )
+
+// germanOf returns the German word of one match of markedWord.
+func germanOf(match []string) string {
+	if match[2] != "" {
+		return match[2]
+	}
+	return match[1]
+}
+
+// known has every way to write a word of the dictionary: "Bebauungsplan (B-Plan)" is
+// found with "Bebauungsplan (B-Plan)", "Bebauungsplan" and "B-Plan".
+func (b *Book) known() map[string]bool {
+	all := map[string]bool{}
+	for _, w := range b.Words { // w = word
+		all[strings.ToLower(w.De)] = true
+		for _, part := range strings.FieldsFunc(w.De, func(r rune) bool { return r == '(' || r == ')' || r == ',' }) { // r = rune (one letter)
+			all[strings.ToLower(strings.TrimSpace(part))] = true
+		}
+	}
+	return all
+}
 
 func (b *Book) check() (warnings []string, err error) {
 	ids := map[string]bool{}
@@ -191,12 +215,20 @@ func (b *Book) check() (warnings []string, err error) {
 		return nil, errors.New(`the chapters "my-plan" and "words" must stay in the book`)
 	}
 	count := func(text, start string) int { return strings.Count("\n"+text, "\n"+start) }
+	words := b.known()
 	marks := [][2]string{{"## ", "titles (##)"}, {"|", "table rows"}, {"- ", "list points"}, {"> ", "notes (>)"}, {"```", "copy boxes"}, {"1. ", "step lists"}}
 	for _, part := range b.Parts {
 		for _, c := range part.Chapters {
 			for _, found := range chapterLink.FindAllStringSubmatch(c.Text.En+c.Text.Fa, -1) {
 				if !ids[found[1]] {
 					return nil, fmt.Errorf("chapter %q: link to an unknown chapter %q", c.ID, found[1])
+				}
+			}
+			missing := map[string]bool{}
+			for _, found := range markedWord.FindAllStringSubmatch(c.Text.En+"\n"+c.Text.Fa, -1) {
+				if word := germanOf(found); !words[strings.ToLower(word)] && !missing[word] {
+					missing[word] = true
+					warnings = append(warnings, fmt.Sprintf("chapter %q: the word %q is not in words.txt", c.ID, word))
 				}
 			}
 			for _, mark := range marks {

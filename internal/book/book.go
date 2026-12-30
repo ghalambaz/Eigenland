@@ -114,6 +114,17 @@ func parseChapter(block string) (Chapter, error) {
 	return c, nil
 }
 
+// plain writes a marked word as normal text: "official land value (Bodenrichtwert)".
+func plain(text string) string {
+	return markedWord.ReplaceAllStringFunc(text, func(found string) string {
+		match := markedWord.FindStringSubmatch(found)
+		if german := germanOf(match); !strings.EqualFold(match[1], german) {
+			return match[1] + " (" + german + ")"
+		}
+		return match[1]
+	})
+}
+
 // English returns the whole book as one text for the AI.
 func (b *Book) English() string {
 	var out strings.Builder
@@ -122,7 +133,7 @@ func (b *Book) English() string {
 			if c.ID == "words" {
 				continue
 			}
-			fmt.Fprintf(&out, "<chapter id=%q part=%q title=%q german=%q>\n%s\n</chapter>\n\n", c.ID, part.Title.En, c.Title.En, c.Title.De, c.Text.En)
+			fmt.Fprintf(&out, "<chapter id=%q part=%q title=%q german=%q>\n%s\n</chapter>\n\n", c.ID, part.Title.En, c.Title.En, c.Title.De, plain(c.Text.En))
 		}
 	}
 	out.WriteString("<dictionary>\n")

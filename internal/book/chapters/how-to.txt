@@ -30,6 +30,8 @@ Marks in the text
 ## Title        **bold**        - list        1. steps        > important note
 | table | cells |               (one line for each row, no line of dashes)
 [[kfw]]         a link to the chapter "kfw"
+{land value = Bodenrichtwert}   a word with a line under it. With the mouse on it, the reader sees the
+                German, English and Farsi word from words.txt. Short: {Bodenrichtwert}
 ≈               a guide value without a source
 
 Keep the English and the Farsi text the same. The chapters "my-plan" and "words" must stay.

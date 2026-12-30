@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, List, MessageCircle, Search } from 'lucide-react';
 import type { Book, Chapter, Title } from '../api/client';
 import BookFiles from '../components/BookFiles';
-import { savedLang, saveLang, searchBook, searchWords, type Lang } from '../lib/book';
+import { savedLang, saveLang, searchBook, searchWords, shown, type Lang } from '../lib/book';
 import RichText, { minutes, type ChapterLinks } from '../lib/richText';
 import { date, language, t } from '../lib/i18n';
 
@@ -63,9 +63,9 @@ function Reader({ book, chapter, part, lang, onOpen, onAsk }: { book: Book; chap
   const show: ('en' | 'fa')[] = lang === 'both' ? ['en', 'fa'] : [lang];
   const column = (l: 'en' | 'fa') => {
     const dir = l === 'fa' ? 'rtl' : 'ltr';
-    const links: ChapterLinks = { open: onOpen, title: id => book.parts.flatMap(p => p.chapters).find(c => c.id === id)?.title[l] };
+    const links: ChapterLinks = { words: book.words, lang: l, open: onOpen, title: id => book.parts.flatMap(p => p.chapters).find(c => c.id === id)?.title[l] };
     return <article key={l} lang={l} dir={dir}><span className="eyebrow">{part[l]}</span><h1>{chapter.title[l]}</h1>
-      <div className="byline"><span><b><bdi>{chapter.title.de}</bdi></b> · {l === 'fa' ? `${minutes(chapter.text.fa).toLocaleString('fa')} دقیقه` : `${minutes(chapter.text.en)} min read`}</span></div>
+      <div className="byline"><span><b><bdi>{chapter.title.de}</bdi></b> · {l === 'fa' ? `${minutes(shown(chapter.text.fa)).toLocaleString('fa')} دقیقه` : `${minutes(shown(chapter.text.en))} min read`}</span></div>
       <div className="story-text"><RichText text={chapter.text[l].replace('@words', '')} dir={dir} links={links} />{chapter.text[l].includes('@words') && <Words words={book.words} dir={dir} />}</div></article>;
   };
   return <><div className="row" style={{ margin: '4px 0 20px' }}><button className="btn" onClick={() => onOpen(null)}><List size={14} />{t('Contents')}</button><button className="btn" onClick={() => onAsk(t('About "{title}" ({de}): ', { title: language() === 'fa' ? chapter.title.fa : chapter.title.en, de: chapter.title.de }))}><MessageCircle size={14} />{t('Ask AI about this')}</button></div>
