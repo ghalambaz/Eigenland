@@ -70,8 +70,8 @@ function Home({ login, me, onLogin, onLogout }: { login: Login; me: NonNullable<
   const load = useCallback((next?: AppState) => { (next ? Promise.resolve(next) : getState()).then(s => { setState(s); setError(''); }).catch(e => setError(e.message)); }, []);
   const running = state?.sources.some(s => s.status === 'running');
   useEffect(() => { load(); const timer = setInterval(() => load(), running ? 2000 : 30000); return () => clearInterval(timer); }, [load, running]);
-  const version = state && state.area.updatedAt + state.sources.map(s => s.lastOk).join();
-  useEffect(() => { if (version) getDistricts().then(setDistricts).catch(e => setError(e.message)); }, [version]);
+  const version = state?.version;
+  useEffect(() => { if (version) getDistricts(version).then(setDistricts).catch(e => setError(e.message)); }, [version]);
 
   const values = { ...DEFAULT_VALUES, ...state?.values }, finance = draft ?? saved;
   if (wizard) return <Wizard initial={saved} values={values} onDone={f => { save(f).then(() => setWizard(false)).catch(e => setError((e as Error).message)); }} error={error} />;
@@ -88,8 +88,8 @@ function Home({ login, me, onLogin, onLogout }: { login: Login; me: NonNullable<
         : page === 'Plots' ? <PlotsPage user={user} finance={finance} values={values} start={chosen} onStartUsed={() => setChosen(null)} onShow={(point, plotId) => { setView({ point, plotId }); setPage('Map'); }} /> : page === 'Companies' ? <CompaniesPage /> : page === 'Notes' ? <NotesPage /> : reads ? !library ? <div className="empty">Loading ...</div>
           : page === 'Book' ? <BookPage book={library.book} open={chapter} onOpen={setChapter} onAsk={text => { setQuestion(text); setPage('Ask AI'); }} />
           : <AskPage {...library} talk={talk} onTalk={setTalk} draft={question} onDraft={setQuestion} onOpen={id => { setChapter(id); setPage('Book'); }} />
-        : !state || !districts ? <div className="empty">Loading ...</div>
-        : page === 'Admin' && me.admin ? <AdminPage login={login} onLogin={onLogin} state={state} districts={districts} values={values} onState={load} />
+        : !state ? <div className="empty">Loading ...</div>
+        : page === 'Admin' && me.admin ? !districts ? <div className="empty">Loading ...</div> : <AdminPage login={login} onLogin={onLogin} state={state} districts={districts} values={values} onState={load} />
         : <MapPage state={state} districts={districts} {...settings} view={view} onPlot={(point, id) => { setChosen({ point, id }); setPage('Plots'); }} />}
     </main>
     <div className="mobile-bottom">{buttons}</div>

@@ -8,6 +8,7 @@ export interface Source {
   lastOk: string | null; finishedAt: string | null; inArea: boolean;
 }
 export interface AppState {
+  version: string; // changes when the map has new data
   area: { label: string; geometry: MultiPolygon; bounds: [number, number, number, number]; updatedAt: string };
   sources: Source[]; missingStates: string[]; values: Values | null;
 }
@@ -43,7 +44,7 @@ export const addUser = (name: string, password: string) => call<Login>('/api/use
 export const logout = () => call<void>('/api/logout', 'POST');
 export const saveSettings = (settings: object) => call<void>('/api/settings', 'PUT', settings);
 export const getState = () => call<AppState>('/api/state');
-export const getDistricts = () => call<Districts>('/api/districts');
+export const getDistricts = (version: string) => call<Districts>(`/api/districts?v=${encodeURIComponent(version)}`);
 export const getPlace = (lng: number, lat: number) => call<Place>(`/api/at?lng=${lng}&lat=${lat}`);
 export const saveArea = (area: { label: string; districts?: string[]; line?: [number, number][]; add?: boolean }) => call<AppState>('/api/admin/area', 'PUT', area);
 export const saveValues = (values: Values) => call<AppState>('/api/admin/values', 'PUT', values);

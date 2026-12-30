@@ -76,6 +76,7 @@ func fail(w http.ResponseWriter, code int, message string, err error) {
 	if err != nil {
 		log.Printf("%s: %v", message, err)
 	}
+	w.Header().Set("Cache-Control", "no-store")
 	send(w, code, map[string]string{"error": message})
 }
 
@@ -110,6 +111,7 @@ func (s *Server) queryJSON(w http.ResponseWriter, r *http.Request, query string,
 // districts returns all district borders. "active" = touches the collection
 // area. "value" is the median land value for houses, or null without data.
 func (s *Server) districts(w http.ResponseWriter, r *http.Request) {
+	cacheVersion(w, r)
 	s.queryJSON(w, r, `
 		SELECT json_build_object('type', 'FeatureCollection', 'features', json_agg(json_build_object(
 			'type', 'Feature',
@@ -213,7 +215,17 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusInternalServerError, "database error", err)
 		return
 	}
+	var version string
+	if err := s.db.QueryRowContext(ctx, `
+		SELECT $1 || '-' || floor(extract(epoch FROM greatest(
+			(SELECT updated_at FROM collection_area WHERE id = 1),
+			(SELECT max(finished_at) FROM job),
+			(SELECT (value #>> '{}')::timestamptz FROM setting WHERE key = 'scored'))) * 1000)`, mapFormat).Scan(&version); err != nil {
+		fail(w, http.StatusInternalServerError, "database error", err)
+		return
+	}
 	send(w, http.StatusOK, map[string]any{
+		"version":       version, // changes when the map has new data
 		"area":          map[string]any{"label": label, "geometry": geometry, "bounds": bounds, "updatedAt": updated},
 		"sources":       sources,
 		"missingStates": missing,
@@ -255,6 +267,20 @@ func (s *Server) at(w http.ResponseWriter, r *http.Request) {
 				SELECT DISTINCT f.kind, f.name FROM flood f, p WHERE ST_Intersects(f.geom, p.pt)) f), '[]'::json))`, lng, lat)
 }
 
+// mapFormat is a part of the data version. Change it when the content of
+// tiles or districts changes, so no browser uses old saved ones.
+const mapFormat = "1"
+
+// cacheVersion lets the browser keep an answer when its address has the data
+// version (?v=...). New data has a new version, so nothing old is shown.
+func cacheVersion(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Query().Get("v") != "" {
+		w.Header().Set("Cache-Control", "private, max-age=2592000, immutable") // 30 days
+	} else {
+		w.Header().Set("Cache-Control", "no-cache")
+	}
+}
+
 // tile returns the house zones as a vector tile, the format the map uses.
 // The tile holds the land value; the browser calculates the color from it,
 // so a change of the house size recolors the map without a new request.
@@ -266,17 +292,22 @@ func (s *Server) tile(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, "bad tile number", nil)
 		return
 	}
+	// Far away, less detail is enough: a grid of half a pixel, and no ids.
+	extent := 4096
+	if z < 12 {
+		extent = 1024
+	}
 	var body []byte
 	err := s.db.QueryRowContext(r.Context(), `
 		WITH box AS (SELECT ST_TileEnvelope($1, $2, $3) AS b),
 		shapes AS (
-			SELECT DISTINCT ON (z.geom) z.source || '/' || z.ext_id AS id, z.value::float8 AS value, z.state,
+			SELECT DISTINCT ON (z.geom) CASE WHEN $1 >= 11 THEN z.source || '/' || z.ext_id END AS id, z.value::float8 AS value, z.state,
 			       z.s_price AS sp, z.s_transport AS st, z.s_shops AS ss, z.s_culture AS sc,
-			       ST_AsMVTGeom(ST_Transform(z.geom, 3857), box.b) AS geom
+			       ST_AsMVTGeom(ST_Transform(z.geom, 3857), box.b, $4, $4 / 16) AS geom
 			FROM zone z, box
 			WHERE z.kind = 'house' AND z.geom && ST_Transform(box.b, 4326)
 			ORDER BY z.geom, z.value)
-		SELECT coalesce(ST_AsMVT(shapes, 'zones'), '') FROM shapes WHERE geom IS NOT NULL`, z, x, y).Scan(&body)
+		SELECT coalesce(ST_AsMVT(shapes, 'zones', $4), '') FROM shapes WHERE geom IS NOT NULL`, z, x, y, extent).Scan(&body)
 	if err != nil {
 		if r.Context().Err() == nil { // moving the map cancels old requests
 			fail(w, http.StatusInternalServerError, "database error", err)
@@ -284,7 +315,7 @@ func (s *Server) tile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "application/vnd.mapbox-vector-tile")
-	w.Header().Set("Cache-Control", "no-cache")
+	cacheVersion(w, r)
 	_, _ = w.Write(body)
 }
 

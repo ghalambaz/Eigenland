@@ -15,7 +15,7 @@ const day = (text: string | null) => text ? new Date(text).toLocaleDateString('e
 export const SH_MAP = 'https://danord.gdi-sh.de/viewer/resources/apps/VBORIS/index.html?lang=de';
 
 export default function MapPage(props: {
-  state: AppState; districts: Districts; finance: Finance; values: Values; testing: boolean;
+  state: AppState; districts: Districts | null; finance: Finance; values: Values; testing: boolean;
   onChange: (f: Finance) => void; onSave: () => void; onReset: () => void;
   view: { point: [number, number] | null; plotId?: number }; onPlot: (point: [number, number], plotId?: number) => void;
 }) {
@@ -26,13 +26,12 @@ export default function MapPage(props: {
   const [plots, setPlots] = useState<[number, number][]>([]);
   useEffect(() => { getPlots().then(all => setPlots(all.flatMap(p => p.lng !== null && p.lat !== null ? [[p.lng, p.lat] as [number, number]] : []))).catch(e => setError((e as Error).message)); }, []);
   const latest = useRef(0);
-  const version = state.area.updatedAt + state.sources.map(s => s.lastOk).join();
   useEffect(() => {
     if (!point) return;
     const mine = ++latest.current; // ignore the answer of an older click
     getPlace(...point).then(p => { if (mine === latest.current) { setPlace(p); setError(''); } })
       .catch(e => { if (mine === latest.current) { setPlace(null); setError((e as Error).message); } });
-  }, [point, version]);
+  }, [point, state.version]);
 
   const zone = place?.zones.find(z => z.kind === 'house');
   const calc = zone && calculate(finance, values, zone.value, zone.state);

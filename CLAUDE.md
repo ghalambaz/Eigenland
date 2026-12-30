@@ -7,7 +7,7 @@ The full plan (phases P0-P9) is in Notion: "Grund — Land Finder by Building" (
 ## Work on this computer
 
 - Develop and run everything here, in this folder.
-- Start or update: `make start` (= `docker compose up --build -d`), then open http://localhost:9090
+- Start or update: `make start` (= `docker compose up --build -d`; or `make build`, then `make restart`), then open http://localhost:9090
 - Port 9090, because Kuberion uses 8080. Never stop or change Kuberion's containers.
 - After each change: run the tests, rebuild, check http://localhost:9090/health and
   `docker compose logs app --tail 30`, then tell Mohammad what to look at.
@@ -52,7 +52,11 @@ Extras: heat pump, solar, workshop.
 
 Niedersachsen land values: first real run was ok (799 zones, 29 Dec 2026).
 
-New collectors, tested only with small sample files, NOT yet with the real services:
+Map speed: `/api/state` has a `version`. Tiles and districts are kept by the browser for each
+version (`cacheVersion` in `server.go`). Change `mapFormat` when the content of tiles changes.
+
+Collectors that ran "ok" with the real services on 30 Dec 2026 (hvv 3,697, osm 3,463,
+flood-hamburg 24,198). Values not yet compared with the official maps. flood-niedersachsen: check.
 hvv timetable (`transport.go`), OpenStreetMap places (`places.go`), flood (`flood.go`).
 The field names and file formats were read from the real files on 29 Dec 2026.
 No flood data for Schleswig-Holstein: it is only published as a File Geodatabase.

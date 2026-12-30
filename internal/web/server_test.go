@@ -129,6 +129,14 @@ func TestAPI(t *testing.T) {
 	}
 	call("GET", "/api/tiles/10/540/330", "", 200)
 	call("GET", "/api/tiles/99/0/0", "", 400)
+	// The browser may keep the map data only when the address has the version.
+	for path, want := range map[string]string{"/api/districts": "no-cache", "/api/districts?v=1": "private, max-age=2592000, immutable", "/api/tiles/99/0/0?v=1": "no-store"} {
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		if got := w.Header().Get("Cache-Control"); got != want {
+			t.Fatalf("%s: Cache-Control %q", path, got)
+		}
+	}
 
 	// Add Stade (as a district), then a drawn line: Hamburg and its zones stay.
 	stade := "/api/at?lng=9.35&lat=53.55"

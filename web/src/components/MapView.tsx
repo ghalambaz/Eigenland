@@ -15,9 +15,11 @@ function scoreColor(finance: Finance, values: Values): ExpressionSpecification {
 }
 const NO_DATA = '#aab2ad';
 
+const tilesOf = (version: string) => [`${location.origin}/api/tiles/{z}/{x}/{y}?v=${encodeURIComponent(version)}`];
+
 export default function MapView({ state, districts, finance, values, color, plots, point, center, selected, onPick }: {
   color: 'price' | 'area'; plots: [number, number][]; point: [number, number] | null; center: [number, number] | null; // center = show this place at the start
-  state: AppState; districts: Districts; finance: Finance; values: Values; selected: string | null; onPick: (lng: number, lat: number) => void;
+  state: AppState; districts: Districts | null; finance: Finance; values: Values; selected: string | null; onPick: (lng: number, lat: number) => void;
 }) {
   const box = useRef<HTMLDivElement>(null), pick = useRef(onPick);
   pick.current = onPick;
@@ -31,12 +33,13 @@ export default function MapView({ state, districts, finance, values, color, plot
       const m = made = new maplibregl.Map({ container: box.current, style, ...(center ? { center, zoom: 14 } : { bounds: start.current.area.bounds, fitBoundsOptions: { padding: 25 } }), maxBounds: [-25, 38, 45, 64], attributionControl: false });
       m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
       m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: ['Borders © EuroGeographics', ...start.current.sources.filter(s => s.inArea).map(s => s.attribution)] }));
-      m.on('load', () => {
+      // Do not wait for "load": it comes only after all streets are drawn.
+      m.once('style.load', () => {
         const below = firstLabel(m);
         const none = { type: 'FeatureCollection' as const, features: [] };
         m.addSource('districts', { type: 'geojson', data: none });
         m.addSource('area', { type: 'geojson', data: none });
-        m.addSource('zones', { type: 'vector', tiles: [`${location.origin}/api/tiles/{z}/{x}/{y}`], minzoom: 8, maxzoom: 14 });
+        m.addSource('zones', { type: 'vector', tiles: tilesOf(start.current.version), minzoom: 8, maxzoom: 14 });
         // Far away: one color per district. Close: one color per zone.
         m.addLayer({ id: 'outside', type: 'fill', source: 'districts', filter: ['!', ['get', 'active']], paint: { 'fill-color': '#7d8781', 'fill-opacity': .22 } }, below);
         m.addLayer({ id: 'district-fill', type: 'fill', source: 'districts', maxzoom: 8, filter: ['get', 'active'], paint: { 'fill-opacity': .55 } }, below);
@@ -55,13 +58,15 @@ export default function MapView({ state, districts, finance, values, color, plot
     return () => { closed = true; made?.remove(); setMap(null); };
   }, []);
 
-  useEffect(() => { (map?.getSource('districts') as GeoJSONSource | undefined)?.setData(districts); }, [map, districts]);
+  useEffect(() => { (map?.getSource('districts') as GeoJSONSource | undefined)?.setData(districts ?? { type: 'FeatureCollection', features: [] }); }, [map, districts]);
   useEffect(() => { (map?.getSource('area') as GeoJSONSource | undefined)?.setData(state.area.geometry); }, [map, state.area.geometry]);
   // New data on the server: change the address, so the map loads the tiles again.
-  const version = state.area.updatedAt + state.sources.map(s => s.lastOk).join();
+  const shown = useRef(state.version);
   useEffect(() => {
-    (map?.getSource('zones') as VectorTileSource | undefined)?.setTiles([`${location.origin}/api/tiles/{z}/{x}/{y}?v=${encodeURIComponent(version)}`]);
-  }, [map, version]);
+    if (!map || shown.current === state.version) return;
+    shown.current = state.version;
+    (map.getSource('zones') as VectorTileSource).setTiles(tilesOf(state.version));
+  }, [map, state.version]);
   useEffect(() => {
     if (!map) return;
     const priceColor = scoreColor(finance, values);

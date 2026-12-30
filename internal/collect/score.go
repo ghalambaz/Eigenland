@@ -39,6 +39,12 @@ func (c *Collector) updateScores(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	// The map loads its colors again when this time changes.
+	if _, err := tx.ExecContext(ctx, `
+		INSERT INTO setting (key, value) VALUES ('scored', to_jsonb(clock_timestamp()))
+		ON CONFLICT (key) DO UPDATE SET value = excluded.value`); err != nil {
+		return err
+	}
 	if err := tx.Commit(); err != nil {
 		return err
 	}

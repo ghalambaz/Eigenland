@@ -42,6 +42,8 @@ CREATE TABLE IF NOT EXISTS zone (
     PRIMARY KEY (source, ext_id)
 );
 CREATE INDEX IF NOT EXISTS zone_geom ON zone USING gist (geom);
+-- Finds the houses of a district fast. Without it, the start of the map took one minute.
+CREATE INDEX IF NOT EXISTS zone_house_point ON zone USING gist (ST_PointOnSurface(geom)) WHERE kind = 'house';
 
 -- One row per run of a collector.
 CREATE TABLE IF NOT EXISTS job (
