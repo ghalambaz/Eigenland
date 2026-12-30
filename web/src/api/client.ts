@@ -87,8 +87,28 @@ export const saveValues = (values: Values) => call<AppState>('/api/admin/values'
 export const collectNow = (source: string) => call<void>(`/api/admin/collect/${source}`, 'POST');
 export const setAdmin = (name: string, admin: boolean) => call<Login>('/api/admin/users', 'PUT', { name, admin });
 
-export interface CompanyInput { name: string; kind: 'builder' | 'bank'; area: string; price: number | null; included: string; status: string; link: string; note: string }
+// kind is the id of a section of the directory; old entries have "builder" or "bank".
+export interface CompanyInput { name: string; kind: string; area: string; price: number | null; included: string; status: string; link: string; note: string }
 export interface Company extends CompanyInput { id: number; by: string | null; mine: boolean; updatedAt: string }
+// The directory of companies and the "do it yourself" guide (internal/directory).
+export interface Text { en: string; fa: string }
+export interface DirectorySource { id: string; name: string; date: string; url: string; about: Text } // date = year-month
+export interface Section { id: string; builds: boolean; title: Text; de: string; about: Text; save: Text; sources: string[] | null; lists: { title: Text; url: string }[] | null }
+// Exactly one of mark, stars, points and grade is set. used false = too few reviews.
+export interface Review { source: string; mark?: 'very good' | 'good' | 'award' | 'tested'; stars?: number; count?: number; points?: number; grade?: number; used: boolean }
+export interface DirectoryCompany {
+  id: string; section: string; name: string; place: string; area: 'hamburg' | 'germany' | 'ask'; link: string; own: boolean;
+  price: { from: number; to: number | null; source: string } | null; level: { value: number; source: string } | null; cost: Text | null;
+  reviews: Review[] | null; pros: Text[]; cons: Text[]; rating: { total: number; reviews: number; price: number | null } | null;
+}
+export interface Range { from: number; to: number }
+export interface Work {
+  id: string; section: string; level: 1 | 2 | 3; de: string; title: Text; why: Text; save: Range | null; hours: Range | null; guess: boolean; perHour: number;
+  pro: Text | null; half: Text | null; steps: Text[] | null; tools: Text | null; watch: Text | null; agree: Text | null; sources: string[] | null;
+}
+export interface Directory { checked: string; sources: DirectorySource[]; sections: Section[]; companies: DirectoryCompany[]; works: Work[] }
+export const getDirectory = () => call<Directory>('/api/directory');
+
 export const getCompanies = () => call<Company[]>('/api/companies');
 export const saveCompany = (data: CompanyInput, id?: number) => call<void>(id ? `/api/companies/${id}` : '/api/companies', id ? 'PUT' : 'POST', data);
 export const deleteCompany = (id: number) => call<void>(`/api/companies/${id}`, 'DELETE');

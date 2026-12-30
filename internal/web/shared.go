@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"eigenland/internal/directory"
 )
 
 // Things that all users share: companies and notes. Everybody with a login
@@ -17,7 +19,7 @@ import (
 
 type company struct {
 	Name     string   `json:"name"`
-	Kind     string   `json:"kind"` // builder or bank
+	Kind     string   `json:"kind"` // builder, bank or a section of the directory (kitchen, trades ...)
 	Area     string   `json:"area"`
 	Price    *float64 `json:"price"` // € per m², only builders; null = not known
 	Included string   `json:"included"`
@@ -32,14 +34,15 @@ func tooLong(limit int, texts ...string) bool {
 	return slices.ContainsFunc(texts, func(text string) bool { return utf8.RuneCountInString(text) > limit })
 }
 
-func (c *company) problem() string {
+// problem says in words what is wrong, "" = all good. known tells if a kind exists.
+func (c *company) problem(known func(kind string) bool) string {
 	c.Name, c.Link = strings.TrimSpace(c.Name), strings.TrimSpace(c.Link)
 	link, err := url.Parse(c.Link)
 	switch {
 	case c.Name == "" || tooLong(100, c.Name):
 		return "the company needs a name (up to 100 characters)"
-	case c.Kind != "builder" && c.Kind != "bank":
-		return "choose builder or bank"
+	case !known(c.Kind):
+		return "choose what kind of company it is"
 	case !slices.Contains(companyStatus, c.Status):
 		return "choose a status"
 	case c.Price != nil && (*c.Price <= 0 || *c.Price > 100_000):
@@ -50,6 +53,15 @@ func (c *company) problem() string {
 		return "one of the texts is too long"
 	}
 	return ""
+}
+
+func (s *Server) companyKind(kind string) bool {
+	return kind == "builder" || kind == "bank" || slices.ContainsFunc(s.directory.Sections, func(x directory.Section) bool { return x.ID == kind })
+}
+
+// readDirectory sends the companies with reviews and the "do it yourself" guide.
+func (s *Server) readDirectory(w http.ResponseWriter, r *http.Request, _ *user) {
+	send(w, http.StatusOK, s.directory)
 }
 
 func (s *Server) companies(w http.ResponseWriter, r *http.Request, u *user) {
@@ -65,7 +77,7 @@ func (s *Server) saveCompany(w http.ResponseWriter, r *http.Request, u *user) {
 	if !readJSON(w, r, &c) {
 		return
 	}
-	if problem := c.problem(); problem != "" {
+	if problem := c.problem(s.companyKind); problem != "" {
 		fail(w, http.StatusBadRequest, problem, nil)
 		return
 	}

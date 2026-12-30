@@ -14,6 +14,7 @@ import (
 	"eigenland/internal/book"
 	"eigenland/internal/collect"
 	"eigenland/internal/db"
+	"eigenland/internal/directory"
 	"eigenland/internal/web"
 )
 
@@ -45,6 +46,10 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	companies, err := directory.Load()
+	if err != nil {
+		return err
+	}
 	ai := web.Assistant{ // ai = artificial intelligence, for "Ask AI"
 		URL: "https://api.anthropic.com", Key: os.Getenv("ANTHROPIC_API_KEY"), Model: env("AI_MODEL", "claude-sonnet-5-6"),
 	}
@@ -54,7 +59,7 @@ func run() error {
 
 	server := &http.Server{
 		Addr:              env("LISTEN", "127.0.0.1:9090"),
-		Handler:           web.New(ctx, conn, collector, os.DirFS(env("UI_DIR", "web/dist")), text, ai),
+		Handler:           web.New(ctx, conn, collector, os.DirFS(env("UI_DIR", "web/dist")), text, companies, ai),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 	go func() {

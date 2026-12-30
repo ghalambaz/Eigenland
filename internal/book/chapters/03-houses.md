@@ -103,6 +103,8 @@ Whether own work makes sense depends on one question: what happens if I make a m
 | Tiles and dry walls | with help | Mistakes stay visible for many years. |
 | Electricity, gas, sealing and roof | **no** | It is dangerous, and you lose the warranty and the insurance. |
 
+On the page “Companies” of this app there is a tab “Do it yourself”. It shows each of these works with its steps, the tools, the hours and the money that you can save, so you can choose the two or three that fit you.
+
 There is one more advantage. The bank counts your work like {own money = Eigenkapital}, because you do not have to borrow for it. It is called {own work = Eigenleistung}, and banks often accept about 10 to 15% of the loan need. But be honest with yourself about the time. 200 hours sound harmless, yet they are 25 full Saturdays, half a year without a free weekend, while you also go to work.
 
 ## If friends help you
@@ -137,6 +139,8 @@ You know now how finished a house can be. The next question is who stands behind
 | حیاط و زیرسازی تراس | بله | می‌تواند تا وقتی زمان دارید صبر کند. |
 | کاشی و دیوار گچی | با کمک | اشتباه‌ها سال‌ها دیده می‌شوند. |
 | برق، گاز، عایق رطوبت و سقف | **نه** | خطرناک است و ضمانت و بیمه را از دست می‌دهید. |
+
+در صفحه «شرکت‌ها» در همین برنامه بخشی به نام «خودتان انجام دهید» هست. هر کدام از این کارها را با قدم‌ها، ابزار، ساعت‌ها و پولی که صرفه‌جویی می‌کنید نشان می‌دهد تا دو سه تایی را انتخاب کنید که به شما می‌خورد.
 
 یک فایده دیگر هم هست. بانک کار شما را مثل {پول شخصی = Eigenkapital} حساب می‌کند، چون برای آن وام لازم ندارید. نام آن {کار شخصی = Eigenleistung} است و بانک‌ها اغلب حدود ۱۰ تا ۱۵ درصد مبلغ وام را قبول می‌کنند. ولی درباره زمان با خودتان صادق باشید. ۲۰۰ ساعت بی‌ضرر به نظر می‌رسد، اما ۲۵ شنبه کامل است، یعنی نیم سال بدون آخر هفته آزاد، در حالی که سر کار هم می‌روید.
 
@@ -178,6 +182,8 @@ The offers of three companies are like three languages. One writes "heating incl
 
 You solve this by asking all companies the same question. Write one sheet of paper with your plan, the square metres, the energy level and a list of everything that must be included, and send it to everybody. The chapter [[letters]] has such a letter. When an offer comes back, go through your list and ask for the price of every point that is missing. Only then can you compare the totals.
 
+The page “Companies” of this app lists more than one hundred names with their reviews, guide prices and the things to watch out for. Use it to choose who gets your letter, and not to choose the winner. The winner is the company whose finished houses and whose complete offer convince you.
+
 ## Is the company good, and will it still exist in two years?
 A low price does not help if the company makes bad work or disappears. Two simple checks tell you a lot. First, ask the company for two addresses where it built three to five years ago, visit the owners and ask them only one question: "Would you build with them again?" People answer this honestly. Second, look at the age of the company and at its yearly report, which you find at unternehmensregister.de. And whatever they promise, never agree to big payments in advance. Why this is so important is explained in [[builder-bankrupt]].
 
@@ -207,6 +213,8 @@ Until now we have spoken only about new houses. Before you decide, it is fair to
 پیشنهادهای سه شرکت مثل سه زبان هستند. یکی می‌نویسد «گرمایش شامل است»، دیگری همه لوله‌ها را فهرست می‌کند و سومی درباره داربست چیزی نمی‌گوید. اگر فقط عدد آخر را مقایسه کنید، معمولاً شرکتی را انتخاب می‌کنید که بیشترین چیزها را فراموش کرده است. پیشنهادی که ۴۰٬۰۰۰ یورو ارزان‌تر است شاید فقط صفحه فونداسیون، پمپ حرارتی و داربست را ندارد.
 
 این مشکل را با پرسیدن یک سؤال یکسان از همه شرکت‌ها حل می‌کنید. یک برگه بنویسید با نقشه، متراژ، سطح انرژی و فهرست همه چیزهایی که باید شامل باشد و آن را برای همه بفرستید. فصل [[letters]] چنین نامه‌ای دارد. وقتی پیشنهاد برگشت، فهرست خودتان را مرور کنید و قیمت هر چیزی را که نیست بپرسید. تازه آن وقت می‌توانید جمع‌ها را مقایسه کنید.
+
+صفحه «شرکت‌ها» در همین برنامه بیش از صد نام را با نظرها، قیمت‌های راهنما و چیزهایی که باید مراقبشان باشید نشان می‌دهد. از آن برای انتخاب کسانی استفاده کنید که نامه شما را می‌گیرند، نه برای انتخاب برنده. برنده شرکتی است که خانه‌های تمام‌شده و پیشنهاد کاملش شما را قانع کند.
 
 ## آیا شرکت خوب است و دو سال دیگر هنوز وجود دارد؟
 قیمت پایین فایده‌ای ندارد اگر شرکت بد کار کند یا ناپدید شود. دو بررسی ساده چیزهای زیادی می‌گوید. اول، از شرکت دو آدرس بخواهید که سه تا پنج سال پیش آنجا ساخته است، به دیدن صاحب‌خانه‌ها بروید و فقط یک سؤال بپرسید: «دوباره با این شرکت می‌سازید؟» مردم به این سؤال صادقانه جواب می‌دهند. دوم، به سن شرکت و گزارش سالانه آن نگاه کنید که در unternehmensregister.de پیدا می‌شود. و هر قولی هم بدهند، هیچ‌وقت پیش‌پرداخت بزرگ را قبول نکنید. دلیل اهمیت این موضوع در [[builder-bankrupt]] توضیح داده شده است.

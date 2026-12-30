@@ -17,6 +17,7 @@ import (
 	"eigenland/internal/book"
 	"eigenland/internal/collect"
 	"eigenland/internal/db"
+	"eigenland/internal/directory"
 	"eigenland/internal/travel"
 )
 
@@ -50,7 +51,11 @@ func TestAPI(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	handler := New(t.Context(), conn, collector, fstest.MapFS{"index.html": {Data: []byte("ui")}}, text, Assistant{})
+	companies, err := directory.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler := New(t.Context(), conn, collector, fstest.MapFS{"index.html": {Data: []byte("ui")}}, text, companies, Assistant{})
 
 	var cookie *http.Cookie
 	call := func(method, path, body string, wantCode int) map[string]any {
@@ -263,9 +268,12 @@ func testShared(t *testing.T, conn *sql.DB, call func(method, path, body string,
 		}
 		return text
 	}
-	good := `{"name":"Haus AG","kind":"builder","area":"","price":3100,"included":"","status":"Contacted","link":"https://example.com","note":""}`
+	good := `{"name":"Haus AG","kind":"prefab","area":"","price":3100,"included":"","status":"Contacted","link":"https://example.com","note":""}`
 	call("POST", "/api/companies", strings.Replace(good, "https://example.com", "javascript:alert(1)", 1), 400)
-	call("POST", "/api/companies", strings.Replace(good, "builder", "shop", 1), 400)
+	call("POST", "/api/companies", strings.Replace(good, "prefab", "pirate", 1), 400)
+	if got := call("GET", "/api/directory", "", 200); len(got["companies"].([]any)) < 100 || len(got["works"].([]any)) < 15 {
+		t.Fatal("bad directory")
+	}
 	call("POST", "/api/companies", good, 204)
 	if got := call("GET", "/api/book", "", 200); got["ai"] != false || len(got["book"].(map[string]any)["parts"].([]any)) != 11 {
 		t.Fatal("bad book")

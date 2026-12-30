@@ -47,6 +47,9 @@ Delete everything, also the data: `docker compose down -v`.
 - Directions between two places by public transport (hvv timetable, up to 5 ways), car, bicycle or on foot, and
   travel times from any point to your own places
 - Report for a place: lines, stops, supermarkets, schools ... within 1 to 30 minutes on foot
+- Companies: 114 house builders, checkers, loan partners, craftsmen, kitchens and shops with rating, reviews, guide prices,
+  pros and cons, each with its source and date. "Do it yourself" shows which work you can do, what it saves and how.
+  "Our list" is your own list with the status of each company
 - Plots for sale with votes, price check, flood warning and own total cost
 - Companies (builders and banks) and notes, shared by all users
 - Users: everybody can add a name and a password (4 to 6 characters) on the first page. The
@@ -88,6 +91,7 @@ browser ──▶ Go app (API + UI) ──▶ PostgreSQL + PostGIS
 | `internal/web` | HTTP API and map tiles |
 | `internal/geo` | district borders |
 | `internal/book` | the book: one text file for each part, both languages |
+| `internal/directory` | companies and the "do it yourself" guide: two JSON files and the rule for the rating |
 | `web` | UI (React, MapLibre) |
 
 ### Add a state

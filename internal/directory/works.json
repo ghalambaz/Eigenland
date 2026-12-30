@@ -1,0 +1,372 @@
+{
+ "works": [
+  {
+   "id": "paint",
+   "section": "trades",
+   "level": 1,
+   "de": "Malerarbeiten",
+   "title": {"en": "Paint the walls", "fa": "رنگ دیوارها"},
+   "why": {"en": "The best work for beginners. If a wall is ugly, you paint it again on the next evening, and nothing is broken.", "fa": "بهترین کار برای تازه‌کارها. اگر دیواری زشت شد، شب بعد دوباره رنگش می‌کنید و چیزی خراب نشده است."},
+   "save": {"from": 3000, "to": 6000},
+   "hours": {"from": 80, "to": 150},
+   "pro": {"en": "A painter takes about €9 to €16 per m² of wall for two coats, or €45 to €65 per hour.", "fa": "نقاش برای دو دست رنگ حدود ۹ تا ۱۶ یورو برای هر متر دیوار می‌گیرد، یا ۴۵ تا ۶۵ یورو در ساعت."},
+   "half": {"en": "Let a painter make the walls smooth (Spachteln), because this needs practice. You cover, prime and paint.", "fa": "بگذارید نقاش دیوارها را صاف کند (Spachteln)، چون تمرین می‌خواهد. شما می‌پوشانید، آستر می‌زنید و رنگ می‌کنید."},
+   "steps": [
+    {"en": "Wait until the plaster is dry. Ask the company to measure it. In a new stone house this can take many weeks.", "fa": "صبر کنید تا گچ خشک شود. از شرکت بخواهید اندازه بگیرد. در خانه بنایی نو ممکن است چند هفته طول بکشد."},
+    {"en": "Cover the floor with paper and the windows with foil, and put tape on all edges.", "fa": "کف را با کاغذ و پنجره‌ها را با نایلون بپوشانید و روی همه لبه‌ها چسب بزنید."},
+    {"en": "Close small holes with filler, let it dry and rub it smooth.", "fa": "سوراخ‌های کوچک را با بتونه پر کنید، بگذارید خشک شود و صاف بسابید."},
+    {"en": "Put on a primer (Tiefengrund). New plaster drinks water, and without a primer the paint gets stains.", "fa": "آستر (Tiefengrund) بزنید. گچ نو آب را می‌مکد و بدون آستر رنگ لکه می‌شود."},
+    {"en": "Paint the corners with a brush first, then the wall with a roller, always from the window into the room.", "fa": "اول گوشه‌ها را با قلم‌مو و بعد دیوار را با غلتک رنگ کنید، همیشه از پنجره به طرف اتاق."},
+    {"en": "Do the second coat on the next day. Begin with the cellar room or a bedroom, not with the living room.", "fa": "دست دوم را روز بعد بزنید. از انبار یا اتاق خواب شروع کنید، نه از اتاق نشیمن."}
+   ],
+   "tools": {"en": "Roller with a long stick, brush, bucket with a grid, tape, foil, ladder: together about €80 to €150 (≈).", "fa": "غلتک با دسته بلند، قلم‌مو، سطل با توری، چسب، نایلون، نردبان: روی هم حدود ۸۰ تا ۱۵۰ یورو (≈)."},
+   "watch": {"en": "Cheap paint covers badly, so you need three coats and save nothing. Look for “Deckkraft Klasse 1” on the bucket.", "fa": "رنگ ارزان بد می‌پوشاند، پس سه دست لازم دارید و چیزی صرفه‌جویی نمی‌شود. روی سطل دنبال «Deckkraft Klasse 1» بگردید."},
+   "agree": {"en": "Write into the contract which smoothness you get (Q2 or Q3) before you paint.", "fa": "قبل از رنگ در قرارداد بنویسید دیوار با چه صافی (Q2 یا Q3) تحویل می‌شود."},
+   "sources": [
+    "own1",
+    "work2",
+    "work4"
+   ]
+  },
+  {
+   "id": "floor",
+   "section": "trades",
+   "level": 1,
+   "de": "Bodenbeläge",
+   "title": {"en": "Lay the floors (click vinyl or laminate)", "fa": "نصب کف (وینیل کلیکی یا لمینت)"},
+   "why": {"en": "This brings the most money for each hour of your work. The boards click together like a puzzle.", "fa": "برای هر ساعت کار شما بیشترین پول را می‌آورد. تخته‌ها مثل پازل به هم چفت می‌شوند."},
+   "save": {"from": 3000, "to": 8000},
+   "hours": {"from": 60, "to": 120},
+   "pro": {"en": "A floor layer takes €15 to €30 per m² for laminate and €12 to €20 for click vinyl, only for the work.", "fa": "کف‌کار فقط برای کار، ۱۵ تا ۳۰ یورو برای هر متر لمینت و ۱۲ تا ۲۰ یورو برای وینیل کلیکی می‌گیرد."},
+   "half": {"en": "Real wood that is glued to the floor needs a professional. Do the bedrooms with click boards yourself and let him do the living room.", "fa": "چوب واقعی که چسبانده می‌شود حرفه‌ای لازم دارد. اتاق خواب‌ها را با تخته کلیکی خودتان انجام دهید و نشیمن را به او بسپارید."},
+   "steps": [
+    {"en": "Ask for the paper that the floor layer (Estrich) is dry. Never start before (Belegreife).", "fa": "کاغذی بخواهید که بگوید لایه کف (Estrich) خشک است. هیچ‌وقت زودتر شروع نکنید (Belegreife)."},
+    {"en": "Buy only boards that are allowed on floor heating, and about 8% more than the area.", "fa": "فقط تخته‌ای بخرید که برای گرمایش کف مجاز است، و حدود ۸ درصد بیشتر از مساحت."},
+    {"en": "Leave the closed boxes in the room for two days.", "fa": "بسته‌های باز نشده را دو روز در اتاق بگذارید."},
+    {"en": "Clean the floor and check with a long level that it is flat.", "fa": "کف را تمیز کنید و با تراز بلند ببینید صاف است."},
+    {"en": "Lay the underlay. Begin in the left corner and keep 10 mm of space to every wall with small wedges.", "fa": "زیرلایه را پهن کنید. از گوشه چپ شروع کنید و با گوه‌های کوچک ۱۰ میلی‌متر فاصله از هر دیوار بگذارید."},
+    {"en": "Cut the last board of each row and begin the next row with the rest.", "fa": "تخته آخر هر ردیف را ببرید و ردیف بعد را با باقی‌مانده شروع کنید."},
+    {"en": "At the end put the skirting boards on the wall, not on the floor.", "fa": "در پایان قرنیز را به دیوار بزنید، نه به کف."}
+   ],
+   "tools": {"en": "Jigsaw or cutter for vinyl, level, wedges, rubber hammer, pull bar: about €100 to €200 (≈), or rent them.", "fa": "اره عمودبر یا کاتر برای وینیل، تراز، گوه، چکش لاستیکی، اهرم کشنده: حدود ۱۰۰ تا ۲۰۰ یورو (≈)، یا کرایه کنید."},
+   "watch": {"en": "Without the space at the wall, the floor lifts itself in summer.", "fa": "بدون فاصله از دیوار، کف در تابستان بالا می‌آید."},
+   "agree": {"en": "The company must give you a flat and dry floor. Write both into the contract.", "fa": "شرکت باید کف صاف و خشک تحویل بدهد. هر دو را در قرارداد بنویسید."},
+   "sources": [
+    "own1",
+    "work3",
+    "work5"
+   ]
+  },
+  {
+   "id": "doors",
+   "section": "trades",
+   "level": 1,
+   "de": "Innentüren",
+   "title": {"en": "Put in the inside doors", "fa": "نصب درهای داخلی"},
+   "why": {"en": "The first door takes a whole evening, the tenth one 40 minutes. You need two people.", "fa": "در اول یک شب کامل وقت می‌گیرد، دهمی ۴۰ دقیقه. دو نفر لازم است."},
+   "save": {"from": 800, "to": 2000},
+   "hours": {"from": 20, "to": 40},
+   "half": {"en": "Pay a carpenter for one door and help him. Then do the other doors alone.", "fa": "برای یک در به نجار پول بدهید و کمکش کنید. بعد بقیه درها را تنها نصب کنید."},
+   "steps": [
+    {"en": "Lay the floors first, because the frame stands on them.", "fa": "اول کف را نصب کنید، چون چارچوب روی آن می‌ایستد."},
+    {"en": "Measure each opening: width, height and thickness of the wall. Write them on the door.", "fa": "هر بازشو را اندازه بگیرید: عرض، ارتفاع و ضخامت دیوار. روی در بنویسید."},
+    {"en": "Put the frame together on a blanket on the floor.", "fa": "چارچوب را روی پتو کف زمین سرهم کنید."},
+    {"en": "Put it into the wall, make it straight with wedges and check with the level on two sides.", "fa": "آن را در دیوار بگذارید، با گوه صاف کنید و از دو طرف با تراز بررسی کنید."},
+    {"en": "Press special foam behind the frame (2-component), use a door spreader and wait.", "fa": "پشت چارچوب فوم مخصوص (دوجزئی) بزنید، بازکننده چارچوب بگذارید و صبر کنید."},
+    {"en": "Hang the door. If it moves by itself, the frame is not straight.", "fa": "در را آویزان کنید. اگر خودش حرکت کرد، چارچوب صاف نیست."}
+   ],
+   "tools": {"en": "Level, wedges, door spreader, foam gun: about €80 (≈).", "fa": "تراز، گوه، بازکننده چارچوب، تفنگ فوم: حدود ۸۰ یورو (≈)."},
+   "watch": {"en": "Too much foam bends the frame, and the door does not close any more.", "fa": "فوم زیاد چارچوب را خم می‌کند و در دیگر بسته نمی‌شود."},
+   "agree": {"en": "Agree on standard sizes for all doors. Special sizes are much more expensive.", "fa": "برای همه درها اندازه استاندارد توافق کنید. اندازه خاص خیلی گران‌تر است."},
+   "sources": [
+    "own1"
+   ]
+  },
+  {
+   "id": "garden",
+   "section": "garden",
+   "level": 1,
+   "de": "Garten- und Außenanlagen",
+   "title": {"en": "Make the garden", "fa": "ساختن حیاط"},
+   "why": {"en": "The largest saving in total, and it can wait. You can do it over two or three summers.", "fa": "بیشترین صرفه‌جویی در کل، و می‌تواند صبر کند. می‌توانید در دو یا سه تابستان انجامش دهید."},
+   "save": {"from": 5000, "to": 20000},
+   "hours": {"from": 150, "to": 400},
+   "pro": {"en": "A company takes from €12 per m² for a new lawn and from €60 per m² to design a garden.", "fa": "شرکت برای چمن نو از ۱۲ یورو در متر و برای طراحی حیاط از ۶۰ یورو در متر می‌گیرد."},
+   "half": {"en": "Pay for one day with a small digger and its driver. He moves the earth in one day; you would need weeks.", "fa": "پول یک روز بیل مکانیکی کوچک با راننده را بدهید. او خاک را در یک روز جابه‌جا می‌کند؛ شما چند هفته لازم دارید."},
+   "steps": [
+    {"en": "Draw a simple plan: path, terrace, lawn, trees and the way of the rain water.", "fa": "یک نقشه ساده بکشید: مسیر، تراس، چمن، درخت و راه آب باران."},
+    {"en": "Keep the good dark earth in one corner while the house is built.", "fa": "در زمان ساخت خاک تیره خوب را در یک گوشه نگه دارید."},
+    {"en": "Do the heavy work first: earth, path, empty pipes for lamps and workshop.", "fa": "اول کار سنگین: خاک، مسیر، لوله خالی برای چراغ و کارگاه."},
+    {"en": "Make the ground loose and flat, wait two weeks and flatten it again.", "fa": "زمین را نرم و صاف کنید، دو هفته صبر کنید و دوباره صاف کنید."},
+    {"en": "Sow the lawn in April, May or September and keep it wet for three weeks.", "fa": "چمن را در آوریل، مه یا سپتامبر بکارید و سه هفته خیس نگه دارید."},
+    {"en": "Plant hedges in autumn. Young plants cost a small part of the price of large ones.", "fa": "پرچین را در پاییز بکارید. گیاه جوان بخش کوچکی از قیمت گیاه بزرگ را دارد."}
+   ],
+   "tools": {"en": "Spade, rake, wheelbarrow, and a rented roller for one day: about €150 (≈).", "fa": "بیل، شن‌کش، فرغون و یک غلتک کرایه‌ای برای یک روز: حدود ۱۵۰ یورو (≈)."},
+   "watch": {"en": "The ground must fall away from the house (about 2 cm per metre), or the rain runs to your wall.", "fa": "زمین باید از خانه به بیرون شیب داشته باشد (حدود ۲ سانتی‌متر در متر)، وگرنه باران به طرف دیوار می‌رود."},
+   "agree": {"en": "Ask the company to leave the good earth on your land and to make the ground roughly flat.", "fa": "از شرکت بخواهید خاک خوب را روی زمین شما بگذارد و زمین را تقریباً صاف کند."},
+   "sources": [
+    "own1",
+    "work1"
+   ]
+  },
+  {
+   "id": "terrace",
+   "section": "garden",
+   "level": 2,
+   "de": "Terrasse und Wege pflastern",
+   "title": {"en": "Pave the terrace and the path", "fa": "سنگ‌فرش تراس و مسیر"},
+   "why": {"en": "It is not difficult, but it is heavy, and the ground under the stones decides everything. This is a part of the garden saving, so do not count it twice.", "fa": "سخت نیست، ولی سنگین است و زیر سنگ‌ها همه چیز را تعیین می‌کند. این بخشی از صرفه‌جویی حیاط است، پس دو بار حساب نکنید."},
+   "save": {"from": 600, "to": 2300},
+   "hours": {"from": 40, "to": 60},
+   "guess": true,
+   "pro": {"en": "A company takes €60 to €150 per m². For 25 m² this is €1,500 to €3,750.", "fa": "شرکت برای هر متر ۶۰ تا ۱۵۰ یورو می‌گیرد. برای ۲۵ متر می‌شود ۱٬۵۰۰ تا ۳٬۷۵۰ یورو."},
+   "half": {"en": "Let the garden company dig and press the ground. You lay the stones on it.", "fa": "بگذارید شرکت باغبانی زمین را بکند و بکوبد. شما سنگ‌ها را روی آن می‌چینید."},
+   "steps": [
+    {"en": "Mark the area with string and leave a slope of 2 cm per metre away from the house.", "fa": "محل را با ریسمان مشخص کنید و شیب ۲ سانتی‌متر در متر به بیرون از خانه بگذارید."},
+    {"en": "Dig about 30 cm deep for a terrace.", "fa": "برای تراس حدود ۳۰ سانتی‌متر بکنید."},
+    {"en": "Put in about 20 cm of gravel in two layers and press each layer with a rented machine.", "fa": "حدود ۲۰ سانتی‌متر شن درشت در دو لایه بریزید و هر لایه را با دستگاه کرایه‌ای بکوبید."},
+    {"en": "Set the edge stones in concrete, or the stones move after some winters.", "fa": "سنگ‌های لبه را در بتن بگذارید، وگرنه سنگ‌ها بعد از چند زمستان جابه‌جا می‌شوند."},
+    {"en": "Pull 4 cm of fine stones flat with a long board and do not walk on it.", "fa": "۴ سانتی‌متر شن ریز را با تخته بلند صاف کنید و روی آن راه نروید."},
+    {"en": "Lay the stones with small gaps, fill the gaps with sand and press the surface.", "fa": "سنگ‌ها را با فاصله کوچک بچینید، فاصله‌ها را با ماسه پر کنید و سطح را بکوبید."}
+   ],
+   "tools": {"en": "Plate machine (Rüttelplatte) for one or two days, string, level, rubber hammer, stone cutter: about €150 to rent (≈).", "fa": "دستگاه کوبنده (Rüttelplatte) برای یک یا دو روز، ریسمان، تراز، چکش لاستیکی، سنگ‌بر: حدود ۱۵۰ یورو کرایه (≈)."},
+   "watch": {"en": "Never put the terrace higher than the sealing of the house wall. Leave about 15 cm, or a drain in front of the door.", "fa": "تراس را هیچ‌وقت بالاتر از عایق دیوار خانه نسازید. حدود ۱۵ سانتی‌متر فاصله یا یک کانال آب جلوی در بگذارید."},
+   "sources": [
+    "work6"
+   ]
+  },
+  {
+   "id": "kitchen",
+   "section": "kitchen",
+   "level": 2,
+   "de": "Küchenmontage",
+   "title": {"en": "Put the kitchen together", "fa": "سرهم کردن آشپزخانه"},
+   "why": {"en": "The cupboards are like large IKEA furniture. The real saving in a kitchen comes from comparing two offers, not from the screws.", "fa": "کابینت‌ها مثل مبلمان بزرگ IKEA هستند. صرفه‌جویی واقعی آشپزخانه از مقایسه دو پیشنهاد می‌آید، نه از پیچ‌ها."},
+   "save": {"from": 600, "to": 1200},
+   "hours": {"from": 16, "to": 30},
+   "guess": true,
+   "pro": {"en": "Fitting costs from €600, and from €1,200 with water and power.", "fa": "نصب از ۶۰۰ یورو و با آب و برق از ۱٬۲۰۰ یورو."},
+   "half": {"en": "You put the cupboards together and hang them. A fitter cuts the worktop and connects water, and an electrician connects the stove. This is the best way for a beginner.", "fa": "کابینت‌ها را شما سرهم و آویزان می‌کنید. نصاب صفحه را می‌برد و آب را وصل می‌کند و برق‌کار اجاق را. این بهترین راه برای تازه‌کار است."},
+   "steps": [
+    {"en": "Order after the walls are plastered, and measure the room at three heights.", "fa": "بعد از گچ‌کاری دیوار سفارش بدهید و اتاق را در سه ارتفاع اندازه بگیرید."},
+    {"en": "Give the plan for water, waste water and sockets to your builder early.", "fa": "نقشه آب، فاضلاب و پریز را زود به سازنده بدهید."},
+    {"en": "Paint and lay the floor before the kitchen comes.", "fa": "قبل از رسیدن آشپزخانه رنگ و کف را تمام کنید."},
+    {"en": "Put the lower cupboards together, begin in the corner and make them level with their feet.", "fa": "کابینت‌های پایین را سرهم کنید، از گوشه شروع کنید و با پایه‌ها تراز کنید."},
+    {"en": "Hang the upper cupboards on a rail. Look for power lines in the wall first.", "fa": "کابینت‌های بالا را روی ریل آویزان کنید. اول دنبال سیم برق در دیوار بگردید."},
+    {"en": "Close the edge of the worktop at the sink with silicone, so that no water gets into the wood.", "fa": "لبه صفحه کنار سینک را با سیلیکون ببندید تا آب داخل چوب نرود."}
+   ],
+   "tools": {"en": "Cordless screwdriver, level, line finder, saw: about €150 (≈), and a second person.", "fa": "پیچ‌گوشتی شارژی، تراز، سیم‌یاب، اره: حدود ۱۵۰ یورو (≈) و یک نفر دوم."},
+   "watch": {"en": "The stove has 400 V. Only an electrician may connect it.", "fa": "اجاق ۴۰۰ ولت دارد. فقط برق‌کار اجازه دارد آن را وصل کند."},
+   "agree": {"en": "Let the kitchen shop write the price without fitting on the offer.", "fa": "بگذارید فروشگاه قیمت بدون نصب را هم در پیشنهاد بنویسد."},
+   "sources": [
+    "work1"
+   ]
+  },
+  {
+   "id": "tiles",
+   "section": "trades",
+   "level": 2,
+   "de": "Fliesen in Nebenräumen",
+   "title": {"en": "Lay tiles in small rooms", "fa": "کاشی اتاق‌های کوچک"},
+   "why": {"en": "Good for the storage room, the technical room or the guest toilet. Do not begin with the large bath, because a crooked line stays visible for twenty years.", "fa": "برای انبار، اتاق تأسیسات یا توالت مهمان خوب است. با حمام بزرگ شروع نکنید، چون خط کج بیست سال دیده می‌شود."},
+   "save": {"from": 2000, "to": 6000},
+   "hours": {"from": 80, "to": 160},
+   "pro": {"en": "A tiler takes about €45 to €85 per m² of wall, or €50 to €75 per hour.", "fa": "کاشی‌کار حدود ۴۵ تا ۸۵ یورو برای هر متر دیوار می‌گیرد، یا ۵۰ تا ۷۵ یورو در ساعت."},
+   "half": {"en": "The tiler does the bath and the sealing. You do the technical room, and you carry the tiles and clean.", "fa": "کاشی‌کار حمام و عایق رطوبت را انجام می‌دهد. شما اتاق تأسیسات را می‌گیرید و کاشی‌ها را حمل و تمیز می‌کنید."},
+   "steps": [
+    {"en": "Practise on 2 m² in the technical room.", "fa": "روی ۲ متر در اتاق تأسیسات تمرین کنید."},
+    {"en": "Clean and prime the ground.", "fa": "زیر کار را تمیز کنید و آستر بزنید."},
+    {"en": "Lay one row dry, without glue, and plan the cuts so that no thin pieces stay at the door.", "fa": "یک ردیف را بدون چسب بچینید و برش‌ها را طوری برنامه‌ریزی کنید که کنار در تکه باریک نماند."},
+    {"en": "Use flexible glue (Flexkleber C2) and spread it with a toothed tool.", "fa": "از چسب انعطاف‌پذیر (Flexkleber C2) استفاده کنید و با ماله دندانه‌دار پهن کنید."},
+    {"en": "Put small crosses between the tiles, check every row with the level.", "fa": "بین کاشی‌ها صلیب کوچک بگذارید و هر ردیف را با تراز بررسی کنید."},
+    {"en": "After one day fill the gaps, and use silicone in the corners.", "fa": "بعد از یک روز بندکشی کنید و در گوشه‌ها سیلیکون بزنید."}
+   ],
+   "tools": {"en": "Tile cutter, toothed tool, mixing tool, level: rent the cutter, about €100 in total (≈).", "fa": "کاشی‌بر، ماله دندانه‌دار، همزن، تراز: کاشی‌بر را کرایه کنید، روی هم حدود ۱۰۰ یورو (≈)."},
+   "watch": {"en": "In the shower the sealing under the tiles is more important than the tiles. Leave the shower to a professional.", "fa": "در دوش، عایق زیر کاشی مهم‌تر از خود کاشی است. دوش را به حرفه‌ای بسپارید."},
+   "agree": {"en": "The builder should give you the price without tiles in these rooms.", "fa": "سازنده باید قیمت بدون کاشی این اتاق‌ها را به شما بدهد."},
+   "sources": [
+    "own1",
+    "work3"
+   ]
+  },
+  {
+   "id": "drywall",
+   "section": "trades",
+   "level": 2,
+   "de": "Trockenbau und Dachausbau",
+   "title": {"en": "Finish the attic with dry walls", "fa": "تمام کردن زیرشیروانی با دیوار گچی"},
+   "why": {"en": "Leave the attic empty at first and finish it after two or three years. The work is clean and quiet, and mistakes can mostly be repaired.", "fa": "زیرشیروانی را اول خالی بگذارید و بعد از دو سه سال تمام کنید. کار تمیز و آرام است و بیشتر اشتباه‌ها قابل تعمیر است."},
+   "save": {"from": 5000, "to": 12000},
+   "hours": {"from": 120, "to": 250},
+   "pro": {"en": "A company takes €55 to €95 per m² of dry wall.", "fa": "شرکت برای هر متر دیوار گچی ۵۵ تا ۹۵ یورو می‌گیرد."},
+   "half": {"en": "Let the company do the insulation and the airtight layer before you move in. You do the boards later.", "fa": "بگذارید شرکت عایق و لایه هوابند را قبل از ورود انجام دهد. تخته‌ها را شما بعداً می‌زنید."},
+   "steps": [
+    {"en": "Ask your builder if the attic may be a living room: height, stairs, second way out.", "fa": "از سازنده بپرسید زیرشیروانی می‌تواند اتاق زندگی باشد یا نه: ارتفاع، پله، راه خروج دوم."},
+    {"en": "Build the frame from metal or wood, with the distance that the maker of the boards says.", "fa": "اسکلت فلزی یا چوبی را با فاصله‌ای بسازید که سازنده تخته می‌گوید."},
+    {"en": "Put power lines and empty pipes into the wall before you close it.", "fa": "قبل از بستن دیوار سیم برق و لوله خالی را داخل آن بگذارید."},
+    {"en": "Fill the wall with insulation, wear a mask and gloves.", "fa": "داخل دیوار عایق بگذارید و ماسک و دستکش بپوشید."},
+    {"en": "Screw the boards on, one screw every 25 cm, and never let four corners meet.", "fa": "تخته‌ها را پیچ کنید، هر ۲۵ سانتی‌متر یک پیچ، و هیچ‌وقت چهار گوشه به هم نرسد."},
+    {"en": "Fill the gaps with tape and filler in two or three thin layers and rub them smooth.", "fa": "درزها را با نوار و بتونه در دو یا سه لایه نازک پر کنید و صاف بسابید."}
+   ],
+   "tools": {"en": "Cordless screwdriver, cutter, level, board lift (rent it): about €150 (≈).", "fa": "پیچ‌گوشتی شارژی، کاتر، تراز، بالابر تخته (کرایه): حدود ۱۵۰ یورو (≈)."},
+   "watch": {"en": "A hole in the airtight foil makes the roof wet inside, and you see it only after years. Let an expert check it before you close the wall.", "fa": "سوراخ در نایلون هوابند داخل سقف را خیس می‌کند و بعد از سال‌ها می‌بینید. قبل از بستن دیوار بگذارید کارشناس بررسی کند."},
+   "agree": {"en": "Order the attic “prepared”: heating, power and water end there with a cap.", "fa": "زیرشیروانی را «آماده» سفارش بدهید: گرمایش، برق و آب تا آنجا بیاید و با درپوش تمام شود."},
+   "sources": [
+    "own1",
+    "work2"
+   ]
+  },
+  {
+   "id": "helper",
+   "section": "solid",
+   "level": 1,
+   "de": "Hilfsarbeiten auf der Baustelle",
+   "title": {"en": "Help on the building site", "fa": "کمک در ساختمان"},
+   "why": {"en": "Carry, sweep, take the rubbish away, make slots for cables. It needs no knowledge, only time. It pays the least for each hour.", "fa": "حمل کردن، جارو زدن، بردن زباله، کندن شیار برای سیم. دانش نمی‌خواهد، فقط وقت. برای هر ساعت کمترین پول را می‌آورد."},
+   "save": {"from": 2000, "to": 5000},
+   "hours": {"from": 100, "to": 200},
+   "half": {"en": "Ask the electrician what he charges less if you make the slots and put in the empty pipes that he has marked.", "fa": "از برق‌کار بپرسید اگر شیارها را شما بکنید و لوله‌های خالی را جایی که علامت زده بگذارید چقدر کمتر می‌گیرد."},
+   "steps": [
+    {"en": "Ask each craftsman for a list of simple jobs and the discount for them. Do it before he writes the offer.", "fa": "از هر استادکار فهرست کارهای ساده و تخفیف آن‌ها را بخواهید. قبل از نوشتن پیشنهاد این کار را بکنید."},
+    {"en": "Register friends who help at BG BAU, within one week after the start.", "fa": "دوستانی را که کمک می‌کنند تا یک هفته بعد از شروع در BG BAU ثبت کنید."},
+    {"en": "Buy safety shoes, a helmet and gloves for everybody.", "fa": "برای همه کفش ایمنی، کلاه و دستکش بخرید."},
+    {"en": "Clean the site every Friday. A clean site has fewer accidents and faster craftsmen.", "fa": "هر جمعه ساختمان را تمیز کنید. ساختمان تمیز حادثه کمتر و استادکار سریع‌تر دارد."},
+    {"en": "Take photos of all pipes and cables before the walls are closed.", "fa": "قبل از بسته شدن دیوار از همه لوله‌ها و سیم‌ها عکس بگیرید."}
+   ],
+   "tools": {"en": "Shoes, helmet, gloves, broom, wheelbarrow, bags: about €150 (≈).", "fa": "کفش، کلاه، دستکش، جارو، فرغون، کیسه: حدود ۱۵۰ یورو (≈)."},
+   "watch": {"en": "Never work next to a machine or on the roof. One fall costs more than all savings.", "fa": "هیچ‌وقت کنار دستگاه یا روی سقف کار نکنید. یک سقوط از همه صرفه‌جویی گران‌تر است."},
+   "agree": {"en": "Write down the hours or the discount for each job, or nobody remembers it on the bill.", "fa": "ساعت‌ها یا تخفیف هر کار را بنویسید، وگرنه کسی در فاکتور یادش نیست."},
+   "sources": [
+    "own1"
+   ]
+  },
+  {
+   "id": "clean",
+   "section": "trades",
+   "level": 1,
+   "de": "Endreinigung",
+   "title": {"en": "Clean the finished house", "fa": "نظافت پایانی خانه"},
+   "why": {"en": "Two weekends with friends. It is simple, but there is a lot of dust.", "fa": "دو آخر هفته با دوستان. ساده است، ولی گردوغبار زیاد است."},
+   "save": {"from": 800, "to": 1500},
+   "hours": {"from": 20, "to": 40},
+   "half": {"en": "Let a company clean only the high windows.", "fa": "فقط پنجره‌های بلند را به شرکت بسپارید."},
+   "steps": [
+    {"en": "Do the acceptance (Abnahme) first, so that nobody can say you made the scratches.", "fa": "اول تحویل (Abnahme) را انجام دهید تا کسی نگوید خط و خش‌ها کار شماست."},
+    {"en": "Work from the top to the bottom, first dry with a strong vacuum cleaner.", "fa": "از بالا به پایین کار کنید، اول خشک با جاروی قوی."},
+    {"en": "Wash the windows with a lot of water. Dry dust scratches the glass.", "fa": "پنجره‌ها را با آب زیاد بشویید. گرد خشک شیشه را خط می‌اندازد."},
+    {"en": "Take the grey film from the tiles with a special cleaner (Zementschleierentferner).", "fa": "لایه خاکستری روی کاشی را با پاک‌کننده مخصوص (Zementschleierentferner) بردارید."},
+    {"en": "Change the filter of the ventilation at the end.", "fa": "در پایان فیلتر تهویه را عوض کنید."}
+   ],
+   "tools": {"en": "Rented building vacuum cleaner, buckets, cloths, window cleaner: about €60 (≈).", "fa": "جاروی صنعتی کرایه‌ای، سطل، دستمال، شیشه‌شور: حدود ۶۰ یورو (≈)."},
+   "watch": {"en": "Do not use strong acid on natural stone or metal.", "fa": "روی سنگ طبیعی یا فلز اسید قوی نزنید."},
+   "sources": [
+    "own1"
+   ]
+  },
+  {
+   "id": "carport",
+   "section": "garden",
+   "level": 2,
+   "de": "Carport oder Gartenhaus als Bausatz",
+   "title": {"en": "Build a carport or a garden house from a kit", "fa": "ساختن سایبان ماشین یا کلبه از بسته آماده"},
+   "why": {"en": "The kit comes with a plan and all screws. With three people it stands in one or two weekends.", "fa": "بسته با نقشه و همه پیچ‌ها می‌آید. با سه نفر در یک یا دو آخر هفته ایستاده است."},
+   "hours": {"from": 30, "to": 50},
+   "guess": true,
+   "pro": {"en": "A simple carport costs about €4,000 to €10,000 with a company.", "fa": "سایبان ساده با شرکت حدود ۴٬۰۰۰ تا ۱۰٬۰۰۰ یورو است."},
+   "half": {"en": "Let the garden company make the concrete feet when its machine is there anyway.", "fa": "بگذارید شرکت باغبانی پایه‌های بتنی را وقتی دستگاهش آنجاست بسازد."},
+   "steps": [
+    {"en": "Check if you need a permit. In Hamburg a carport up to 50 m² is normally free.", "fa": "ببینید پروانه لازم است یا نه. در هامبورگ سایبان تا ۵۰ متر معمولاً آزاد است."},
+    {"en": "Dig holes of 80 cm for the feet, because the ground freezes in winter.", "fa": "برای پایه‌ها ۸۰ سانتی‌متر بکنید، چون زمین در زمستان یخ می‌زند."},
+    {"en": "Set the metal holders into the concrete and wait one week.", "fa": "نگهدارنده‌های فلزی را در بتن بگذارید و یک هفته صبر کنید."},
+    {"en": "Put up the posts, then the beams, then the roof. Always check the corners.", "fa": "ستون‌ها، بعد تیرها و بعد سقف را بگذارید. همیشه گوشه‌ها را بررسی کنید."},
+    {"en": "Paint the wood before you build it, because later you do not reach every side.", "fa": "چوب را قبل از ساختن رنگ کنید، چون بعداً به همه طرف‌ها نمی‌رسید."}
+   ],
+   "tools": {"en": "Cordless screwdriver, saw, level, two ladders: about €150 (≈).", "fa": "پیچ‌گوشتی شارژی، اره، تراز، دو نردبان: حدود ۱۵۰ یورو (≈)."},
+   "watch": {"en": "Ask for the paper about statics for snow and wind in your region.", "fa": "کاغذ محاسبه سازه برای برف و باد منطقه خودتان را بخواهید."}
+  },
+  {
+   "id": "electric",
+   "section": "trades",
+   "level": 3,
+   "de": "Elektroinstallation",
+   "title": {"en": "Electricity", "fa": "برق"},
+   "why": {"en": "Only a registered electrician may connect it to the grid. A mistake can kill, and the insurance does not pay after a fire.", "fa": "فقط برق‌کار ثبت‌شده اجازه دارد آن را به شبکه وصل کند. یک اشتباه می‌تواند بکشد و بیمه بعد از آتش‌سوزی پول نمی‌دهد."},
+   "half": {"en": "Order empty pipes and fewer smart devices. After agreement with the electrician you can make the slots, put in empty pipes and pull the network cables.", "fa": "لوله خالی و دستگاه هوشمند کمتر سفارش بدهید. با توافق برق‌کار می‌توانید شیارها را بکنید، لوله خالی بگذارید و کابل شبکه را بکشید."},
+   "sources": [
+    "own1"
+   ]
+  },
+  {
+   "id": "heating",
+   "section": "energy",
+   "level": 3,
+   "de": "Heizung und Sanitär",
+   "title": {"en": "Heating and water pipes", "fa": "گرمایش و لوله آب"},
+   "why": {"en": "Water in the wall destroys more than you can save, and the company gives a guarantee only for its own work.", "fa": "آب داخل دیوار بیشتر از صرفه‌جویی شما خراب می‌کند و شرکت فقط کار خودش را ضمانت می‌کند."},
+   "half": {"en": "Plan bath, kitchen and technical room next to each other. Buy the taps and the washbasin yourself, and ask first if the plumber will fit them.", "fa": "حمام، آشپزخانه و اتاق تأسیسات را کنار هم طراحی کنید. شیر و روشویی را خودتان بخرید و اول بپرسید لوله‌کش نصبشان می‌کند یا نه."},
+   "sources": [
+    "own1"
+   ]
+  },
+  {
+   "id": "sealing",
+   "section": "solid",
+   "level": 3,
+   "de": "Abdichtung",
+   "title": {"en": "Sealing against water", "fa": "عایق رطوبت"},
+   "why": {"en": "This is under the base plate, in the shower and at the terrace door. You see a mistake only when the wall is already wet.", "fa": "این زیر صفحه فونداسیون، در دوش و کنار در تراس است. اشتباه را وقتی می‌بینید که دیوار خیس شده است."},
+   "half": {"en": "Do not save here. Build no basement, then you need much less of it.", "fa": "اینجا صرفه‌جویی نکنید. زیرزمین نسازید، آن وقت خیلی کمتر لازم دارید."},
+   "sources": [
+    "own1"
+   ]
+  },
+  {
+   "id": "airtight",
+   "section": "solid",
+   "level": 3,
+   "de": "Dämmung und Luftdichtheit der Hülle",
+   "title": {"en": "Airtight layer and insulation of the outside", "fa": "لایه هوابند و عایق بیرون خانه"},
+   "why": {"en": "Small holes bring water into the roof. The KfW loan also depends on this work.", "fa": "سوراخ‌های کوچک آب را به سقف می‌آورند. وام KfW هم به این کار بستگی دارد."},
+   "half": {"en": "Ask for the air test (Blower-Door-Test) before the walls are closed, then a repair costs only tape.", "fa": "آزمایش هوا (Blower-Door-Test) را قبل از بستن دیوار بخواهید، آن وقت تعمیر فقط یک نوار چسب هزینه دارد."},
+   "sources": [
+    "own1"
+   ]
+  },
+  {
+   "id": "roof",
+   "section": "solid",
+   "level": 3,
+   "de": "Dach",
+   "title": {"en": "Roof", "fa": "سقف"},
+   "why": {"en": "Falls from the roof are one of the worst accidents on a building site, and a leaking roof damages the whole house.", "fa": "سقوط از سقف یکی از بدترین حادثه‌های ساختمان است و سقفی که چکه کند به کل خانه آسیب می‌زند."},
+   "half": {"en": "Choose a simple roof with two sides and no dormer. This saves more than your own work ever could.", "fa": "سقف ساده دوطرفه بدون دورمر انتخاب کنید. این بیشتر از هر کار شخصی صرفه‌جویی می‌کند."},
+   "sources": [
+    "own1"
+   ]
+  },
+  {
+   "id": "shell",
+   "section": "solid",
+   "level": 3,
+   "de": "Rohbau und Statik",
+   "title": {"en": "Walls, ceilings and everything that carries", "fa": "دیوار، سقف بتنی و هر چه بار می‌برد"},
+   "why": {"en": "If a wall that carries is wrong, the house is not safe. The only exception is a kit house, where a company shows you every step.", "fa": "اگر دیوار باربر اشتباه باشد خانه امن نیست. تنها استثنا خانه بسته‌ای است که شرکت هر قدم را نشان می‌دهد."},
+   "half": {"en": "Build smaller and simpler: each m² less saves about €2,700.", "fa": "کوچک‌تر و ساده‌تر بسازید: هر متر کمتر حدود ۲٬۷۰۰ یورو صرفه‌جویی است."},
+   "sources": [
+    "own1"
+   ]
+  },
+  {
+   "id": "windows",
+   "section": "solid",
+   "level": 3,
+   "de": "Fenster und Haustür",
+   "title": {"en": "Windows and front door", "fa": "پنجره و در ورودی"},
+   "why": {"en": "The gap between window and wall must be tight against rain and wind. The guarantee of the maker counts only if a professional puts them in.", "fa": "فاصله پنجره و دیوار باید در برابر باران و باد بسته باشد. ضمانت سازنده فقط وقتی معتبر است که حرفه‌ای نصبش کند."},
+   "half": {"en": "Use two or three sizes for all windows, and in each room only one part that opens.", "fa": "برای همه پنجره‌ها دو یا سه اندازه بگیرید و در هر اتاق فقط یک بخش بازشو."},
+   "sources": [
+    "own1"
+   ]
+  }
+ ]
+}

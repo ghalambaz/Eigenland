@@ -1,0 +1,2501 @@
+{
+ "checked": "2026-12-30",
+ "sources": [
+  {
+   "id": "fm26",
+   "name": "FOCUS MONEY / ServiceValue 38/2026",
+   "date": "2026-09",
+   "url": "https://servicevalue.de/app/uploads/2026/09/20260911_FOMO_Nr.38_Fertighaeuser.pdf",
+   "about": {"en": "2,405 customers judged 35 prefab companies. Paid by the magazine, not by the companies.", "fa": "۲٬۴۰۵ مشتری درباره ۳۵ شرکت خانه پیش‌ساخته نظر داده‌اند. سفارش مجله بوده است، نه شرکت‌ها."}
+  },
+  {
+   "id": "disq26",
+   "name": "DISQ / ntv 2026",
+   "date": "2026-11",
+   "url": "https://disq.de/die-besten-fertighausanbieter-im-service-2026.html",
+   "about": {"en": "Test customers checked the advice, phone, email and website of 13 companies. It says nothing about the quality of the house.", "fa": "مشتری‌های آزمایشی مشاوره، تلفن، ایمیل و سایت ۱۳ شرکت را امتحان کرده‌اند. درباره کیفیت خود خانه چیزی نمی‌گوید."}
+  },
+  {
+   "id": "fh26",
+   "name": "fertighaus.de",
+   "date": "2026-09",
+   "url": "https://www.fertighaus.de/beste-fertighausanbieter/",
+   "about": {"en": "Average of the reviews on a portal for house companies. The portal does not show how many reviews there are.", "fa": "میانگین نظرها در یک پورتال شرکت‌های خانه‌سازی. پورتال تعداد نظرها را نشان نمی‌دهد."}
+  },
+  {
+   "id": "fhs26",
+   "name": "fertighaus.de (stone houses)",
+   "date": "2026-09",
+   "url": "https://www.fertighaus.de/massivhaus/anbieter/",
+   "about": {"en": "Average of the reviews on a portal for house companies. The portal does not show how many reviews there are.", "fa": "میانگین نظرها در یک پورتال شرکت‌های خانه‌سازی. پورتال تعداد نظرها را نشان نمی‌دهد."}
+  },
+  {
+   "id": "fm25",
+   "name": "FOCUS MONEY / ServiceValue 31/2025",
+   "date": "2025-07",
+   "url": "https://servicevalue.de/studien-tests/kundenurteil-fairness-von-massivhausanbietern-2025/",
+   "about": {"en": "Customers judged 18 stone house companies.", "fa": "مشتری‌ها درباره ۱۸ شرکت خانه بنایی نظر داده‌اند."}
+  },
+  {
+   "id": "pp26",
+   "name": "ServiceValue price-performance 2026",
+   "date": "2026-09",
+   "url": "https://servicevalue.de/rankings/massivhausanbieter-174/",
+   "about": {"en": "Customers judged if the house is worth its price.", "fa": "مشتری‌ها گفته‌اند آیا خانه به قیمتش می‌ارزد."}
+  },
+  {
+   "id": "price26a",
+   "name": "fertig-haus.net, prices",
+   "date": "2026-04",
+   "url": "https://www.fertig-haus.net/anbieter/vergleich",
+   "about": {"en": "Guide prices per m² of a portal that earns money from the companies.", "fa": "قیمت‌های راهنمای هر متر از پورتالی که از شرکت‌ها پول می‌گیرد."}
+  },
+  {
+   "id": "price26b",
+   "name": "1massivhaus.de, prices",
+   "date": "2026-05",
+   "url": "https://www.1massivhaus.de/ratgeber/beste-fertighaushersteller-2026",
+   "about": {"en": "Guide prices per m², always the lowest price (“from”).", "fa": "قیمت‌های راهنمای هر متر، همیشه کمترین قیمت («از»)."}
+  },
+  {
+   "id": "loan26",
+   "name": "ServiceValue, fairness of loan partners 2026",
+   "date": "2026-10",
+   "url": "https://servicevalue.de/studien-tests/kundenurteil-fairness-von-baufinanzierern-2026/",
+   "about": {"en": "Customers judged 14 banks and 20 loan brokers.", "fa": "مشتری‌ها درباره ۱۴ بانک و ۲۰ واسطه وام نظر داده‌اند."}
+  },
+  {
+   "id": "tp26",
+   "name": "Trustpilot, shown by baufinanzierung123.com",
+   "date": "2026-06",
+   "url": "https://www.baufinanzierung123.com/baufinanzierung-vergleich/",
+   "about": {"en": "Stars from Trustpilot. The page does not show how many reviews there are.", "fa": "ستاره‌های Trustpilot. این صفحه تعداد نظرها را نشان نمی‌دهد."}
+  },
+  {
+   "id": "dtgv25",
+   "name": "DtGV test of loan brokers 2025",
+   "date": "2025-05",
+   "url": "https://www.dtgv.de/tests/baufinanzierungsvermittler-wer-macht-die-besten-angebote/",
+   "about": {"en": "Test customers checked service, advice and offers.", "fa": "مشتری‌های آزمایشی خدمات، مشاوره و پیشنهادها را بررسی کرده‌اند."}
+  },
+  {
+   "id": "kitchen26",
+   "name": "DEUTSCHLAND TEST / ServiceValue 2026",
+   "date": "2026-08",
+   "url": "https://servicevalue.de/studien-tests/deutschland-test-kuechenhandel-2026/",
+   "about": {"en": "Customers judged 39 kitchen shops. 23 of them were better than average.", "fa": "مشتری‌ها درباره ۳۹ فروشگاه آشپزخانه نظر داده‌اند. ۲۳ تا بهتر از میانگین بودند."}
+  },
+  {
+   "id": "shop26",
+   "name": "ServiceValue price-performance 2026 (DIY stores)",
+   "date": "2026-09",
+   "url": "https://servicevalue.de/rankings/baumaerkte-238/",
+   "about": {"en": "Customers judged if the goods are worth their price.", "fa": "مشتری‌ها گفته‌اند آیا جنس‌ها به قیمتشان می‌ارزد."}
+  },
+  {
+   "id": "shop26b",
+   "name": "ServiceValue “Rund ums Haus” 2026",
+   "date": "2026-07",
+   "url": "https://servicevalue.de/rankings/baumaerkte-stationaer-2/",
+   "about": {"en": "Customers judged DIY stores with real shops.", "fa": "مشتری‌ها درباره فروشگاه‌های ابزار نظر داده‌اند."}
+  },
+  {
+   "id": "kunde26",
+   "name": "Kundenmonitor Deutschland 2026",
+   "date": "2026-11",
+   "url": "https://lomazoma.com/baumarktranking-2026-hornbach-schlaegt-globus-obi-und-bauhaus/",
+   "about": {"en": "Customers gave marks from 1 (best) to 5 (worst).", "fa": "مشتری‌ها نمره از ۱ (بهترین) تا ۵ (بدترین) داده‌اند."}
+  },
+  {
+   "id": "heat26",
+   "name": "simplestrom.de, heat pump companies 2026",
+   "date": "2026-11",
+   "url": "https://www.simplestrom.de/ratgeber/waermepumpe/installateure/waermepumpen-anbieter-im-test",
+   "about": {"en": "Score of a comparison portal, made from many online reviews.", "fa": "امتیاز یک پورتال مقایسه که از نظرهای آنلاین زیادی ساخته شده است."}
+  },
+  {
+   "id": "solar26",
+   "name": "Trustpilot, shown by solarliebhaber.de",
+   "date": "2026-09",
+   "url": "https://solarliebhaber.de/anbieter-test",
+   "about": {"en": "Stars from Trustpilot on 24 September 2026.", "fa": "ستاره‌های Trustpilot در ۲۴ سپتامبر ۲۰۲۶."}
+  },
+  {
+   "id": "gtile",
+   "name": "Google reviews, shown by handwerksratgeber.de (tilers)",
+   "date": "2026-12",
+   "url": "https://handwerksratgeber.de/fliesenleger-hamburg/",
+   "about": {"en": "List of tilers in Hamburg with their Google stars.", "fa": "فهرست کاشی‌کارهای هامبورگ با ستاره‌های Google."}
+  },
+  {
+   "id": "gfloor",
+   "name": "Google reviews, shown by handwerksratgeber.de (floors)",
+   "date": "2026-12",
+   "url": "https://handwerksratgeber.de/bodenleger-hamburg/",
+   "about": {"en": "List of floor layers in Hamburg with their Google stars.", "fa": "فهرست کف‌کارهای هامبورگ با ستاره‌های Google."}
+  },
+  {
+   "id": "gwindow",
+   "name": "Google reviews, shown by handwerksratgeber.de (windows)",
+   "date": "2026-12",
+   "url": "https://handwerksratgeber.de/fensterbauer-hamburg/",
+   "about": {"en": "List of window makers in Hamburg with their Google stars.", "fa": "فهرست پنجره‌سازهای هامبورگ با ستاره‌های Google."}
+  },
+  {
+   "id": "gbuild",
+   "name": "Google reviews, shown by handwerksratgeber.de (builders)",
+   "date": "2026-12",
+   "url": "https://handwerksratgeber.de/bauunternehmen-hamburg/",
+   "about": {"en": "List of building companies in Hamburg with their Google stars.", "fa": "فهرست شرکت‌های ساختمانی هامبورگ با ستاره‌های Google."}
+  },
+  {
+   "id": "kde",
+   "name": "KennstDuEinen and Google",
+   "date": "2026-12",
+   "url": "https://kennstdueinen.de/maler-hamburg-profimaler-hamburg-malermeisterbetrieb-d504346.html",
+   "about": {"en": "Reviews on two portals.", "fa": "نظرها در دو پورتال."}
+  },
+  {
+   "id": "pe1",
+   "name": "ProvenExpert",
+   "date": "2026-12",
+   "url": "https://www.provenexpert.com/de-de/die-fliesenleger-hamburg/",
+   "about": {"en": "Reviews that the company collects from its customers.", "fa": "نظرهایی که شرکت از مشتری‌هایش جمع می‌کند."}
+  },
+  {
+   "id": "pe2",
+   "name": "ProvenExpert",
+   "date": "2025-10",
+   "url": "https://www.provenexpert.com/de-de/die-malerprofis-hamburg/",
+   "about": {"en": "Reviews that the company collects from its customers.", "fa": "نظرهایی که شرکت از مشتری‌هایش جمع می‌کند."}
+  },
+  {
+   "id": "tteam",
+   "name": "Trustpilot",
+   "date": "2026-12",
+   "url": "https://de.trustpilot.com/review/www.team-massivhaus.de",
+   "about": {"en": "Reviews of customers.", "fa": "نظر مشتری‌ها."}
+  },
+  {
+   "id": "hbf",
+   "name": "hausbaufirma.com",
+   "date": "2026-04",
+   "url": "https://hausbaufirma.com/hausbaufirmen/viebrockhaus/",
+   "about": {"en": "Reviews of customers.", "fa": "نظر مشتری‌ها."}
+  },
+  {
+   "id": "bung",
+   "name": "bungalow.de",
+   "date": "2026-09",
+   "url": "https://www.bungalow.de/baupartner/eco-systemhaus-gmbh/",
+   "about": {"en": "Reviews of customers.", "fa": "نظر مشتری‌ها."}
+  },
+  {
+   "id": "bsb",
+   "name": "Bauherren-Schutzbund, prices 2026",
+   "date": "2026-10",
+   "url": "https://hausbaujournal.com/hausbau/bauherrenschutzbund/",
+   "about": {"en": "Prices for members.", "fa": "قیمت برای عضوها."}
+  },
+  {
+   "id": "check",
+   "name": "transparent-beraten.de, contract check",
+   "date": "2026-12",
+   "url": "https://www.transparent-beraten.de/ratgeber/bauvertrag-pruefen-lassen/",
+   "about": {"en": "Who checks a building contract, and the prices.", "fa": "چه کسی قرارداد ساخت را بررسی می‌کند و با چه قیمتی."}
+  },
+  {
+   "id": "own1",
+   "name": "magazine fertighausmagazin.de, own work",
+   "date": "2026-07",
+   "url": "https://www.fertighausmagazin.de/kosten/eigenleistung-hausbau",
+   "about": {"en": "Savings and hours for each kind of work.", "fa": "صرفه‌جویی و ساعت برای هر کار."}
+  },
+  {
+   "id": "work1",
+   "name": "werkfinder.com, craftsman prices",
+   "date": "2026-10",
+   "url": "https://werkfinder.com/kosten",
+   "about": {"en": "Prices of craftsmen, VAT included.", "fa": "قیمت استادکارها، همراه مالیات."}
+  },
+  {
+   "id": "work2",
+   "name": "baupreischeck.com, inside work",
+   "date": "2026",
+   "url": "https://baupreischeck.com/kosten/innenausbau",
+   "about": {"en": "Prices of craftsmen for each m².", "fa": "قیمت استادکارها برای هر متر."}
+  },
+  {
+   "id": "work3",
+   "name": "handwerk.cloud, prices per hour",
+   "date": "2026-03",
+   "url": "https://www.handwerk.cloud/de/wissen/allgemein/handwerker-stundenlohn-kosten-2026",
+   "about": {"en": "Prices of craftsmen for each hour and m².", "fa": "قیمت استادکارها برای هر ساعت و هر متر."}
+  },
+  {
+   "id": "work4",
+   "name": "auftragsglueck.de, prices per hour",
+   "date": "2026-02",
+   "url": "https://auftragsglueck.de/ratgeber/handwerkerpreise/",
+   "about": {"en": "Prices of craftsmen for each hour.", "fa": "قیمت استادکارها برای هر ساعت."}
+  },
+  {
+   "id": "work5",
+   "name": "boden-farben.de, floors and walls",
+   "date": "2026-11",
+   "url": "https://boden-farben.de/ratgeber/renovierung-kosten-pro-qm/",
+   "about": {"en": "Material and labour for each m².", "fa": "مصالح و دستمزد برای هر متر."}
+  },
+  {
+   "id": "work6",
+   "name": "werkfinder.com, paving",
+   "date": "2026-10",
+   "url": "https://werkfinder.com/kosten/pflasterarbeiten",
+   "about": {"en": "Paving: material and labour for each m².", "fa": "سنگ‌فرش: مصالح و دستمزد برای هر متر."}
+  }
+ ],
+ "sections": [
+  {
+   "id": "prefab",
+   "builds": true,
+   "title": {"en": "Prefab houses", "fa": "خانه پیش‌ساخته"},
+   "de": "Fertighausanbieter",
+   "about": {"en": "The walls are made in a factory and stand on your land after a few days. You sign one contract for the whole house, usually with a fixed price.", "fa": "دیوارها در کارخانه ساخته می‌شوند و بعد از چند روز روی زمین شما ایستاده‌اند. یک قرارداد برای کل خانه امضا می‌کنید، معمولاً با قیمت ثابت."},
+   "save": {"en": "Send the same letter with the same list to four companies, and ask for a price for one and for two houses. The cheapest number often means that something is missing, so compare point by point.", "fa": "یک نامه یکسان با یک فهرست یکسان به چهار شرکت بفرستید و قیمت یک خانه و دو خانه را بپرسید. کمترین عدد اغلب یعنی چیزی جا مانده است، پس مورد به مورد مقایسه کنید."},
+   "sources": [
+    "price26a",
+    "price26b"
+   ],
+   "lists": []
+  },
+  {
+   "id": "solid",
+   "builds": true,
+   "title": {"en": "Stone houses", "fa": "خانه بنایی"},
+   "de": "Massivhausanbieter",
+   "about": {"en": "The walls are built from stone on your land. This takes longer, but it is good against noise, and many small companies in the north do it.", "fa": "دیوارها روی زمین شما با سنگ و بلوک ساخته می‌شوند. بیشتر طول می‌کشد، ولی در برابر صدا خوب است و شرکت‌های کوچک زیادی در شمال این کار را می‌کنند."},
+   "save": {"en": "Ask the small companies near you too, not only the big names. With kit houses you build the walls yourself with a helper of the company; this saves the most and costs the most time.", "fa": "از شرکت‌های کوچک نزدیک خودتان هم بپرسید، نه فقط از نام‌های بزرگ. در خانه بسته‌ای دیوارها را خودتان با کمک یک راهنمای شرکت می‌سازید؛ این بیشترین صرفه‌جویی را دارد و بیشترین وقت را می‌گیرد."},
+   "sources": [],
+   "lists": []
+  },
+  {
+   "id": "expert",
+   "builds": false,
+   "title": {"en": "Independent checkers", "fa": "کارشناس مستقل"},
+   "de": "Bausachverständige",
+   "about": {"en": "They work only for you. They read the contract before you sign and look at the building before a mistake disappears behind plaster.", "fa": "فقط برای شما کار می‌کنند. قرارداد را قبل از امضا می‌خوانند و ساختمان را نگاه می‌کنند قبل از اینکه ایرادی پشت گچ پنهان شود."},
+   "save": {"en": "Do not save here. But you can share: one visit for two houses next to each other costs less than two visits. Ask for this.", "fa": "اینجا صرفه‌جویی نکنید. ولی می‌توانید شریک شوید: یک بازدید برای دو خانه کنار هم ارزان‌تر از دو بازدید است. این را بپرسید."},
+   "sources": [
+    "bsb",
+    "check"
+   ],
+   "lists": []
+  },
+  {
+   "id": "loan",
+   "builds": false,
+   "title": {"en": "Loans", "fa": "وام"},
+   "de": "Baufinanzierung",
+   "about": {"en": "Loan brokers compare many banks for you and are paid by the bank. A bank offers only its own loans.", "fa": "واسطه‌های وام بانک‌های زیادی را برای شما مقایسه می‌کنند و پولشان را بانک می‌دهد. یک بانک فقط وام خودش را پیشنهاد می‌کند."},
+   "save": {"en": "Ask three partners on the same day: one broker, one regional bank and your own bank. Then show the best offer to the other two. 0.3 points less on €500,000 saves about €13,000 in ten years.", "fa": "در یک روز از سه طرف بپرسید: یک واسطه، یک بانک محلی و بانک خودتان. بعد بهترین پیشنهاد را به دو طرف دیگر نشان دهید. ۰٫۳ واحد کمتر برای ۵۰۰٬۰۰۰ یورو در ده سال حدود ۱۳٬۰۰۰ یورو صرفه‌جویی است."},
+   "sources": [],
+   "lists": []
+  },
+  {
+   "id": "energy",
+   "builds": false,
+   "title": {"en": "Heat pump and solar", "fa": "پمپ حرارتی و خورشیدی"},
+   "de": "Wärmepumpe, Photovoltaik",
+   "about": {"en": "In a new house the building company usually brings the heat pump. For the solar system a separate offer is often better.", "fa": "در خانه نو معمولاً شرکت سازنده پمپ حرارتی را می‌آورد. برای سیستم خورشیدی پیشنهاد جدا اغلب بهتر است."},
+   "save": {"en": "Ask your builder for the price of the house without solar, and buy the solar system separately with 0% VAT. Compare the price per kWp: €1,000 to €1,800 is usual. Also ask one small electrician near you.", "fa": "از سازنده قیمت خانه بدون خورشیدی را بپرسید و سیستم خورشیدی را جدا با ۰ درصد مالیات ارزش افزوده بخرید. قیمت هر kWp را مقایسه کنید: ۱٬۰۰۰ تا ۱٬۸۰۰ یورو معمول است. از یک برق‌کار کوچک نزدیک خودتان هم بپرسید."},
+   "sources": [
+    "solar26"
+   ],
+   "lists": []
+  },
+  {
+   "id": "trades",
+   "builds": false,
+   "title": {"en": "Paint, floors, tiles", "fa": "رنگ، کف، کاشی"},
+   "de": "Maler, Bodenleger, Fliesenleger",
+   "about": {"en": "These craftsmen come at the end, when the house is dry. You can take this work out of the house contract and order it yourself.", "fa": "این استادکارها آخر کار می‌آیند، وقتی خانه خشک است. می‌توانید این کار را از قرارداد خانه بیرون بیاورید و خودتان سفارش بدهید."},
+   "save": {"en": "This is the best place for your own work. Or do it half-half: you buy the material, cover everything and clean up, and the craftsman does only the difficult part. If he works after you moved in, you get 20% of the labour back from the tax.", "fa": "اینجا بهترین جا برای کار خودتان است. یا نصف‌نصف کار کنید: شما مصالح را می‌خرید، همه چیز را می‌پوشانید و تمیز می‌کنید و استادکار فقط بخش سخت را انجام می‌دهد. اگر بعد از ورود شما کار کند، ۲۰ درصد دستمزد را از مالیات پس می‌گیرید."},
+   "sources": [
+    "work2",
+    "work3"
+   ],
+   "lists": [
+    {
+     "title": {"en": "66 painters in Hamburg, sorted by stars", "fa": "۶۶ نقاش در هامبورگ به ترتیب ستاره"},
+     "url": "https://handwerksratgeber.de/maler-hamburg/"
+    },
+    {
+     "title": {"en": "69 floor layers in Hamburg", "fa": "۶۹ کف‌کار در هامبورگ"},
+     "url": "https://handwerksratgeber.de/bodenleger-hamburg/"
+    },
+    {
+     "title": {"en": "56 tilers in Hamburg", "fa": "۵۶ کاشی‌کار در هامبورگ"},
+     "url": "https://handwerksratgeber.de/fliesenleger-hamburg/"
+    },
+    {
+     "title": {"en": "Electricians in Hamburg", "fa": "برق‌کارهای هامبورگ"},
+     "url": "https://handwerksratgeber.de/elektriker-hamburg/"
+    },
+    {
+     "title": {"en": "Roofers in Hamburg", "fa": "سقف‌کارهای هامبورگ"},
+     "url": "https://handwerksratgeber.de/dachdecker-hamburg/"
+    },
+    {
+     "title": {"en": "Window makers in Hamburg", "fa": "پنجره‌سازهای هامبورگ"},
+     "url": "https://handwerksratgeber.de/fensterbauer-hamburg/"
+    },
+    {
+     "title": {"en": "Building companies in Hamburg", "fa": "شرکت‌های ساختمانی هامبورگ"},
+     "url": "https://handwerksratgeber.de/bauunternehmen-hamburg/"
+    }
+   ]
+  },
+  {
+   "id": "garden",
+   "builds": false,
+   "title": {"en": "Garden and paving", "fa": "حیاط و سنگ‌فرش"},
+   "de": "Garten- und Landschaftsbau",
+   "about": {"en": "Path, terrace, fence, earth and plants. House companies nearly never include them.", "fa": "مسیر، تراس، حصار، خاک و گیاه. شرکت‌های خانه‌سازی تقریباً هیچ‌وقت این‌ها را در قیمت ندارند."},
+   "save": {"en": "Only the path to the door must be ready on the first day. Let a company do the heavy part with its machine, and do the lawn, the plants and the fence yourself in the next summers.", "fa": "فقط مسیر تا در باید روز اول آماده باشد. بگذارید شرکت بخش سنگین را با دستگاهش انجام دهد و چمن، گیاه و حصار را در تابستان‌های بعد خودتان بسازید."},
+   "sources": [
+    "work6",
+    "work1"
+   ],
+   "lists": [
+    {
+     "title": {"en": "31 garden companies in Hamburg, sorted by stars", "fa": "۳۱ شرکت باغبانی در هامبورگ به ترتیب ستاره"},
+     "url": "https://handwerksratgeber.de/gartenbau-hamburg/"
+    }
+   ]
+  },
+  {
+   "id": "kitchen",
+   "builds": false,
+   "title": {"en": "Kitchens", "fa": "آشپزخانه"},
+   "de": "Küchenhändler",
+   "about": {"en": "The kitchen is nearly never in the price of the house. Order it about three months before you move in, because the water and power connections must fit the plan.", "fa": "آشپزخانه تقریباً هیچ‌وقت در قیمت خانه نیست. حدود سه ماه قبل از ورود سفارش بدهید، چون انشعاب آب و برق باید به نقشه بخورد."},
+   "save": {"en": "Let two shops plan the same kitchen and compare the devices by their exact model number, not the total price. Models from the show room are much cheaper. If you put the cupboards together yourself, let only the water and the stove be connected by a professional.", "fa": "بگذارید دو فروشگاه یک آشپزخانه یکسان را طراحی کنند و دستگاه‌ها را با شماره دقیق مدل مقایسه کنید، نه قیمت کل. مدل‌های نمایشگاه خیلی ارزان‌ترند. اگر کابینت‌ها را خودتان سرهم می‌کنید، فقط آب و اجاق را به حرفه‌ای بسپارید."},
+   "sources": [
+    "work1"
+   ],
+   "lists": []
+  },
+  {
+   "id": "shop",
+   "builds": false,
+   "title": {"en": "DIY stores", "fa": "فروشگاه ابزار و مصالح"},
+   "de": "Baumärkte",
+   "about": {"en": "Here you buy or rent what you need for your own work: paint, floors, tools and machines.", "fa": "اینجا چیزهایی را که برای کار خودتان لازم دارید می‌خرید یا کرایه می‌کنید: رنگ، کف، ابزار و دستگاه."},
+   "save": {"en": "Rent big machines for one day and do not buy them. Ask for a customer card before the first big purchase. For paint and floors also ask a wholesaler that your craftsman knows.", "fa": "دستگاه بزرگ را یک روز کرایه کنید و نخرید. قبل از اولین خرید بزرگ کارت مشتری بخواهید. برای رنگ و کف از عمده‌فروشی که استادکارتان می‌شناسد هم بپرسید."},
+   "sources": [],
+   "lists": []
+  },
+  {
+   "id": "portal",
+   "builds": false,
+   "title": {"en": "Find craftsmen", "fa": "پیدا کردن استادکار"},
+   "de": "Handwerkerportale",
+   "about": {"en": "You describe the job once, and several craftsmen answer with a price. For you this is free.", "fa": "کار را یک بار توضیح می‌دهید و چند استادکار با قیمت جواب می‌دهند. برای شما رایگان است."},
+   "save": {"en": "Always ask for a written offer and a bill. Working without a bill is illegal in Germany: you lose the warranty and the tax bonus, and both sides can get a fine.", "fa": "همیشه پیشنهاد کتبی و فاکتور بخواهید. کار بدون فاکتور در آلمان غیرقانونی است: ضمانت و پاداش مالیاتی را از دست می‌دهید و هر دو طرف می‌توانند جریمه شوند."},
+   "sources": [],
+   "lists": []
+  },
+  {
+   "id": "office",
+   "builds": false,
+   "title": {"en": "Official lists", "fa": "فهرست‌های رسمی"},
+   "de": "Kammern, Verbraucherzentrale",
+   "about": {"en": "These are not companies. They are official places where you find architects, energy experts, notaries and master craftsmen, or get neutral advice.", "fa": "این‌ها شرکت نیستند. جاهای رسمی هستند که معمار، کارشناس انرژی، سردفتر و استادکار پیدا می‌کنید یا مشاوره بی‌طرف می‌گیرید."},
+   "save": {"en": "The lists are free. For KfW money you must take the energy expert from the official list.", "fa": "فهرست‌ها رایگان هستند. برای پول KfW باید کارشناس انرژی را از فهرست رسمی بگیرید."},
+   "sources": [],
+   "lists": []
+  }
+ ],
+ "companies": [
+  {
+   "id": "scanhaus-marlow",
+   "section": "prefab",
+   "name": "ScanHaus Marlow",
+   "place": "Marlow, Mecklenburg-Vorpommern",
+   "area": "hamburg",
+   "link": "https://www.scanhaus.de",
+   "price": {
+    "from": 2000,
+    "to": 2400,
+    "source": "price26a"
+   },
+   "reviews": [
+    {"source": "fm26", "mark": "very good"},
+    {"source": "disq26", "points": 80.8}
+   ],
+   "pros": [
+    {"en": "Best personal advice of all 13 companies in the DISQ test, and it showed the costs clearly.", "fa": "بهترین مشاوره حضوری بین ۱۳ شرکت در آزمون DISQ، و هزینه‌ها را روشن نشان داد."},
+    {"en": "Customers call it “very good” in all points, also for the price.", "fa": "مشتری‌ها در همه موردها به آن «خیلی خوب» داده‌اند، حتی برای قیمت."},
+    {"en": "It comes from the north and is one of the cheaper ones.", "fa": "از شمال می‌آید و یکی از ارزان‌ترهاست."}
+   ],
+   "cons": [
+    {"en": "Its website was only on place 7 of 13.", "fa": "سایتش فقط رتبه ۷ از ۱۳ بود."},
+    {"en": "The better versions cost up to €3,600 per m².", "fa": "نسخه‌های بهتر تا ۳٬۶۰۰ یورو در متر می‌رسد."}
+   ]
+  },
+  {
+   "id": "fingerhaus",
+   "section": "prefab",
+   "name": "FingerHaus",
+   "place": "Frankenberg, Hessen",
+   "area": "germany",
+   "link": "https://www.fingerhaus.de",
+   "price": {
+    "from": 3150,
+    "to": null,
+    "source": "price26b"
+   },
+   "reviews": [
+    {"source": "fm26", "mark": "very good"},
+    {"source": "disq26", "points": 84.0}
+   ],
+   "pros": [
+    {"en": "Winner of the DISQ service test 2026: fast and complete answers.", "fa": "برنده آزمون خدمات DISQ در ۲۰۲۶: جواب‌های سریع و کامل."},
+    {"en": "Customers call it “very good” in all points, also for the price.", "fa": "مشتری‌ها در همه موردها به آن «خیلی خوب» داده‌اند، حتی برای قیمت."}
+   ],
+   "cons": [
+    {"en": "It is one of the more expensive ones.", "fa": "یکی از گران‌ترهاست."}
+   ]
+  },
+  {
+   "id": "hanse-haus",
+   "section": "prefab",
+   "name": "Hanse Haus",
+   "place": "Oberleichtersbach, Bayern",
+   "area": "hamburg",
+   "link": "https://www.hanse-haus.de",
+   "price": {
+    "from": 2900,
+    "to": null,
+    "source": "price26b"
+   },
+   "reviews": [
+    {"source": "fm26", "mark": "very good"},
+    {"source": "disq26", "points": 71.2}
+   ],
+   "pros": [
+    {"en": "Customers call it “very good” in all points, also for the price.", "fa": "مشتری‌ها در همه موردها به آن «خیلی خوب» داده‌اند، حتی برای قیمت."},
+    {"en": "It has a sales office for Hamburg.", "fa": "برای هامبورگ دفتر فروش دارد."}
+   ],
+   "cons": [
+    {"en": "Advice in person and on the phone was only average in the test.", "fa": "مشاوره حضوری و تلفنی در آزمون فقط متوسط بود."}
+   ]
+  },
+  {
+   "id": "danwood",
+   "section": "prefab",
+   "name": "Danwood",
+   "place": "Bielsk Podlaski (Poland), Berlin",
+   "area": "hamburg",
+   "link": "https://www.danwood.de",
+   "price": {
+    "from": 2550,
+    "to": null,
+    "source": "price26b"
+   },
+   "reviews": [
+    {"source": "fm26", "mark": "good"},
+    {"source": "disq26", "points": 78.4},
+    {"source": "fh26", "stars": 4.2}
+   ],
+   "pros": [
+    {"en": "Turnkey for a fixed price, and the building time is short.", "fa": "کلید در دست با قیمت ثابت، و زمان ساخت کوتاه است."},
+    {"en": "Very big company: about 2,000 houses per year.", "fa": "شرکت خیلی بزرگ: حدود ۲٬۰۰۰ خانه در سال."}
+   ],
+   "cons": [
+    {"en": "Emails were answered only “sufficiently” in the test.", "fa": "جواب ایمیل در آزمون فقط «کافی» بود."},
+    {"en": "The houses come from a catalogue, so your own wishes cost extra.", "fa": "خانه‌ها از کاتالوگ است، پس خواسته‌های شخصی هزینه اضافه دارد."}
+   ]
+  },
+  {
+   "id": "schwoererhaus",
+   "section": "prefab",
+   "name": "SchwörerHaus",
+   "place": "Hohenstein, Baden-Württemberg",
+   "area": "germany",
+   "link": "https://www.schwoererhaus.de",
+   "price": {
+    "from": 2700,
+    "to": 3200,
+    "source": "price26a"
+   },
+   "reviews": [
+    {"source": "fm26", "mark": "very good"},
+    {"source": "disq26", "points": 76.6}
+   ],
+   "pros": [
+    {"en": "Customers call it “very good” in all points, also for the price.", "fa": "مشتری‌ها در همه موردها به آن «خیلی خوب» داده‌اند، حتی برای قیمت."},
+    {"en": "Place 4 of 14 in the test of the magazine Capital.", "fa": "رتبه ۴ از ۱۴ در آزمون مجله Capital."}
+   ],
+   "cons": [
+    {"en": "Phone and email were only “sufficient” in the test.", "fa": "تلفن و ایمیل در آزمون فقط «کافی» بود."},
+    {"en": "The better versions cost €3,200 to €5,000 per m².", "fa": "نسخه‌های بهتر ۳٬۲۰۰ تا ۵٬۰۰۰ یورو در متر است."}
+   ]
+  },
+  {
+   "id": "bien-zenker",
+   "section": "prefab",
+   "name": "Bien-Zenker",
+   "place": "Schlüchtern, Hessen",
+   "area": "hamburg",
+   "link": "https://www.bien-zenker.de",
+   "price": {
+    "from": 2950,
+    "to": null,
+    "source": "price26b"
+   },
+   "reviews": [
+    {"source": "fm26", "mark": "very good"},
+    {"source": "disq26", "points": 64.7},
+    {"source": "fh26", "stars": 4.1}
+   ],
+   "pros": [
+    {"en": "Customers call it “very good” in all points, also for the price.", "fa": "مشتری‌ها در همه موردها به آن «خیلی خوب» داده‌اند، حتی برای قیمت."},
+    {"en": "The price stays fixed for a long time.", "fa": "قیمت مدت زیادی ثابت می‌ماند."}
+   ],
+   "cons": [
+    {"en": "In the test it answered less than half of the emails. Call instead.", "fa": "در آزمون به کمتر از نصف ایمیل‌ها جواب داد. به جای آن زنگ بزنید."},
+    {"en": "It is one of the more expensive ones.", "fa": "یکی از گران‌ترهاست."}
+   ]
+  },
+  {
+   "id": "weberhaus",
+   "section": "prefab",
+   "name": "WeberHaus",
+   "place": "Rheinau-Linx, Baden-Württemberg",
+   "area": "germany",
+   "link": "https://www.weberhaus.de",
+   "price": {
+    "from": 3300,
+    "to": 3900,
+    "source": "price26a"
+   },
+   "reviews": [
+    {"source": "fm26", "mark": "very good"},
+    {"source": "disq26", "points": 72.0},
+    {"source": "fh26", "stars": 4.0}
+   ],
+   "pros": [
+    {"en": "Customers call it “very good” in all points, also for the price.", "fa": "مشتری‌ها در همه موردها به آن «خیلی خوب» داده‌اند، حتی برای قیمت."},
+    {"en": "Place 2 of 14 in the test of the magazine Capital.", "fa": "رتبه ۲ از ۱۴ در آزمون مجله Capital."}
+   ],
+   "cons": [
+    {"en": "Very expensive: the usual version starts at about €3,900 per m².", "fa": "خیلی گران: نسخه معمول از حدود ۳٬۹۰۰ یورو در متر شروع می‌شود."},
+    {"en": "In the test it answered less than half of the emails. Call instead.", "fa": "در آزمون به کمتر از نصف ایمیل‌ها جواب داد. به جای آن زنگ بزنید."}
+   ]
+  },
+  {
+   "id": "okal",
+   "section": "prefab",
+   "name": "OKAL",
+   "place": "Simmern, Rheinland-Pfalz",
+   "area": "germany",
+   "link": "https://www.okal.de",
+   "price": {
+    "from": 2500,
+    "to": 3000,
+    "source": "price26a"
+   },
+   "reviews": [
+    {"source": "disq26", "points": 73.4},
+    {"source": "fh26", "stars": 4.6}
+   ],
+   "pros": [
+    {"en": "Best average of all reviews on fertighaus.de.", "fa": "بهترین میانگین نظرها در fertighaus.de."},
+    {"en": "The price stays fixed for up to 22 months, which is very long.", "fa": "قیمت تا ۲۲ ماه ثابت می‌ماند که خیلی طولانی است."}
+   ],
+   "cons": [
+    {"en": "Last place of 13 on the phone in the DISQ test.", "fa": "در آزمون DISQ برای تلفن آخرین رتبه از ۱۳."}
+   ]
+  },
+  {
+   "id": "massa-haus",
+   "section": "prefab",
+   "name": "massa haus",
+   "place": "Simmern, Rheinland-Pfalz",
+   "area": "germany",
+   "link": "https://www.massa-haus.de",
+   "own": true,
+   "price": {
+    "from": 1800,
+    "to": 2200,
+    "source": "price26a"
+   },
+   "reviews": [
+    {"source": "fm26", "mark": "tested"},
+    {"source": "disq26", "points": 76.0},
+    {"source": "fh26", "stars": 4.1}
+   ],
+   "pros": [
+    {"en": "Made for people who want to do a lot themselves.", "fa": "برای کسانی ساخته شده که می‌خواهند کار زیادی را خودشان انجام دهند."},
+    {"en": "Best phone service and very good advice in the DISQ test.", "fa": "بهترین خدمات تلفنی و مشاوره خیلی خوب در آزمون DISQ."}
+   ],
+   "cons": [
+    {"en": "The low price is mostly for an “Ausbauhaus”: you finish the inside yourself. Compare the list of work, not only the number.", "fa": "قیمت پایین بیشتر برای «Ausbauhaus» است: داخل خانه را خودتان تمام می‌کنید. فهرست کار را مقایسه کنید، نه فقط عدد را."},
+    {"en": "Customers did not put it among the best 20 in the FOCUS MONEY study.", "fa": "در بررسی FOCUS MONEY بین ۲۰ شرکت برتر نبود."}
+   ]
+  },
+  {
+   "id": "allkauf-haus",
+   "section": "prefab",
+   "name": "allkauf haus",
+   "place": "Simmern, Rheinland-Pfalz",
+   "area": "hamburg",
+   "link": "https://www.allkauf.de",
+   "own": true,
+   "price": {
+    "from": 1900,
+    "to": null,
+    "source": "price26b"
+   },
+   "reviews": [
+    {"source": "disq26", "points": 68.5},
+    {"source": "fh26", "stars": 4.2}
+   ],
+   "pros": [
+    {"en": "Made for people who want to do a lot themselves.", "fa": "برای کسانی ساخته شده که می‌خواهند کار زیادی را خودشان انجام دهند."},
+    {"en": "One of the lowest prices in the list, and place 7 of 14 in the test of the magazine Capital.", "fa": "یکی از پایین‌ترین قیمت‌های فهرست، و رتبه ۷ از ۱۴ در آزمون مجله Capital."}
+   ],
+   "cons": [
+    {"en": "The low price is mostly for an “Ausbauhaus”: you finish the inside yourself. Compare the list of work, not only the number.", "fa": "قیمت پایین بیشتر برای «Ausbauhaus» است: داخل خانه را خودتان تمام می‌کنید. فهرست کار را مقایسه کنید، نه فقط عدد را."},
+    {"en": "In the test it answered less than half of the emails. Call instead.", "fa": "در آزمون به کمتر از نصف ایمیل‌ها جواب داد. به جای آن زنگ بزنید."}
+   ]
+  },
+  {
+   "id": "living-haus",
+   "section": "prefab",
+   "name": "Living Haus",
+   "place": "Schlüchtern, Hessen",
+   "area": "germany",
+   "link": "https://www.livinghaus.de",
+   "own": true,
+   "level": {"value": 2, "source": "fh26"},
+   "reviews": [
+    {"source": "fm26", "mark": "very good"},
+    {"source": "fh26", "stars": 4.1}
+   ],
+   "pros": [
+    {"en": "Made for people who want to do a lot themselves.", "fa": "برای کسانی ساخته شده که می‌خواهند کار زیادی را خودشان انجام دهند."},
+    {"en": "Customers call it “very good” in most points.", "fa": "مشتری‌ها در بیشتر موردها به آن «خیلی خوب» داده‌اند."}
+   ],
+   "cons": [
+    {"en": "For the price-performance it got only “good”.", "fa": "برای ارزش نسبت به قیمت فقط «خوب» گرفت."},
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "schwabenhaus",
+   "section": "prefab",
+   "name": "Schwabenhaus",
+   "place": "Heringen, Hessen",
+   "area": "germany",
+   "link": "https://www.schwabenhaus.de",
+   "level": {"value": 3, "source": "fh26"},
+   "reviews": [
+    {"source": "fm26", "mark": "very good"},
+    {"source": "disq26", "points": 76.1},
+    {"source": "fh26", "stars": 4.0}
+   ],
+   "pros": [
+    {"en": "Customers call it “very good” in all points, also for the price.", "fa": "مشتری‌ها در همه موردها به آن «خیلی خوب» داده‌اند، حتی برای قیمت."},
+    {"en": "Very good advice in person in the DISQ test.", "fa": "مشاوره حضوری خیلی خوب در آزمون DISQ."}
+   ],
+   "cons": [
+    {"en": "Phone and email were weaker.", "fa": "تلفن و ایمیل ضعیف‌تر بود."},
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "kampa",
+   "section": "prefab",
+   "name": "KAMPA",
+   "place": "Aalen, Baden-Württemberg",
+   "area": "germany",
+   "link": "https://www.kampa.de",
+   "level": {"value": 5, "source": "fh26"},
+   "reviews": [
+    {"source": "fm26", "mark": "very good"},
+    {"source": "disq26", "points": 71.8},
+    {"source": "fh26", "stars": 4.1}
+   ],
+   "pros": [
+    {"en": "Customers call it “very good” in all points, also for the price.", "fa": "مشتری‌ها در همه موردها به آن «خیلی خوب» داده‌اند، حتی برای قیمت."},
+    {"en": "Known for houses that make more energy than they use.", "fa": "معروف به خانه‌هایی که بیشتر از مصرفشان انرژی می‌سازند."}
+   ],
+   "cons": [
+    {"en": "It belongs to the expensive half.", "fa": "به نیمه گران تعلق دارد."},
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "rensch-haus",
+   "section": "prefab",
+   "name": "RENSCH-HAUS",
+   "place": "Kalbach, Hessen",
+   "area": "germany",
+   "link": "https://www.rensch-haus.com",
+   "level": {"value": 4, "source": "fh26"},
+   "reviews": [
+    {"source": "fm26", "mark": "very good"},
+    {"source": "fh26", "stars": 4.2}
+   ],
+   "pros": [
+    {"en": "Customers call it “very good” in all points, also for the price.", "fa": "مشتری‌ها در همه موردها به آن «خیلی خوب» داده‌اند، حتی برای قیمت."},
+    {"en": "Family company with a long history, about 300 houses per year.", "fa": "شرکت خانوادگی با سابقه طولانی، حدود ۳۰۰ خانه در سال."}
+   ],
+   "cons": [
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "streif-haus",
+   "section": "prefab",
+   "name": "STREIF Haus",
+   "place": "Weinsheim, Rheinland-Pfalz",
+   "area": "germany",
+   "link": "https://www.streif.de",
+   "reviews": [
+    {"source": "fm26", "mark": "very good"},
+    {"source": "disq26", "points": 64.1}
+   ],
+   "pros": [
+    {"en": "Customers call it “very good” in all points, also for the price.", "fa": "مشتری‌ها در همه موردها به آن «خیلی خوب» داده‌اند، حتی برای قیمت."},
+    {"en": "It gets good results in this study for 14 years.", "fa": "۱۴ سال است که در این بررسی نتیجه خوب می‌گیرد."}
+   ],
+   "cons": [
+    {"en": "Last place of 13 in the DISQ service test.", "fa": "آخرین رتبه از ۱۳ در آزمون خدمات DISQ."},
+    {"en": "In the test it answered less than half of the emails. Call instead.", "fa": "در آزمون به کمتر از نصف ایمیل‌ها جواب داد. به جای آن زنگ بزنید."},
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "wolf-haus",
+   "section": "prefab",
+   "name": "WOLF-HAUS",
+   "place": "Burkardroth, Bayern",
+   "area": "germany",
+   "link": "https://www.wolf-haus.de",
+   "price": {
+    "from": 2400,
+    "to": 2900,
+    "source": "price26a"
+   },
+   "reviews": [],
+   "pros": [
+    {"en": "Middle price for a turnkey house.", "fa": "قیمت متوسط برای خانه کلید در دست."}
+   ],
+   "cons": [
+    {"en": "I found no independent test. Do not mix it up with WOLF System: these are two companies.", "fa": "آزمون مستقلی پیدا نشد. با WOLF System اشتباه نگیرید: این‌ها دو شرکت هستند."}
+   ]
+  },
+  {
+   "id": "wolf-system",
+   "section": "prefab",
+   "name": "WOLF System",
+   "place": "Osterhofen, Bayern",
+   "area": "ask",
+   "link": "https://www.wolfsystem.de",
+   "reviews": [
+    {"source": "fm26", "mark": "good"}
+   ],
+   "pros": [
+    {"en": "Customers call it “good”, also for the price.", "fa": "مشتری‌ها به آن «خوب» داده‌اند، حتی برای قیمت."}
+   ],
+   "cons": [
+    {"en": "I do not know if it builds in Hamburg. Ask this first.", "fa": "نمی‌دانم در هامبورگ می‌سازد یا نه. اول همین را بپرسید."},
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "haas-fertigbau",
+   "section": "prefab",
+   "name": "HAAS Fertigbau",
+   "place": "Falkenberg, Bayern",
+   "area": "germany",
+   "link": "https://www.haas-fertigbau.de",
+   "reviews": [
+    {"source": "fm26", "mark": "very good"}
+   ],
+   "pros": [
+    {"en": "Customers call it “very good” in all points, also for the price.", "fa": "مشتری‌ها در همه موردها به آن «خیلی خوب» داده‌اند، حتی برای قیمت."}
+   ],
+   "cons": [
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "luxhaus",
+   "section": "prefab",
+   "name": "LUXHAUS",
+   "place": "Georgensgmünd, Bayern",
+   "area": "ask",
+   "link": "https://www.luxhaus.de",
+   "reviews": [
+    {"source": "fm26", "mark": "very good"}
+   ],
+   "pros": [
+    {"en": "Customers call it “very good” in all points, also for the price.", "fa": "مشتری‌ها در همه موردها به آن «خیلی خوب» داده‌اند، حتی برای قیمت."},
+    {"en": "Place 3 of 14 in the test of the magazine Capital.", "fa": "رتبه ۳ از ۱۴ در آزمون مجله Capital."}
+   ],
+   "cons": [
+    {"en": "I do not know if it builds in Hamburg. Ask this first.", "fa": "نمی‌دانم در هامبورگ می‌سازد یا نه. اول همین را بپرسید."},
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "danhaus",
+   "section": "prefab",
+   "name": "Danhaus",
+   "place": "Flensburg, Schleswig-Holstein",
+   "area": "hamburg",
+   "link": "https://www.danhaus.de",
+   "reviews": [],
+   "pros": [
+    {"en": "It comes from the north and builds in the Danish style.", "fa": "از شمال می‌آید و به سبک دانمارکی می‌سازد."},
+    {"en": "The magazine Capital names it among the good ones, without a place.", "fa": "مجله Capital آن را بین خوب‌ها نام می‌برد، بدون رتبه."}
+   ],
+   "cons": [
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."},
+    {"en": "I found no rating that is easy to check.", "fa": "امتیازی که راحت قابل بررسی باشد پیدا نشد."}
+   ]
+  },
+  {
+   "id": "fingerhut-haus",
+   "section": "prefab",
+   "name": "Fingerhut Haus",
+   "place": "Neunkhausen, Rheinland-Pfalz",
+   "area": "germany",
+   "link": "https://www.fingerhuthaus.de",
+   "reviews": [],
+   "pros": [
+    {"en": "Winner of the test of the magazine Capital with 14 companies.", "fa": "برنده آزمون مجله Capital با ۱۴ شرکت."}
+   ],
+   "cons": [
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "baufritz",
+   "section": "prefab",
+   "name": "BAUFRITZ",
+   "place": "Erkheim, Bayern",
+   "area": "ask",
+   "link": "https://www.baufritz.com",
+   "reviews": [
+    {"source": "fm26", "mark": "good"}
+   ],
+   "pros": [
+    {"en": "Customers call it “good”, also for the price.", "fa": "مشتری‌ها به آن «خوب» داده‌اند، حتی برای قیمت."},
+    {"en": "Known for ecological wood houses.", "fa": "معروف به خانه‌های چوبی سازگار با محیط زیست."}
+   ],
+   "cons": [
+    {"en": "I do not know if it builds in Hamburg. Ask this first.", "fa": "نمی‌دانم در هامبورگ می‌سازد یا نه. اول همین را بپرسید."},
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "isowoodhaus",
+   "section": "prefab",
+   "name": "ISOWOODhaus",
+   "place": "Rudersdorf, Thüringen",
+   "area": "ask",
+   "link": "https://www.isowoodhaus.de",
+   "reviews": [
+    {"source": "fm26", "mark": "good"}
+   ],
+   "pros": [
+    {"en": "Customers call it “good”, also for the price.", "fa": "مشتری‌ها به آن «خوب» داده‌اند، حتی برای قیمت."}
+   ],
+   "cons": [
+    {"en": "I do not know if it builds in Hamburg. Ask this first.", "fa": "نمی‌دانم در هامبورگ می‌سازد یا نه. اول همین را بپرسید."},
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "meisterstueck-haus",
+   "section": "prefab",
+   "name": "Meisterstück-HAUS",
+   "place": "Hameln, Niedersachsen",
+   "area": "ask",
+   "link": "https://www.meisterstueck.de",
+   "reviews": [
+    {"source": "fm26", "mark": "good"}
+   ],
+   "pros": [
+    {"en": "Customers call it “good”, also for the price.", "fa": "مشتری‌ها به آن «خوب» داده‌اند، حتی برای قیمت."},
+    {"en": "Its home is in Niedersachsen, not far away.", "fa": "محلش در نیدرزاکسن است، نه چندان دور."}
+   ],
+   "cons": [
+    {"en": "I do not know if it builds in Hamburg. Ask this first.", "fa": "نمی‌دانم در هامبورگ می‌سازد یا نه. اول همین را بپرسید."},
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "fertighaus-weiss",
+   "section": "prefab",
+   "name": "Fertighaus WEISS",
+   "place": "Oberrot, Baden-Württemberg",
+   "area": "ask",
+   "link": "https://www.fertighaus-weiss.de",
+   "reviews": [
+    {"source": "fm26", "mark": "good"}
+   ],
+   "pros": [
+    {"en": "Customers call it “good”, also for the price.", "fa": "مشتری‌ها به آن «خوب» داده‌اند، حتی برای قیمت."}
+   ],
+   "cons": [
+    {"en": "I do not know if it builds in Hamburg. Ask this first.", "fa": "نمی‌دانم در هامبورگ می‌سازد یا نه. اول همین را بپرسید."},
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "elk-haus",
+   "section": "prefab",
+   "name": "ELK Haus",
+   "place": "Schrems (Austria)",
+   "area": "ask",
+   "link": "",
+   "reviews": [
+    {"source": "fm26", "mark": "good"}
+   ],
+   "pros": [
+    {"en": "Customers call it “good”, also for the price.", "fa": "مشتری‌ها به آن «خوب» داده‌اند، حتی برای قیمت."},
+    {"en": "Place 6 of 14 in the test of the magazine Capital.", "fa": "رتبه ۶ از ۱۴ در آزمون مجله Capital."}
+   ],
+   "cons": [
+    {"en": "I do not know if it builds in Hamburg. Ask this first.", "fa": "نمی‌دانم در هامبورگ می‌سازد یا نه. اول همین را بپرسید."},
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "huf-haus",
+   "section": "prefab",
+   "name": "HUF HAUS",
+   "place": "Hartenfels, Rheinland-Pfalz",
+   "area": "germany",
+   "link": "https://www.huf-haus.com",
+   "price": {
+    "from": 4500,
+    "to": 6000,
+    "source": "price26a"
+   },
+   "reviews": [],
+   "pros": [
+    {"en": "Famous houses from wood and glass.", "fa": "خانه‌های معروف از چوب و شیشه."}
+   ],
+   "cons": [
+    {"en": "The most expensive one here: about €4,500 per m² and more.", "fa": "گران‌ترین اینجا: حدود ۴٬۵۰۰ یورو در متر و بیشتر."}
+   ]
+  },
+  {
+   "id": "bo-system",
+   "section": "prefab",
+   "name": "Bo-System",
+   "place": "",
+   "area": "hamburg",
+   "link": "",
+   "reviews": [],
+   "pros": [
+    {"en": "A portal names it as active in Hamburg.", "fa": "یک پورتال آن را فعال در هامبورگ نام می‌برد."}
+   ],
+   "cons": [
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."},
+    {"en": "I found no reviews.", "fa": "نظری پیدا نشد."}
+   ]
+  },
+  {
+   "id": "town-country-haus",
+   "section": "solid",
+   "name": "Town & Country Haus",
+   "place": "Hörselberg-Hainich, Thüringen",
+   "area": "germany",
+   "link": "https://www.hausausstellung.de",
+   "level": {"value": 2, "source": "fhs26"},
+   "reviews": [
+    {"source": "fm25", "mark": "good"},
+    {"source": "pp26", "mark": "very good"},
+    {"source": "fhs26", "stars": 4.0}
+   ],
+   "pros": [
+    {"en": "Place 1 for price-performance in 2026.", "fa": "رتبه ۱ برای ارزش نسبت به قیمت در ۲۰۲۶."},
+    {"en": "The biggest one: about 5,000 houses per year, with a protection package for owners.", "fa": "بزرگ‌ترین: حدود ۵٬۰۰۰ خانه در سال، با بسته محافظت برای مالک."}
+   ],
+   "cons": [
+    {"en": "A local partner company builds the house, so the quality depends on this partner. Ask for its name and visit its houses.", "fa": "خانه را یک شرکت محلی همکار می‌سازد، پس کیفیت به همین همکار بستگی دارد. نامش را بپرسید و خانه‌هایش را ببینید."},
+    {"en": "Standard houses with few free wishes.", "fa": "خانه‌های استاندارد با خواسته شخصی کم."}
+   ]
+  },
+  {
+   "id": "heinz-von-heiden",
+   "section": "solid",
+   "name": "Heinz von Heiden",
+   "place": "Isernhagen, Niedersachsen",
+   "area": "hamburg",
+   "link": "https://www.heinzvonheiden.de",
+   "level": {"value": 2, "source": "fhs26"},
+   "reviews": [
+    {"source": "fm25", "mark": "good"},
+    {"source": "pp26", "mark": "good"},
+    {"source": "fhs26", "stars": 4.1}
+   ],
+   "pros": [
+    {"en": "About 1,700 houses per year, from Niedersachsen.", "fa": "حدود ۱٬۷۰۰ خانه در سال، از نیدرزاکسن."},
+    {"en": "Best company for transparency in a customer study.", "fa": "بهترین شرکت برای شفافیت در یک بررسی مشتری‌ها."}
+   ],
+   "cons": [
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "viebrockhaus",
+   "section": "solid",
+   "name": "Viebrockhaus",
+   "place": "Harsefeld, Niedersachsen",
+   "area": "hamburg",
+   "link": "https://www.viebrockhaus.de",
+   "reviews": [
+    {"source": "fm25", "mark": "very good"},
+    {"source": "pp26", "mark": "very good"},
+    {"source": "hbf", "stars": 1.9, "count": 10}
+   ],
+   "pros": [
+    {"en": "“Very good” with customers, and its home is close to Hamburg.", "fa": "از نظر مشتری‌ها «خیلی خوب»، و محلش نزدیک هامبورگ است."},
+    {"en": "You can visit finished show houses.", "fa": "می‌توانید خانه‌های نمونه آماده را ببینید."}
+   ],
+   "cons": [
+    {"en": "On a small portal 10 reviewers are unhappy and call it too expensive.", "fa": "در یک پورتال کوچک ۱۰ نفر ناراضی هستند و آن را خیلی گران می‌دانند."},
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "eco-system-haus",
+   "section": "solid",
+   "name": "ECO System HAUS",
+   "place": "Neumünster, Schleswig-Holstein",
+   "area": "hamburg",
+   "link": "https://www.eco-haus.de",
+   "level": {"value": 4, "source": "fhs26"},
+   "reviews": [
+    {"source": "fm25", "mark": "very good"},
+    {"source": "pp26", "mark": "good"},
+    {"source": "fhs26", "stars": 3.8},
+    {"source": "bung", "stars": 4.2, "count": 12}
+   ],
+   "pros": [
+    {"en": "Regional company with an office in Norderstedt.", "fa": "شرکت منطقه‌ای با دفتر در Norderstedt."},
+    {"en": "Reviewers praise the clear communication and that dates were kept.", "fa": "نظرها از ارتباط روشن و رعایت تاریخ‌ها تعریف می‌کنند."}
+   ],
+   "cons": [
+    {"en": "One reviewer reports 3 to 4 years for plan and building, and unanswered emails.", "fa": "یک نفر از ۳ تا ۴ سال برای نقشه و ساخت و ایمیل‌های بی‌جواب می‌گوید."},
+    {"en": "In a forum somebody writes that you must organise a lot of the ground work yourself.", "fa": "در یک فروم کسی می‌نویسد باید بخش زیادی از کار زمین را خودتان هماهنگ کنید."}
+   ]
+  },
+  {
+   "id": "kern-haus",
+   "section": "solid",
+   "name": "Kern-Haus",
+   "place": "Ransbach-Baumbach, Rheinland-Pfalz",
+   "area": "ask",
+   "link": "https://www.kern-haus.de",
+   "reviews": [
+    {"source": "fm25", "mark": "very good"},
+    {"source": "pp26", "mark": "very good"}
+   ],
+   "pros": [
+    {"en": "“Very good” in all points of the study, five years in a row.", "fa": "«خیلی خوب» در همه موردهای بررسی، پنج سال پشت سر هم."}
+   ],
+   "cons": [
+    {"en": "I do not know if it builds in Hamburg. Ask this first.", "fa": "نمی‌دانم در هامبورگ می‌سازد یا نه. اول همین را بپرسید."},
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "arge-haus",
+   "section": "solid",
+   "name": "ARGE-HAUS",
+   "place": "",
+   "area": "ask",
+   "link": "https://www.arge-haus.de",
+   "reviews": [
+    {"source": "fm25", "mark": "very good"},
+    {"source": "pp26", "mark": "very good"}
+   ],
+   "pros": [
+    {"en": "Place 2 for price-performance in 2026.", "fa": "رتبه ۲ برای ارزش نسبت به قیمت در ۲۰۲۶."},
+    {"en": "“Very good” with customers five years in a row.", "fa": "پنج سال پشت سر هم «خیلی خوب» از نظر مشتری‌ها."}
+   ],
+   "cons": [
+    {"en": "I do not know if it builds in Hamburg. Ask this first.", "fa": "نمی‌دانم در هامبورگ می‌سازد یا نه. اول همین را بپرسید."},
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "baumeister-haus",
+   "section": "solid",
+   "name": "BAUMEISTER-HAUS",
+   "place": "Frankfurt am Main",
+   "area": "ask",
+   "link": "https://www.baumeister-haus.de",
+   "reviews": [
+    {"source": "fm25", "mark": "very good"},
+    {"source": "pp26", "mark": "good"}
+   ],
+   "pros": [
+    {"en": "A group of local master builders, “very good” five years in a row.", "fa": "گروهی از استادکارهای محلی، پنج سال پشت سر هم «خیلی خوب»."}
+   ],
+   "cons": [
+    {"en": "I do not know if it builds in Hamburg. Ask this first.", "fa": "نمی‌دانم در هامبورگ می‌سازد یا نه. اول همین را بپرسید."},
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "favorit-massivhaus",
+   "section": "solid",
+   "name": "FAVORIT Massivhaus",
+   "place": "Möhnesee, Nordrhein-Westfalen",
+   "area": "ask",
+   "link": "https://www.favorit-massivhaus.de",
+   "level": {"value": 4, "source": "fhs26"},
+   "reviews": [
+    {"source": "fm25", "mark": "very good"},
+    {"source": "fhs26", "stars": 4.3}
+   ],
+   "pros": [
+    {"en": "Best average on fertighaus.de among the stone house companies.", "fa": "بهترین میانگین در fertighaus.de بین شرکت‌های خانه بنایی."},
+    {"en": "Highest customer satisfaction in a study of 2026.", "fa": "بالاترین رضایت مشتری در یک بررسی ۲۰۲۶."}
+   ],
+   "cons": [
+    {"en": "I do not know if it builds in Hamburg. Ask this first.", "fa": "نمی‌دانم در هامبورگ می‌سازد یا نه. اول همین را بپرسید."},
+    {"en": "It belongs to the more expensive half.", "fa": "به نیمه گران‌تر تعلق دارد."}
+   ]
+  },
+  {
+   "id": "elbe-haus",
+   "section": "solid",
+   "name": "Elbe-Haus",
+   "place": "",
+   "area": "ask",
+   "link": "",
+   "reviews": [
+    {"source": "fm25", "mark": "very good"},
+    {"source": "pp26", "mark": "good"}
+   ],
+   "pros": [
+    {"en": "“Very good” with customers in 2025.", "fa": "از نظر مشتری‌ها در ۲۰۲۵ «خیلی خوب»."}
+   ],
+   "cons": [
+    {"en": "I do not know if it builds in Hamburg. Ask this first.", "fa": "نمی‌دانم در هامبورگ می‌سازد یا نه. اول همین را بپرسید."},
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "roth-massivhaus",
+   "section": "solid",
+   "name": "ROTH Massivhaus",
+   "place": "Berlin",
+   "area": "ask",
+   "link": "https://www.roth-massivhaus.de",
+   "reviews": [
+    {"source": "fm25", "mark": "good"}
+   ],
+   "pros": [
+    {"en": "“Good” with customers, and “very good” for the service.", "fa": "از نظر مشتری‌ها «خوب» و برای خدمات «خیلی خوب»."}
+   ],
+   "cons": [
+    {"en": "I do not know if it builds in Hamburg. Ask this first.", "fa": "نمی‌دانم در هامبورگ می‌سازد یا نه. اول همین را بپرسید."},
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "hebelhaus",
+   "section": "solid",
+   "name": "hebelHAUS",
+   "place": "Duisburg, Nordrhein-Westfalen",
+   "area": "ask",
+   "link": "https://www.hebelhaus.de",
+   "level": {"value": 4, "source": "fhs26"},
+   "reviews": [
+    {"source": "fm25", "mark": "good"},
+    {"source": "fhs26", "stars": 3.8}
+   ],
+   "pros": [
+    {"en": "Houses from aerated concrete, built by partner companies.", "fa": "خانه‌های بتن گازی که شرکت‌های همکار می‌سازند."}
+   ],
+   "cons": [
+    {"en": "I do not know if it builds in Hamburg. Ask this first.", "fa": "نمی‌دانم در هامبورگ می‌سازد یا نه. اول همین را بپرسید."},
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "dennert-massivhaus",
+   "section": "solid",
+   "name": "Dennert Massivhaus",
+   "place": "Schlüsselfeld, Bayern",
+   "area": "ask",
+   "link": "https://www.dennert-massivhaus.de",
+   "level": {"value": 3, "source": "fhs26"},
+   "reviews": [
+    {"source": "fm25", "mark": "good"},
+    {"source": "fhs26", "stars": 3.9}
+   ],
+   "pros": [
+    {"en": "Large finished parts, so the building is fast.", "fa": "قطعه‌های بزرگ آماده، پس ساخت سریع است."}
+   ],
+   "cons": [
+    {"en": "I do not know if it builds in Hamburg. Ask this first.", "fa": "نمی‌دانم در هامبورگ می‌سازد یا نه. اول همین را بپرسید."},
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "baudirekt",
+   "section": "solid",
+   "name": "Baudirekt",
+   "place": "Vechta, Niedersachsen",
+   "area": "hamburg",
+   "link": "https://www.baudirekt.de",
+   "level": {"value": 3, "source": "fhs26"},
+   "reviews": [
+    {"source": "fhs26", "stars": 4.0}
+   ],
+   "pros": [
+    {"en": "Freely planned houses, about 200 per year.", "fa": "خانه‌های با طرح آزاد، حدود ۲۰۰ تا در سال."}
+   ],
+   "cons": [
+    {"en": "I found no independent test, only reviews on a portal.", "fa": "آزمون مستقلی پیدا نشد، فقط نظرها در یک پورتال."},
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "ytong-bausatzhaus",
+   "section": "solid",
+   "name": "Ytong Bausatzhaus",
+   "place": "Duisburg, Nordrhein-Westfalen",
+   "area": "germany",
+   "link": "https://www.ytong-bausatzhaus.de",
+   "own": true,
+   "level": {"value": 2, "source": "fhs26"},
+   "reviews": [
+    {"source": "fhs26", "stars": 4.2}
+   ],
+   "pros": [
+    {"en": "Kit house: you build the walls yourself, and an expert of the company shows you how. This saves the most.", "fa": "خانه بسته‌ای: دیوارها را خودتان می‌سازید و کارشناس شرکت نشانتان می‌دهد چطور. بیشترین صرفه‌جویی همین‌جاست."}
+   ],
+   "cons": [
+    {"en": "It needs a year of evenings and weekends, and good friends. Not a good idea next to a full job without experience.", "fa": "یک سال شب‌ها و آخر هفته‌ها و دوستان خوب لازم دارد. کنار یک شغل تمام‌وقت و بدون تجربه فکر خوبی نیست."},
+    {"en": "I found no independent test, only reviews on a portal.", "fa": "آزمون مستقلی پیدا نشد، فقط نظرها در یک پورتال."}
+   ]
+  },
+  {
+   "id": "argisol-bausysteme",
+   "section": "solid",
+   "name": "ARGISOL-Bausysteme",
+   "place": "Obersülzen, Rheinland-Pfalz",
+   "area": "ask",
+   "link": "",
+   "own": true,
+   "level": {"value": 2, "source": "fhs26"},
+   "reviews": [
+    {"source": "fhs26", "stars": 4.2}
+   ],
+   "pros": [
+    {"en": "Kit house with blocks that are filled with concrete, good for own work.", "fa": "خانه بسته‌ای با بلوک‌هایی که با بتن پر می‌شوند، مناسب کار شخصی."}
+   ],
+   "cons": [
+    {"en": "I do not know if it builds in Hamburg. Ask this first.", "fa": "نمی‌دانم در هامبورگ می‌سازد یا نه. اول همین را بپرسید."},
+    {"en": "I found no independent test, only reviews on a portal.", "fa": "آزمون مستقلی پیدا نشد، فقط نظرها در یک پورتال."}
+   ]
+  },
+  {
+   "id": "ein-steinhaus",
+   "section": "solid",
+   "name": "Ein SteinHaus",
+   "place": "Simmern, Rheinland-Pfalz",
+   "area": "ask",
+   "link": "https://www.ein-steinhaus.de",
+   "level": {"value": 3, "source": "fhs26"},
+   "reviews": [
+    {"source": "fhs26", "stars": 3.6}
+   ],
+   "pros": [
+    {"en": "Finished stone walls from the factory, so it is faster than building stone by stone.", "fa": "دیوار بنایی آماده از کارخانه، پس سریع‌تر از سنگ به سنگ ساختن است."}
+   ],
+   "cons": [
+    {"en": "The lowest average in this list.", "fa": "پایین‌ترین میانگین این فهرست."},
+    {"en": "I do not know if it builds in Hamburg. Ask this first.", "fa": "نمی‌دانم در هامبورگ می‌سازد یا نه. اول همین را بپرسید."}
+   ]
+  },
+  {
+   "id": "team-massivhaus",
+   "section": "solid",
+   "name": "Team Massivhaus",
+   "place": "Northern Germany",
+   "area": "hamburg",
+   "link": "https://www.team-massivhaus.de",
+   "reviews": [
+    {"source": "tteam", "stars": 1.0, "count": 4}
+   ],
+   "pros": [
+    {"en": "Builds in Hamburg and shows happy customers on its own website.", "fa": "در هامبورگ می‌سازد و در سایت خودش مشتری‌های راضی را نشان می‌دهد."}
+   ],
+   "cons": [
+    {"en": "All 4 reviewers on Trustpilot are very unhappy: they report problems with complaints. Four people are few, so ask for addresses of owners.", "fa": "هر ۴ نفر در Trustpilot خیلی ناراضی هستند: از مشکل در رسیدگی به شکایت می‌گویند. چهار نفر کم است، پس آدرس مالک‌ها را بخواهید."},
+    {"en": "There are too few reviews for a rating.", "fa": "تعداد نظرها برای امتیاز دادن خیلی کم است."}
+   ]
+  },
+  {
+   "id": "graef-massivhaus",
+   "section": "solid",
+   "name": "Graef Massivhaus",
+   "place": "Northern Germany",
+   "area": "hamburg",
+   "link": "",
+   "reviews": [],
+   "pros": [
+    {"en": "Builds in Hamburg, Schleswig-Holstein and Niedersachsen since 1997.", "fa": "از ۱۹۹۷ در هامبورگ، شلسویگ-هولشتاین و نیدرزاکسن می‌سازد."}
+   ],
+   "cons": [
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."},
+    {"en": "I found no reviews.", "fa": "نظری پیدا نشد."}
+   ]
+  },
+  {
+   "id": "hausbauwerk-hamburg",
+   "section": "solid",
+   "name": "Hausbauwerk Hamburg",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "",
+   "reviews": [],
+   "pros": [
+    {"en": "Small Hamburg company for turnkey stone houses.", "fa": "شرکت کوچک هامبورگی برای خانه بنایی کلید در دست."}
+   ],
+   "cons": [
+    {"en": "I found no price per m². Ask for it, and compare it with the same list of work.", "fa": "قیمت هر متر پیدا نشد. آن را بپرسید و با یک فهرست کار یکسان مقایسه کنید."},
+    {"en": "I found no reviews.", "fa": "نظری پیدا نشد."}
+   ]
+  },
+  {
+   "id": "breyer-seck",
+   "section": "solid",
+   "name": "Breyer & Seck",
+   "place": "North of Hamburg",
+   "area": "hamburg",
+   "link": "",
+   "reviews": [],
+   "pros": [
+    {"en": "In a builders' forum somebody calls the quality “high end”.", "fa": "در یک فروم خانه‌سازها کسی کیفیت آن را «سطح بالا» می‌نامد."}
+   ],
+   "cons": [
+    {"en": "The same forum says that this quality has a high price.", "fa": "همان فروم می‌گوید این کیفیت قیمت بالایی دارد."},
+    {"en": "I found no reviews that can be counted.", "fa": "نظری که بشود شمرد پیدا نشد."}
+   ]
+  },
+  {
+   "id": "bauherren-schutzbund-bsb",
+   "section": "expert",
+   "name": "Bauherren-Schutzbund (BSB)",
+   "place": "Germany",
+   "area": "hamburg",
+   "link": "https://www.bsb-ev.de",
+   "cost": {"en": "Checks during the building of a house: about €3,800 plus travel. Contract check: €850.", "fa": "بررسی در زمان ساخت خانه: حدود ۳٬۸۰۰ یورو به‌علاوه رفت‌وآمد. بررسی قرارداد: ۸۵۰ یورو."},
+   "reviews": [],
+   "pros": [
+    {"en": "Independent club for owners. It gives you an expert for the site and a lawyer for the contract.", "fa": "انجمن مستقل برای مالک‌ها. کارشناس برای ساختمان و وکیل برای قرارداد می‌دهد."},
+    {"en": "The first hour of advice is free for members.", "fa": "ساعت اول مشاوره برای عضوها رایگان است."}
+   ],
+   "cons": [
+    {"en": "You must be a member for at least one year (€232 in the first year).", "fa": "باید حداقل یک سال عضو باشید (سال اول ۲۳۲ یورو)."}
+   ]
+  },
+  {
+   "id": "verband-privater-bauherren-vpb",
+   "section": "expert",
+   "name": "Verband Privater Bauherren (VPB)",
+   "place": "Germany, offices in the regions",
+   "area": "hamburg",
+   "link": "https://www.vpb.de",
+   "cost": {"en": "Short advice: €300 to €600.", "fa": "مشاوره کوتاه: ۳۰۰ تا ۶۰۰ یورو."},
+   "reviews": [],
+   "pros": [
+    {"en": "Independent club with building experts who work only for private owners.", "fa": "انجمن مستقل با کارشناس‌های ساختمان که فقط برای مالک‌های خصوصی کار می‌کنند."}
+   ],
+   "cons": [
+    {"en": "You must be a member, and the price depends on the region.", "fa": "باید عضو باشید و قیمت به منطقه بستگی دارد."}
+   ]
+  },
+  {
+   "id": "bauexperts-hamburg",
+   "section": "expert",
+   "name": "Bauexperts Hamburg",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "https://www.bauexperts-hamburg.de",
+   "cost": {"en": "From €499 for each visit. 6 visits = €2,994.", "fa": "از ۴۹۹ یورو برای هر بازدید. ۶ بازدید = ۲٬۹۹۴ یورو."},
+   "reviews": [],
+   "pros": [
+    {"en": "Clear price for each visit, VAT included. You order as many visits as you need.", "fa": "قیمت روشن برای هر بازدید، همراه مالیات. هر تعداد که لازم دارید سفارش می‌دهید."}
+   ],
+   "cons": [
+    {"en": "This price is only for houses up to €500,000.", "fa": "این قیمت فقط برای خانه‌های تا ۵۰۰٬۰۰۰ یورو است."},
+    {"en": "I found no reviews.", "fa": "نظری پیدا نشد."}
+   ]
+  },
+  {
+   "id": "bauexperte-bongert",
+   "section": "expert",
+   "name": "Bauexperte Bongert",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "https://bauexperte-bongert.de/Hamburg/Kosten-Preise.php",
+   "cost": {"en": "Standard check while building: €858.", "fa": "بررسی استاندارد زمان ساخت: ۸۵۸ یورو."},
+   "reviews": [],
+   "pros": [
+    {"en": "Shows a full price list on the website and also offers the air test.", "fa": "فهرست کامل قیمت را در سایت نشان می‌دهد و آزمایش هوا هم دارد."}
+   ],
+   "cons": [
+    {"en": "The price for the standard check is very low. Ask how many visits are inside.", "fa": "قیمت بررسی استاندارد خیلی پایین است. بپرسید چند بازدید در آن هست."}
+   ]
+  },
+  {
+   "id": "bausachverstaendiger-hamburg-nick-brandt",
+   "section": "expert",
+   "name": "Bausachverständiger Hamburg (Nick Brandt)",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "https://www.bausachverstaendigerhamburg.de",
+   "cost": {"en": "Checks while building: €3,000 to €6,000 (guide value).", "fa": "بررسی در زمان ساخت: ۳٬۰۰۰ تا ۶٬۰۰۰ یورو (مقدار راهنما)."},
+   "reviews": [],
+   "pros": [
+    {"en": "Works in all seven districts of Hamburg for over 20 years.", "fa": "بیش از ۲۰ سال در هر هفت منطقه هامبورگ کار می‌کند."}
+   ],
+   "cons": [
+    {"en": "His certificate is for the value of houses. Ask how many new buildings he has checked.", "fa": "گواهی او برای ارزش‌گذاری خانه است. بپرسید چند ساختمان نو را بررسی کرده است."}
+   ]
+  },
+  {
+   "id": "interhyp",
+   "section": "loan",
+   "name": "Interhyp",
+   "place": "München, offices in Hamburg",
+   "area": "hamburg",
+   "link": "https://www.interhyp.de",
+   "reviews": [
+    {"source": "loan26", "mark": "very good"},
+    {"source": "tp26", "stars": 4.9}
+   ],
+   "pros": [
+    {"en": "The biggest loan broker. It is among the winners of the customer study for 16 years.", "fa": "بزرگ‌ترین واسطه وام. ۱۶ سال است که بین برنده‌های بررسی مشتری‌هاست."},
+    {"en": "Compares more than 400 banks.", "fa": "بیش از ۴۰۰ بانک را مقایسه می‌کند."}
+   ],
+   "cons": [
+    {"en": "In 2026 it lost first place in the test of the magazine €uro after about 20 years.", "fa": "در ۲۰۲۶ بعد از حدود ۲۰ سال رتبه اول آزمون مجله €uro را از دست داد."}
+   ]
+  },
+  {
+   "id": "baufi24",
+   "section": "loan",
+   "name": "Baufi24",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "https://www.baufi24.de",
+   "reviews": [
+    {"source": "loan26", "mark": "very good"},
+    {"source": "tp26", "stars": 4.8}
+   ],
+   "pros": [
+    {"en": "Best loan broker 2026 in the test of the magazine €uro, also for service.", "fa": "بهترین واسطه وام ۲۰۲۶ در آزمون مجله €uro، حتی برای خدمات."}
+   ],
+   "cons": [
+    {"en": "Hüttig & Rompf and Creditweb belong to the same group. Asking all three gives you little new.", "fa": "Hüttig & Rompf و Creditweb مال همین گروه‌اند. پرسیدن از هر سه چیز زیادی اضافه نمی‌کند."}
+   ]
+  },
+  {
+   "id": "dr-klein",
+   "section": "loan",
+   "name": "Dr. Klein",
+   "place": "Lübeck, offices in Hamburg",
+   "area": "hamburg",
+   "link": "https://www.drklein.de",
+   "reviews": [
+    {"source": "loan26", "mark": "good"},
+    {"source": "tp26", "stars": 3.3}
+   ],
+   "pros": [
+    {"en": "Personal advice in an office near you. Among the best three in the DtGV test 2025.", "fa": "مشاوره حضوری در دفتری نزدیک شما. در آزمون DtGV ۲۰۲۵ بین سه تای برتر."}
+   ],
+   "cons": [
+    {"en": "Only 3.3 stars on Trustpilot. The advisers work on their own account, so the quality depends on the person.", "fa": "فقط ۳٫۳ ستاره در Trustpilot. مشاورها مستقل کار می‌کنند، پس کیفیت به شخص بستگی دارد."}
+   ]
+  },
+  {
+   "id": "huettig-rompf",
+   "section": "loan",
+   "name": "Hüttig & Rompf",
+   "place": "Frankfurt am Main",
+   "area": "germany",
+   "link": "https://www.huettig-rompf.de",
+   "reviews": [
+    {"source": "loan26", "mark": "good"}
+   ],
+   "pros": [
+    {"en": "Place 3 in the test of the magazine €uro 2026.", "fa": "رتبه ۳ در آزمون مجله €uro در ۲۰۲۶."}
+   ],
+   "cons": [
+    {"en": "Belongs to the same group as Baufi24.", "fa": "مال همان گروه Baufi24 است."}
+   ]
+  },
+  {
+   "id": "creditweb",
+   "section": "loan",
+   "name": "Creditweb",
+   "place": "",
+   "area": "germany",
+   "link": "https://www.creditweb.de",
+   "reviews": [],
+   "pros": [
+    {"en": "Place 4 in the test of the magazine €uro 2026.", "fa": "رتبه ۴ در آزمون مجله €uro در ۲۰۲۶."}
+   ],
+   "cons": [
+    {"en": "Belongs to the same group as Baufi24.", "fa": "مال همان گروه Baufi24 است."}
+   ]
+  },
+  {
+   "id": "accedo",
+   "section": "loan",
+   "name": "accedo",
+   "place": "",
+   "area": "germany",
+   "link": "https://www.accedo.de",
+   "reviews": [
+    {"source": "loan26", "mark": "award"}
+   ],
+   "pros": [
+    {"en": "Among the winners of the customer study for 15 years.", "fa": "۱۵ سال است که بین برنده‌های بررسی مشتری‌هاست."}
+   ],
+   "cons": [
+    {"en": "Smaller company. Ask how many banks it compares.", "fa": "شرکت کوچک‌تر. بپرسید چند بانک را مقایسه می‌کند."}
+   ]
+  },
+  {
+   "id": "dtw-immobilienfinanzierung",
+   "section": "loan",
+   "name": "DTW Immobilienfinanzierung",
+   "place": "",
+   "area": "germany",
+   "link": "",
+   "reviews": [
+    {"source": "dtgv25", "points": 92.5}
+   ],
+   "pros": [
+    {"en": "Winner of the DtGV test 2025, with the best advice.", "fa": "برنده آزمون DtGV در ۲۰۲۵ با بهترین مشاوره."}
+   ],
+   "cons": [
+    {"en": "The test is from 2025.", "fa": "آزمون مال ۲۰۲۵ است."}
+   ]
+  },
+  {
+   "id": "planethome",
+   "section": "loan",
+   "name": "PlanetHome",
+   "place": "",
+   "area": "germany",
+   "link": "https://www.planethome.de",
+   "reviews": [],
+   "pros": [
+    {"en": "Place 2 for advice in the DtGV test 2025.", "fa": "رتبه ۲ برای مشاوره در آزمون DtGV در ۲۰۲۵."}
+   ],
+   "cons": [
+    {"en": "It also sells houses as a broker. Ask only for the loan.", "fa": "بنگاه خانه هم هست. فقط برای وام بپرسید."}
+   ]
+  },
+  {
+   "id": "ing",
+   "section": "loan",
+   "name": "ING",
+   "place": "Online bank",
+   "area": "germany",
+   "link": "https://www.ing.de",
+   "reviews": [
+    {"source": "loan26", "mark": "award"}
+   ],
+   "pros": [
+    {"en": "Bank that is among the winners of the customer study for 16 years.", "fa": "بانکی که ۱۶ سال است بین برنده‌های بررسی مشتری‌هاست."}
+   ],
+   "cons": [
+    {"en": "No office. Ask if it pays step by step while you build, and if it works with KfW and IFB.", "fa": "دفتر ندارد. بپرسید آیا در زمان ساخت مرحله‌ای پول می‌دهد و آیا با KfW و IFB کار می‌کند."}
+   ]
+  },
+  {
+   "id": "psd-bank-nord",
+   "section": "loan",
+   "name": "PSD Bank Nord",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "https://www.psd-nord.de",
+   "reviews": [
+    {"source": "loan26", "mark": "award"}
+   ],
+   "pros": [
+    {"en": "The PSD banks are among the winners of the customer study for 16 years, and this one is in Hamburg.", "fa": "بانک‌های PSD ۱۶ سال است بین برنده‌های بررسی مشتری‌ها هستند و این یکی در هامبورگ است."}
+   ],
+   "cons": [
+    {"en": "The award is for the whole group, not only for this bank.", "fa": "این جایزه برای کل گروه است، نه فقط این بانک."}
+   ]
+  },
+  {
+   "id": "sparda-bank-hamburg",
+   "section": "loan",
+   "name": "Sparda-Bank Hamburg",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "https://www.sparda-bank-hamburg.de",
+   "reviews": [
+    {"source": "loan26", "mark": "award"}
+   ],
+   "pros": [
+    {"en": "The Sparda banks are among the winners of the customer study for 16 years.", "fa": "بانک‌های Sparda ۱۶ سال است بین برنده‌های بررسی مشتری‌ها هستند."}
+   ],
+   "cons": [
+    {"en": "The award is for the whole group, not only for this bank.", "fa": "این جایزه برای کل گروه است، نه فقط این بانک."}
+   ]
+  },
+  {
+   "id": "haspa-hamburger-sparkasse",
+   "section": "loan",
+   "name": "Haspa (Hamburger Sparkasse)",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "https://www.haspa.de",
+   "reviews": [],
+   "pros": [
+    {"en": "The large savings bank of Hamburg. It knows the prices in every part of the city.", "fa": "بانک پس‌انداز بزرگ هامبورگ. قیمت‌های هر بخش شهر را می‌شناسد."}
+   ],
+   "cons": [
+    {"en": "I found no rating. Ask: “Arbeiten Sie mit der IFB Hamburg zusammen?”", "fa": "امتیازی پیدا نشد. بپرسید: \"Arbeiten Sie mit der IFB Hamburg zusammen?\""}
+   ]
+  },
+  {
+   "id": "hamburger-volksbank",
+   "section": "loan",
+   "name": "Hamburger Volksbank",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "https://www.hamburger-volksbank.de",
+   "reviews": [],
+   "pros": [
+    {"en": "Regional bank with offices in the city. A good second partner next to a broker.", "fa": "بانک منطقه‌ای با شعبه در شهر. طرف دوم خوبی کنار یک واسطه."}
+   ],
+   "cons": [
+    {"en": "I found no rating.", "fa": "امتیازی پیدا نشد."}
+   ]
+  },
+  {
+   "id": "1komma5",
+   "section": "energy",
+   "name": "1KOMMA5°",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "https://1komma5.com",
+   "reviews": [
+    {"source": "solar26", "stars": 4.4, "count": 4475},
+    {"source": "heat26", "stars": 4.2}
+   ],
+   "pros": [
+    {"en": "Many good reviews. Local master craftsmen of the group do the work.", "fa": "نظرهای خوب زیاد. استادکارهای محلی گروه کار را انجام می‌دهند."},
+    {"en": "30 years of guarantee on the solar panels.", "fa": "۳۰ سال ضمانت برای پنل‌ها."}
+   ],
+   "cons": [
+    {"en": "No price list. It says €1,000 to €1,800 per kWp is usual, so ask for the price per kWp.", "fa": "فهرست قیمت ندارد. می‌گوید ۱٬۰۰۰ تا ۱٬۸۰۰ یورو برای هر kWp معمول است، پس قیمت هر kWp را بپرسید."}
+   ]
+  },
+  {
+   "id": "enpal",
+   "section": "energy",
+   "name": "Enpal",
+   "place": "Berlin",
+   "area": "germany",
+   "link": "https://www.enpal.de",
+   "reviews": [
+    {"source": "heat26", "stars": 3.5}
+   ],
+   "pros": [
+    {"en": "Often one of the cheapest offers for a heat pump.", "fa": "اغلب یکی از ارزان‌ترین پیشنهادها برای پمپ حرارتی."}
+   ],
+   "cons": [
+    {"en": "Loses points for repairs and customer service.", "fa": "برای رفع ایراد و خدمات مشتری امتیاز از دست می‌دهد."},
+    {"en": "It also offers renting for 20 years. Buying is simpler when you sell the house one day.", "fa": "اجاره ۲۰ ساله هم دارد. اگر روزی خانه را بفروشید خریدن ساده‌تر است."}
+   ]
+  },
+  {
+   "id": "thermondo",
+   "section": "energy",
+   "name": "thermondo",
+   "place": "Berlin",
+   "area": "germany",
+   "link": "https://www.thermondo.de",
+   "reviews": [
+    {"source": "heat26", "stars": 3.8}
+   ],
+   "pros": [
+    {"en": "Large and experienced heating company. Place 2 in a test of 2024.", "fa": "شرکت گرمایشی بزرگ و باتجربه. رتبه ۲ در یک آزمون ۲۰۲۴."}
+   ],
+   "cons": [
+    {"en": "More expensive, and below average for repairs and service.", "fa": "گران‌تر، و برای رفع ایراد و خدمات زیر میانگین."}
+   ]
+  },
+  {
+   "id": "octopus-energy",
+   "section": "energy",
+   "name": "Octopus Energy",
+   "place": "München",
+   "area": "germany",
+   "link": "https://octopusenergy.de",
+   "reviews": [
+    {"source": "heat26", "stars": 4.1}
+   ],
+   "pros": [
+    {"en": "Many happy customers.", "fa": "مشتری‌های راضی زیاد."}
+   ],
+   "cons": [
+    {"en": "Rather high prices, and only 3.37 stars of 187 reviews on Trusted Shops.", "fa": "قیمت‌های نسبتاً بالا، و در Trusted Shops فقط ۳٫۳۷ ستاره از ۱۸۷ نظر."}
+   ]
+  },
+  {
+   "id": "aira",
+   "section": "energy",
+   "name": "Aira",
+   "place": "Stockholm, Berlin",
+   "area": "germany",
+   "link": "",
+   "reviews": [
+    {"source": "heat26", "stars": 4.1}
+   ],
+   "pros": [
+    {"en": "Good marks in two comparisons.", "fa": "نمره خوب در دو مقایسه."}
+   ],
+   "cons": [
+    {"en": "Ask if it also works in new houses.", "fa": "بپرسید آیا در خانه نو هم کار می‌کند."}
+   ]
+  },
+  {
+   "id": "vamo",
+   "section": "energy",
+   "name": "vamo",
+   "place": "",
+   "area": "ask",
+   "link": "",
+   "reviews": [
+    {"source": "heat26", "stars": 4.4}
+   ],
+   "pros": [
+    {"en": "One of the three best scores in the comparison.", "fa": "یکی از سه امتیاز برتر در مقایسه."}
+   ],
+   "cons": [
+    {"en": "I do not know if it works in Hamburg. Ask this first.", "fa": "نمی‌دانم در هامبورگ کار می‌کند یا نه. اول همین را بپرسید."}
+   ]
+  },
+  {
+   "id": "hansetherm",
+   "section": "energy",
+   "name": "Hansetherm",
+   "place": "",
+   "area": "ask",
+   "link": "",
+   "reviews": [
+    {"source": "heat26", "stars": 4.4}
+   ],
+   "pros": [
+    {"en": "One of the three best scores in the comparison.", "fa": "یکی از سه امتیاز برتر در مقایسه."}
+   ],
+   "cons": [
+    {"en": "I do not know if it works in Hamburg. Ask this first.", "fa": "نمی‌دانم در هامبورگ کار می‌کند یا نه. اول همین را بپرسید."}
+   ]
+  },
+  {
+   "id": "profimaler-hamburg",
+   "section": "trades",
+   "name": "Profimaler Hamburg",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "https://profimaler-hamburg.de",
+   "reviews": [
+    {"source": "kde", "stars": 4.87, "count": 47}
+   ],
+   "pros": [
+    {"en": "Paint, floors, bath and electricity from one company. Also many reviews on other portals: 4.6 stars from 686.", "fa": "رنگ، کف، حمام و برق از یک شرکت. در پورتال‌های دیگر هم نظر زیاد دارد: ۴٫۶ ستاره از ۶۸۶."}
+   ],
+   "cons": [
+    {"en": "It brings other craftsmen for some work. Ask who will really come.", "fa": "برای بعضی کارها استادکار دیگری می‌آورد. بپرسید واقعاً چه کسی می‌آید."},
+    {"en": "No price list.", "fa": "فهرست قیمت ندارد."}
+   ]
+  },
+  {
+   "id": "das-handwerkshaus",
+   "section": "trades",
+   "name": "Das Handwerkshaus",
+   "place": "Wentorf near Hamburg",
+   "area": "hamburg",
+   "link": "",
+   "reviews": [
+    {"source": "pe1", "stars": 4.96, "count": 59}
+   ],
+   "pros": [
+    {"en": "Tiles, floors and baths. 58 of 59 reviewers give five stars.", "fa": "کاشی، کف و حمام. ۵۸ نفر از ۵۹ نفر پنج ستاره داده‌اند."}
+   ],
+   "cons": [
+    {"en": "The company collects these reviews itself, and some are several years old.", "fa": "این نظرها را خود شرکت جمع می‌کند و بعضی چند سال قدیمی‌اند."}
+   ]
+  },
+  {
+   "id": "die-malerprofis-hamburg",
+   "section": "trades",
+   "name": "Die Malerprofis Hamburg",
+   "place": "Norderstedt",
+   "area": "hamburg",
+   "link": "",
+   "reviews": [
+    {"source": "pe2", "stars": 4.6, "count": 24}
+   ],
+   "pros": [
+    {"en": "Paint, wallpaper, outside walls and floors.", "fa": "رنگ، کاغذدیواری، نما و کف."}
+   ],
+   "cons": [
+    {"en": "Only 24 reviews.", "fa": "فقط ۲۴ نظر."}
+   ]
+  },
+  {
+   "id": "raumwerq-innenausbau",
+   "section": "trades",
+   "name": "RaumwerQ Innenausbau",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "",
+   "reviews": [
+    {"source": "gtile", "stars": 5.0, "count": 49}
+   ],
+   "pros": [
+    {"en": "Best tiler in the comparison of 56 companies.", "fa": "بهترین کاشی‌کار در مقایسه ۵۶ شرکت."}
+   ],
+   "cons": [
+    {"en": "Good craftsmen have long waiting times. Ask early.", "fa": "استادکارهای خوب زمان انتظار طولانی دارند. زود بپرسید."}
+   ]
+  },
+  {
+   "id": "1a-fliesenleger-hamburg",
+   "section": "trades",
+   "name": "1A Fliesenleger Hamburg",
+   "place": "Hamburg-Altona",
+   "area": "hamburg",
+   "link": "",
+   "reviews": [
+    {"source": "gtile", "stars": 4.9, "count": 48}
+   ],
+   "pros": [
+    {"en": "Tiler with nearly only top reviews.", "fa": "کاشی‌کار با نظرهای تقریباً همه عالی."}
+   ],
+   "cons": [
+    {"en": "No price list.", "fa": "فهرست قیمت ندارد."}
+   ]
+  },
+  {
+   "id": "fliesen-bauer",
+   "section": "trades",
+   "name": "Fliesen Bauer",
+   "place": "Seevetal",
+   "area": "hamburg",
+   "link": "",
+   "reviews": [],
+   "pros": [
+    {"en": "Master company for tiles south of Hamburg, with 103 reviews on ProvenExpert.", "fa": "شرکت استادکاری کاشی در جنوب هامبورگ با ۱۰۳ نظر در ProvenExpert."}
+   ],
+   "cons": [
+    {"en": "I could not read the average of the reviews.", "fa": "میانگین نظرها را نتوانستم بخوانم."}
+   ]
+  },
+  {
+   "id": "schmudlach",
+   "section": "trades",
+   "name": "Schmudlach",
+   "place": "Hamburg-Wandsbek",
+   "area": "hamburg",
+   "link": "",
+   "reviews": [
+    {"source": "gfloor", "stars": 5.0, "count": 38}
+   ],
+   "pros": [
+    {"en": "Best floor company in the comparison of 69.", "fa": "بهترین شرکت کف در مقایسه ۶۹ شرکت."}
+   ],
+   "cons": [
+    {"en": "No price list.", "fa": "فهرست قیمت ندارد."}
+   ]
+  },
+  {
+   "id": "bodenschmiede",
+   "section": "trades",
+   "name": "Bodenschmiede",
+   "place": "Hamburg-Nord",
+   "area": "hamburg",
+   "link": "",
+   "reviews": [
+    {"source": "gfloor", "stars": 5.0, "count": 27}
+   ],
+   "pros": [
+    {"en": "Place 3 of 69 floor companies.", "fa": "رتبه ۳ از ۶۹ شرکت کف."}
+   ],
+   "cons": [
+    {"en": "Only 27 reviews.", "fa": "فقط ۲۷ نظر."}
+   ]
+  },
+  {
+   "id": "schmekal-tischlerei",
+   "section": "trades",
+   "name": "Schmekal Tischlerei",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "",
+   "reviews": [
+    {"source": "gwindow", "stars": 5.0, "count": 62}
+   ],
+   "pros": [
+    {"en": "Carpenter for windows and doors, best one in the comparison.", "fa": "نجار پنجره و در، بهترین در مقایسه."}
+   ],
+   "cons": [
+    {"en": "Windows usually belong to the house contract. Use this company for a second opinion on the price.", "fa": "پنجره معمولاً در قرارداد خانه است. از این شرکت برای نظر دوم درباره قیمت استفاده کنید."}
+   ]
+  },
+  {
+   "id": "kizo-bau",
+   "section": "trades",
+   "name": "Kizo Bau",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "",
+   "reviews": [
+    {"source": "gbuild", "stars": 4.9, "count": 11}
+   ],
+   "pros": [
+    {"en": "Best building company in the comparison of 62.", "fa": "بهترین شرکت ساختمانی در مقایسه ۶۲ شرکت."}
+   ],
+   "cons": [
+    {"en": "There are too few reviews for a rating.", "fa": "تعداد نظرها برای امتیاز دادن خیلی کم است."}
+   ]
+  },
+  {
+   "id": "elbgaerten",
+   "section": "garden",
+   "name": "Elbgärten",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "",
+   "reviews": [],
+   "pros": [
+    {"en": "Garden company from Hamburg, listed in the comparison.", "fa": "شرکت باغبانی هامبورگ که در مقایسه آمده است."}
+   ],
+   "cons": [
+    {"en": "I could not read its stars. Look at the comparison above.", "fa": "ستاره‌هایش را نتوانستم بخوانم. مقایسه بالا را ببینید."}
+   ]
+  },
+  {
+   "id": "louwien-garten-und-landschaftsbau",
+   "section": "garden",
+   "name": "Louwien Garten- und Landschaftsbau",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "",
+   "reviews": [],
+   "pros": [
+    {"en": "Garden company from Hamburg, listed in the comparison.", "fa": "شرکت باغبانی هامبورگ که در مقایسه آمده است."}
+   ],
+   "cons": [
+    {"en": "I could not read its stars. Look at the comparison above.", "fa": "ستاره‌هایش را نتوانستم بخوانم. مقایسه بالا را ببینید."}
+   ]
+  },
+  {
+   "id": "mein-garten-hamburg",
+   "section": "garden",
+   "name": "Mein Garten Hamburg",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "",
+   "reviews": [],
+   "pros": [
+    {"en": "Garden and winter service, listed in the comparison.", "fa": "باغبانی و خدمات زمستانی که در مقایسه آمده است."}
+   ],
+   "cons": [
+    {"en": "I could not read its stars. Look at the comparison above.", "fa": "ستاره‌هایش را نتوانستم بخوانم. مقایسه بالا را ببینید."}
+   ]
+  },
+  {
+   "id": "kuechen-aktuell",
+   "section": "kitchen",
+   "name": "Küchen Aktuell",
+   "place": "Braunschweig",
+   "area": "ask",
+   "link": "https://www.kuechen-aktuell.de",
+   "reviews": [
+    {"source": "kitchen26", "mark": "very good"}
+   ],
+   "pros": [
+    {"en": "Place 1 of 39, also for the advice and for changes in the plan.", "fa": "رتبه ۱ از ۳۹، حتی برای مشاوره و تغییر در نقشه."}
+   ],
+   "cons": [
+    {"en": "I do not know if there is a shop in Hamburg. Look on the website.", "fa": "نمی‌دانم در هامبورگ فروشگاه دارد یا نه. سایت را ببینید."}
+   ]
+  },
+  {
+   "id": "ikea",
+   "section": "kitchen",
+   "name": "IKEA",
+   "place": "Hamburg: three shops",
+   "area": "hamburg",
+   "link": "https://www.ikea.com/de",
+   "own": true,
+   "reviews": [
+    {"source": "kitchen26", "mark": "very good"}
+   ],
+   "pros": [
+    {"en": "Clear prices, and you can put everything together yourself. The best one for own work.", "fa": "قیمت روشن، و همه چیز را خودتان می‌توانید سرهم کنید. بهترین برای کار شخصی."}
+   ],
+   "cons": [
+    {"en": "You plan a lot yourself. Let somebody check the measures of the room.", "fa": "بخش زیادی را خودتان طراحی می‌کنید. بگذارید کسی اندازه‌های اتاق را بررسی کند."}
+   ]
+  },
+  {
+   "id": "hoeffner",
+   "section": "kitchen",
+   "name": "Höffner",
+   "place": "Hamburg-Eidelstedt, Barsbüttel",
+   "area": "hamburg",
+   "link": "https://www.hoeffner.de",
+   "reviews": [
+    {"source": "kitchen26", "mark": "very good"}
+   ],
+   "pros": [
+    {"en": "“Very good” with customers, with large show rooms near Hamburg.", "fa": "از نظر مشتری‌ها «خیلی خوب»، با نمایشگاه‌های بزرگ نزدیک هامبورگ."}
+   ],
+   "cons": [
+    {"en": "Large furniture houses often start with a high price and a big discount. Compare only the final price.", "fa": "فروشگاه‌های بزرگ مبلمان اغلب با قیمت بالا و تخفیف بزرگ شروع می‌کنند. فقط قیمت نهایی را مقایسه کنید."}
+   ]
+  },
+  {
+   "id": "xxxlutz",
+   "section": "kitchen",
+   "name": "XXXLutz",
+   "place": "Germany",
+   "area": "ask",
+   "link": "https://www.xxxlutz.de",
+   "reviews": [
+    {"source": "kitchen26", "mark": "very good"}
+   ],
+   "pros": [
+    {"en": "“Very good” with customers and among the best three in one part of the study.", "fa": "از نظر مشتری‌ها «خیلی خوب» و در یک بخش بررسی بین سه تای برتر."}
+   ],
+   "cons": [
+    {"en": "I do not know if there is a shop in Hamburg. Look on the website.", "fa": "نمی‌دانم در هامبورگ فروشگاه دارد یا نه. سایت را ببینید."}
+   ]
+  },
+  {
+   "id": "marquardt-kuechen",
+   "section": "kitchen",
+   "name": "MARQUARDT KÜCHEN",
+   "place": "Germany",
+   "area": "ask",
+   "link": "https://www.marquardt-kuechen.de",
+   "reviews": [
+    {"source": "kitchen26", "mark": "very good"}
+   ],
+   "pros": [
+    {"en": "Known for stone worktops from its own factory.", "fa": "معروف به صفحه سنگی از کارخانه خودش."}
+   ],
+   "cons": [
+    {"en": "I do not know if there is a shop in Hamburg. Look on the website.", "fa": "نمی‌دانم در هامبورگ فروشگاه دارد یا نه. سایت را ببینید."}
+   ]
+  },
+  {
+   "id": "kueche-co",
+   "section": "kitchen",
+   "name": "Küche&Co",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "https://www.kueche-co.de",
+   "reviews": [
+    {"source": "kitchen26", "mark": "very good"}
+   ],
+   "pros": [
+    {"en": "Many small studios. The company has its home in Hamburg.", "fa": "استودیوهای کوچک زیاد. محل شرکت در هامبورگ است."}
+   ],
+   "cons": [
+    {"en": "Each studio has its own owner, so the quality can be different.", "fa": "هر استودیو صاحب خودش را دارد، پس کیفیت می‌تواند فرق کند."}
+   ]
+  },
+  {
+   "id": "reddy-kuechen",
+   "section": "kitchen",
+   "name": "REDDY Küchen",
+   "place": "Germany",
+   "area": "ask",
+   "link": "https://www.reddy.de",
+   "reviews": [
+    {"source": "kitchen26", "mark": "very good"}
+   ],
+   "pros": [
+    {"en": "“Very good” with customers.", "fa": "از نظر مشتری‌ها «خیلی خوب»."}
+   ],
+   "cons": [
+    {"en": "I do not know if there is a shop in Hamburg. Look on the website.", "fa": "نمی‌دانم در هامبورگ فروشگاه دارد یا نه. سایت را ببینید."}
+   ]
+  },
+  {
+   "id": "alma-kuechen",
+   "section": "kitchen",
+   "name": "alma KÜCHEN",
+   "place": "Germany",
+   "area": "ask",
+   "link": "https://www.alma-kuechen.de",
+   "reviews": [
+    {"source": "kitchen26", "mark": "very good"}
+   ],
+   "pros": [
+    {"en": "“Very good” with customers.", "fa": "از نظر مشتری‌ها «خیلی خوب»."}
+   ],
+   "cons": [
+    {"en": "I do not know if there is a shop in Hamburg. Look on the website.", "fa": "نمی‌دانم در هامبورگ فروشگاه دارد یا نه. سایت را ببینید."}
+   ]
+  },
+  {
+   "id": "musterhaus-kuechen",
+   "section": "kitchen",
+   "name": "musterhaus küchen",
+   "place": "Group of many shops",
+   "area": "germany",
+   "link": "https://www.musterhauskuechen.de",
+   "reviews": [
+    {"source": "kitchen26", "mark": "very good"}
+   ],
+   "pros": [
+    {"en": "Group of independent kitchen shops, also small ones near you.", "fa": "گروهی از فروشگاه‌های مستقل آشپزخانه، حتی کوچک‌های نزدیک شما."}
+   ],
+   "cons": [
+    {"en": "Each shop is different. Read the reviews of the shop itself.", "fa": "هر فروشگاه فرق دارد. نظرهای خود فروشگاه را بخوانید."}
+   ]
+  },
+  {
+   "id": "schmidt-kuechen",
+   "section": "kitchen",
+   "name": "SCHMIDT Küchen",
+   "place": "Germany",
+   "area": "ask",
+   "link": "",
+   "reviews": [
+    {"source": "kitchen26", "mark": "good"}
+   ],
+   "pros": [
+    {"en": "“Good” with customers.", "fa": "از نظر مشتری‌ها «خوب»."}
+   ],
+   "cons": [
+    {"en": "I do not know if there is a shop in Hamburg. Look on the website.", "fa": "نمی‌دانم در هامبورگ فروشگاه دارد یا نه. سایت را ببینید."}
+   ]
+  },
+  {
+   "id": "asmo-kuechen",
+   "section": "kitchen",
+   "name": "ASMO KÜCHEN",
+   "place": "Germany",
+   "area": "ask",
+   "link": "",
+   "reviews": [
+    {"source": "kitchen26", "mark": "good"}
+   ],
+   "pros": [
+    {"en": "“Good” with customers.", "fa": "از نظر مشتری‌ها «خوب»."}
+   ],
+   "cons": [
+    {"en": "I do not know if there is a shop in Hamburg. Look on the website.", "fa": "نمی‌دانم در هامبورگ فروشگاه دارد یا نه. سایت را ببینید."}
+   ]
+  },
+  {
+   "id": "bauhaus",
+   "section": "shop",
+   "name": "BAUHAUS",
+   "place": "Hamburg: several shops",
+   "area": "hamburg",
+   "link": "https://www.bauhaus.info",
+   "reviews": [
+    {"source": "shop26", "mark": "very good"},
+    {"source": "shop26b", "mark": "very good"},
+    {"source": "kunde26", "grade": 2.16}
+   ],
+   "pros": [
+    {"en": "Place 1 for price-performance, and customers trust it the most.", "fa": "رتبه ۱ برای ارزش نسبت به قیمت، و بیشترین اعتماد مشتری‌ها را دارد."}
+   ],
+   "cons": [
+    {"en": "Big shops with much choice. Write a list at home, or you buy too much.", "fa": "فروشگاه بزرگ با انتخاب زیاد. در خانه فهرست بنویسید، وگرنه زیاد می‌خرید."}
+   ]
+  },
+  {
+   "id": "obi",
+   "section": "shop",
+   "name": "OBI",
+   "place": "Hamburg: several shops",
+   "area": "hamburg",
+   "link": "https://www.obi.de",
+   "reviews": [
+    {"source": "shop26", "mark": "very good"},
+    {"source": "shop26b", "mark": "very good"}
+   ],
+   "pros": [
+    {"en": "“Very good” for price-performance.", "fa": "برای ارزش نسبت به قیمت «خیلی خوب»."}
+   ],
+   "cons": [
+    {"en": "Not every shop has everything. Look at the stock on the website first.", "fa": "هر فروشگاه همه چیز را ندارد. اول موجودی را در سایت ببینید."}
+   ]
+  },
+  {
+   "id": "hornbach",
+   "section": "shop",
+   "name": "HORNBACH",
+   "place": "Hamburg: several shops",
+   "area": "hamburg",
+   "link": "https://www.hornbach.de",
+   "reviews": [
+    {"source": "shop26b", "mark": "good"},
+    {"source": "kunde26", "grade": 2.03}
+   ],
+   "pros": [
+    {"en": "Best mark for satisfaction in 2026, the third time in a row.", "fa": "بهترین نمره رضایت در ۲۰۲۶، برای سومین بار پشت سر هم."}
+   ],
+   "cons": [
+    {"en": "It is not in the list of the best for price-performance.", "fa": "در فهرست بهترین‌ها برای ارزش نسبت به قیمت نیست."}
+   ]
+  },
+  {
+   "id": "toom-baumarkt",
+   "section": "shop",
+   "name": "toom Baumarkt",
+   "place": "Germany",
+   "area": "ask",
+   "link": "https://toom.de",
+   "reviews": [
+    {"source": "shop26", "mark": "good"},
+    {"source": "shop26b", "mark": "very good"}
+   ],
+   "pros": [
+    {"en": "“Good” for price-performance.", "fa": "برای ارزش نسبت به قیمت «خوب»."}
+   ],
+   "cons": [
+    {"en": "I do not know if there is a shop in Hamburg. Look on the website.", "fa": "نمی‌دانم در هامبورگ فروشگاه دارد یا نه. سایت را ببینید."}
+   ]
+  },
+  {
+   "id": "hagebau",
+   "section": "shop",
+   "name": "hagebau",
+   "place": "Germany",
+   "area": "ask",
+   "link": "https://www.hagebau.de",
+   "reviews": [
+    {"source": "shop26b", "mark": "very good"}
+   ],
+   "pros": [
+    {"en": "Often also sells to craftsmen, so it has real building material.", "fa": "اغلب به استادکارها هم می‌فروشد، پس مصالح واقعی ساختمان دارد."}
+   ],
+   "cons": [
+    {"en": "I do not know if there is a shop in Hamburg. Look on the website.", "fa": "نمی‌دانم در هامبورگ فروشگاه دارد یا نه. سایت را ببینید."}
+   ]
+  },
+  {
+   "id": "hellweg",
+   "section": "shop",
+   "name": "HELLWEG",
+   "place": "Germany",
+   "area": "ask",
+   "link": "https://www.hellweg.de",
+   "reviews": [
+    {"source": "shop26b", "mark": "very good"}
+   ],
+   "pros": [
+    {"en": "Place 1 in the study “around the house”.", "fa": "رتبه ۱ در بررسی «دور خانه»."}
+   ],
+   "cons": [
+    {"en": "I do not know if there is a shop in Hamburg. Look on the website.", "fa": "نمی‌دانم در هامبورگ فروشگاه دارد یا نه. سایت را ببینید."}
+   ]
+  },
+  {
+   "id": "sonderpreis-baumarkt",
+   "section": "shop",
+   "name": "Sonderpreis Baumarkt",
+   "place": "Germany",
+   "area": "ask",
+   "link": "https://www.sonderpreis-baumarkt.de",
+   "reviews": [
+    {"source": "shop26", "mark": "very good"}
+   ],
+   "pros": [
+    {"en": "Place 2 for price-performance. Good for simple tools.", "fa": "رتبه ۲ برای ارزش نسبت به قیمت. برای ابزار ساده خوب است."}
+   ],
+   "cons": [
+    {"en": "Small shops with less choice.", "fa": "فروشگاه کوچک با انتخاب کمتر."}
+   ]
+  },
+  {
+   "id": "myhammer",
+   "section": "portal",
+   "name": "MyHammer",
+   "place": "Germany",
+   "area": "hamburg",
+   "link": "https://www.my-hammer.de",
+   "reviews": [],
+   "pros": [
+    {"en": "You write what you need, and several craftsmen near you answer. You see the reviews of each one.", "fa": "می‌نویسید چه لازم دارید و چند استادکار نزدیک شما جواب می‌دهند. نظرهای هر کدام را می‌بینید."}
+   ],
+   "cons": [
+    {"en": "Craftsmen pay for the contact. Write the job exactly, or the offers cannot be compared.", "fa": "استادکار برای تماس پول می‌دهد. کار را دقیق بنویسید، وگرنه پیشنهادها قابل مقایسه نیستند."}
+   ]
+  },
+  {
+   "id": "check24-profis",
+   "section": "portal",
+   "name": "CHECK24 Profis",
+   "place": "Germany",
+   "area": "hamburg",
+   "link": "https://profis.check24.de",
+   "reviews": [],
+   "pros": [
+    {"en": "You compare the craftsmen yourself and choose one.", "fa": "استادکارها را خودتان مقایسه می‌کنید و یکی را انتخاب می‌کنید."}
+   ],
+   "cons": [
+    {"en": "Craftsmen pay for each contact, on average about €25. This cost is somewhere in your price.", "fa": "استادکار برای هر تماس پول می‌دهد، به طور میانگین حدود ۲۵ یورو. این هزینه جایی در قیمت شماست."}
+   ]
+  },
+  {
+   "id": "aroundhome",
+   "section": "portal",
+   "name": "Aroundhome",
+   "place": "Berlin",
+   "area": "hamburg",
+   "link": "https://www.aroundhome.de",
+   "reviews": [],
+   "pros": [
+    {"en": "Good for large things like a kitchen, solar panels or a garage: you get up to three companies.", "fa": "برای چیزهای بزرگ مثل آشپزخانه، پنل یا گاراژ خوب است: تا سه شرکت می‌گیرید."}
+   ],
+   "cons": [
+    {"en": "The portal chooses the companies, not you. Expect many phone calls.", "fa": "شرکت‌ها را پورتال انتخاب می‌کند، نه شما. منتظر تماس‌های زیاد باشید."}
+   ]
+  },
+  {
+   "id": "blauarbeit",
+   "section": "portal",
+   "name": "Blauarbeit",
+   "place": "Germany",
+   "area": "hamburg",
+   "link": "https://www.blauarbeit.de",
+   "reviews": [],
+   "pros": [
+    {"en": "Craftsmen pay a fixed fee per month and not for each contact, so small jobs have a chance too.", "fa": "استادکار ماهانه مبلغ ثابت می‌دهد، نه برای هر تماس، پس کارهای کوچک هم شانس دارند."}
+   ],
+   "cons": [
+    {"en": "Fewer companies than the big portals.", "fa": "شرکت‌های کمتر از پورتال‌های بزرگ."}
+   ]
+  },
+  {
+   "id": "energieeffizienz-experten",
+   "section": "office",
+   "name": "Energieeffizienz-Experten",
+   "place": "Germany",
+   "area": "hamburg",
+   "link": "https://www.energie-effizienz-experten.de",
+   "reviews": [],
+   "pros": [
+    {"en": "The official list of energy experts. Without such an expert you get no KfW loan.", "fa": "فهرست رسمی کارشناس‌های انرژی. بدون چنین کارشناسی وام KfW نمی‌گیرید."}
+   ],
+   "cons": [
+    {"en": "The list shows names, not quality. Ask for two finished KfW houses.", "fa": "فهرست نام‌ها را نشان می‌دهد، نه کیفیت را. دو خانه KfW تمام‌شده بخواهید."}
+   ]
+  },
+  {
+   "id": "verbraucherzentrale-hamburg",
+   "section": "office",
+   "name": "Verbraucherzentrale Hamburg",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "https://www.vzhh.de",
+   "reviews": [],
+   "pros": [
+    {"en": "Neutral advice for private people, also about building contracts. No membership.", "fa": "مشاوره بی‌طرف برای آدم‌های خصوصی، حتی درباره قرارداد ساخت. بدون عضویت."}
+   ],
+   "cons": [
+    {"en": "Appointments can take some weeks. Ask before the company makes pressure.", "fa": "وقت گرفتن می‌تواند چند هفته طول بکشد. قبل از اینکه شرکت فشار بیاورد بپرسید."}
+   ]
+  },
+  {
+   "id": "hamburgische-architektenkammer",
+   "section": "office",
+   "name": "Hamburgische Architektenkammer",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "https://www.akhh.de",
+   "reviews": [],
+   "pros": [
+    {"en": "Official list of architects in Hamburg.", "fa": "فهرست رسمی معمارهای هامبورگ."}
+   ],
+   "cons": [
+    {"en": "An architect costs about 10 to 15% of the building cost.", "fa": "معمار حدود ۱۰ تا ۱۵ درصد هزینه ساخت می‌گیرد."}
+   ]
+  },
+  {
+   "id": "hamburgische-ingenieurkammer-bau",
+   "section": "office",
+   "name": "Hamburgische Ingenieurkammer-Bau",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "https://www.hikb.de",
+   "reviews": [],
+   "pros": [
+    {"en": "Official list of engineers, for example for statics and measuring land.", "fa": "فهرست رسمی مهندس‌ها، مثلاً برای سازه و اندازه‌گیری زمین."}
+   ],
+   "cons": [
+    {"en": "Usually your builder brings the engineer. You need the list only if you build with an architect.", "fa": "معمولاً سازنده مهندس را می‌آورد. فقط اگر با معمار می‌سازید به فهرست نیاز دارید."}
+   ]
+  },
+  {
+   "id": "handwerkskammer-hamburg",
+   "section": "office",
+   "name": "Handwerkskammer Hamburg",
+   "place": "Hamburg",
+   "area": "hamburg",
+   "link": "https://www.hwk-hamburg.de",
+   "reviews": [],
+   "pros": [
+    {"en": "Here you can check if a craftsman is a registered master, and it helps when there is a fight.", "fa": "اینجا می‌توانید بررسی کنید استادکار ثبت‌شده است یا نه، و هنگام اختلاف کمک می‌کند."}
+   ],
+   "cons": [
+    {"en": "It gives no prices and no stars.", "fa": "قیمت و ستاره نمی‌دهد."}
+   ]
+  },
+  {
+   "id": "notar-search",
+   "section": "office",
+   "name": "Notar search",
+   "place": "Germany",
+   "area": "hamburg",
+   "link": "https://www.notar.de",
+   "reviews": [],
+   "pros": [
+    {"en": "Official list of all notaries. You may choose the notary yourself.", "fa": "فهرست رسمی همه سردفترها. سردفتر را خودتان می‌توانید انتخاب کنید."}
+   ],
+   "cons": [
+    {"en": "All notaries cost the same, so choose one with an early appointment.", "fa": "قیمت همه سردفترها یکسان است، پس کسی را انتخاب کنید که زود وقت دارد."}
+   ]
+  }
+ ]
+}

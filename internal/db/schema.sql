@@ -129,7 +129,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS app_user_name ON app_user (lower(name));
 CREATE TABLE IF NOT EXISTS company (
     id         bigserial PRIMARY KEY,
     name       text NOT NULL,
-    kind       text NOT NULL,               -- builder or bank
+    kind       text NOT NULL,               -- builder, bank or a section of the directory (kitchen, trades ...)
     area       text NOT NULL,
     price      numeric,                     -- € per m² of house, only builders
     included   text NOT NULL,

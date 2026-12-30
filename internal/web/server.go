@@ -16,6 +16,7 @@ import (
 
 	"eigenland/internal/book"
 	"eigenland/internal/collect"
+	"eigenland/internal/directory"
 )
 
 type Server struct {
@@ -27,11 +28,12 @@ type Server struct {
 	jobs      context.Context // lives as long as the app, not as one request
 	logins    logins
 	library   library
+	directory *directory.Directory
 	assistant Assistant
 }
 
-func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.FS, text *book.Book, ai Assistant) http.Handler {
-	s := &Server{db: db, collector: collector, lookup: collect.NewLookup(db), ui: ui, jobs: jobs, logins: newLogins(), assistant: ai}
+func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.FS, text *book.Book, companies *directory.Directory, ai Assistant) http.Handler {
+	s := &Server{db: db, collector: collector, lookup: collect.NewLookup(db), ui: ui, jobs: jobs, logins: newLogins(), directory: companies, assistant: ai}
 	s.library.set(text, nil)
 	s.loadBook(jobs)
 	mux := http.NewServeMux() // mux = multiplexer, the router
@@ -55,6 +57,7 @@ func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.F
 	mux.HandleFunc("POST /api/users", s.addUser)
 	mux.HandleFunc("PUT /api/settings", s.needs(false, s.saveSettings))
 	mux.HandleFunc("PUT /api/admin/users", s.needs(true, s.setAdmin))
+	mux.HandleFunc("GET /api/directory", s.needs(false, s.readDirectory))
 	mux.HandleFunc("GET /api/companies", s.needs(false, s.companies))
 	mux.HandleFunc("POST /api/companies", s.needs(false, s.saveCompany))
 	mux.HandleFunc("PUT /api/companies/{id}", s.needs(false, s.saveCompany))

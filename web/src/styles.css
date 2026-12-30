@@ -138,3 +138,28 @@ html[dir=rtl] .map-card .maplibregl-ctrl-attrib{max-width:calc(100% - 245px)}
 /* Farsi tables use the same font as the Farsi paragraphs, so bold works too. */
 .book .table-wrap[dir=rtl] .book-table,.book .book-table td[lang=fa]{font-family:Vazirmatn,'Noto Sans Arabic','Segoe UI',Tahoma,sans-serif}
 .book article[lang=fa] .story-text .book-table{font-variant-numeric:normal} /* even spacing of the Farsi digits, as in the text */
+/* Companies: the directory, the guide "Do it yourself" and our list. */
+.tabs{display:flex;gap:4px;border-bottom:1px solid #dfe5df;margin-bottom:18px;flex-wrap:wrap}.tabs button{border:0;background:none;padding:10px 14px;font-weight:700;font-size:14px;color:#66736b;border-bottom:3px solid transparent;margin-bottom:-1px}.tabs button[aria-selected=true]{color:#27745b;border-bottom-color:#27745b}
+.chips small{opacity:.7}.section-head{margin:18px 0 0}.section-head p{margin:4px 0;line-height:1.6}
+.save-box{background:#edf6ef;border-radius:12px;padding:14px 18px;margin:14px 0;font-size:14px;line-height:1.6}.save-box h3{font-size:15px;margin:0}.save-box p{margin:8px 0}.save-box ul{margin:0;padding-inline-start:20px;list-style:disc}.save-box a{color:#27745b;text-decoration:underline}
+.dir-tools{margin:14px 0;font-size:13px}.dir-tools label{display:inline-flex;align-items:center;gap:7px}.dir-tools .find{flex:1 1 220px;max-width:360px;background:#fff;border:1px solid #dfe5df;border-radius:10px;padding:0 11px}.dir-tools .find input{flex:1;min-width:0;border:0;background:none;padding:10px 0}
+.page-grid>.dir-card{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;font-size:13px;line-height:1.55}.dir-card h4{margin:10px 0 2px;font-size:12px;color:#66736b}.dir-card ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.dir-card p{margin:2px 0 6px}
+.dir-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.rating{display:grid;justify-items:end;text-align:end;max-width:45%}.rating strong{font:800 34px/1.1 Manrope,Vazirmatn,sans-serif}.rating small{font-size:11px;color:#76827a}
+.dir-card .price{margin:10px 0 6px}.dir-card .reviews{border-block:1px solid #edf0ed;padding-block:8px}
+.dir-pros li,.dir-cons li{display:flex;gap:7px;align-items:flex-start}.dir-pros svg,.dir-cons svg{flex:none;margin-top:3px;stroke-width:3}.dir-pros svg{color:#27745b}.dir-cons svg{color:#b74e45}
+.dir-card .actions{margin-top:auto;padding-top:12px}.dir-card .actions a.btn{text-decoration:none;color:#34433c}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.how{margin-top:18px;font-size:13px;line-height:1.65;overflow-wrap:anywhere}.how summary{cursor:pointer;font-weight:700}.how ul{padding-inline-start:20px;list-style:disc}
+.diy{max-width:860px;margin:0 auto;line-height:1.65;font-size:14px}.diy .demo-note{font-size:14px;margin:16px 0}.diy .demo-note h3{margin:0 0 4px;font-size:15px}.diy .demo-note ol{margin:0;padding-inline-start:22px;list-style:decimal}.diy section{display:grid;gap:10px;margin-top:24px}
+.work{min-width:0;overflow-wrap:anywhere;scroll-margin:12px}.work h3{margin:0;font:inherit}.work-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;border:0;background:none;padding:0;text-align:start;color:inherit}.work-head>b{font-size:16px}.work-head>small{grid-column:1;color:#76827a}.work-head>svg{grid-column:2;grid-row:1/3;align-self:center}.work-head[aria-expanded=true]>svg{transform:rotate(180deg)}
+.work-numbers{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:13px}
+.work-body h4{margin:14px 0 2px;font-size:13px;color:#27745b}.work-body p{margin:6px 0}.work-body ol,.work-body ul{margin:4px 0;padding-inline-start:22px;list-style:decimal}.work-body ul{list-style:disc}.work-body .btn{margin-top:12px}.work-body a{color:#27745b;text-decoration:underline}
+.dir-card h4,.save-box h3,.diy h3,.work-body h4,.section-head h2{font-weight:700}
+/* Long texts are easy to read: large, dark and with air. */
+.section-head p:not(.muted),.save-box p,.save-box li,.work-body p,.work-body li,.diy>p,.diy .demo-note{font-size:15.5px;line-height:1.65;color:#24302c}.diy>p.muted{color:#66736b}
+.page-grid>.dir-card .dir-pros li,.page-grid>.dir-card .dir-cons li{font-size:14.5px;line-height:1.65;color:#24302c}
+.work-body h4{color:#24302c;font-size:15.5px;margin:18px 0 2px}.diy .demo-note ol{font-size:inherit}
+html[lang=fa] :is(.section-head p:not(.muted),.save-box p,.save-box li,.work-body p,.work-body li,.diy>p,.diy .demo-note,.page-grid>.dir-card .dir-pros li,.page-grid>.dir-card .dir-cons li){line-height:1.9}
+html[lang=fa] :is(.diy,.work-body) ol,.book article[lang=fa] .story-text ol{list-style-type:persian}
+.page-grid>.dir-card .actions{gap:5px}.page-grid>.dir-card .actions .btn{padding:8px 6px;font-size:12px;gap:4px;white-space:nowrap}
+.work-head{font-weight:400}.work-head>small{font-size:13px}

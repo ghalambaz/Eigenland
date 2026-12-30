@@ -41,6 +41,11 @@ Style of the book (Mohammad's wish, 30 Dec 2026): connected text, not short note
 "Before you start" (what to know first), explains why, says how to read a table and what it means, and ends with a
 sentence to the next chapter. Example family: Sara and Reza. Important words are marked `{shown text = German word}`;
 the German word must be in `words.txt`, and the reader sees the translation with the mouse on it (`Gloss.tsx`).
+Company directory (`internal/directory`): `companies.json` (114 companies in 11 sections, sources, pros and cons) and
+`works.json` ("Do it yourself": savings, hours, steps). The rating is never in the file, `rate()` calculates it: reviews 70%
+and price 30% for house companies, only reviews for the others; the same rule is explained in the UI (`Finder.tsx`). Change
+both together. Every number needs a source with a date; without one leave it out. Checked on 30 Dec 2026, check again after
+six months. Own entries of the users stay in the table `company` (tab "Our list").
 Ask AI (`internal/web/ask.go`): sends the whole English book and the question to the Claude API.
 Never send salary, savings or plots. The key is in `.env`; never read or print it.
 Not tested with the real Claude API yet, only with a test server.
