@@ -56,7 +56,8 @@ Delete everything, also the data: `docker compose down -v`.
 - English or Farsi (right to left, Vazirmatn font, Persian digits), chosen by each user
 
 - Book: 53 chapters, first the theory for beginners, then land, house types, costs, loans, taxes and contracts, in English and
-  Farsi with the German terms, with search, letters and a dictionary
+  Farsi with the German terms, with search, letters and a dictionary. Important words have a line under them: put the
+  mouse on a word (or tap it) and you see the translation
 - The book as a zip: every user can download it, an admin can change the texts and upload it
 - Ask AI: answers questions from the book (needs a key, see below)
 

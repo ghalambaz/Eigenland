@@ -138,3 +138,10 @@ func TestZip(t *testing.T) {
 		t.Error("this is no zip")
 	}
 }
+
+func TestKeepOrder(t *testing.T) {
+	got := keepOrder("شرط (§ 7b EStG) و {بند = § 7b}\n```\nnach § 34\n```")
+	if want := "شرط (\u200e§ 7b EStG) و {بند = § 7b}\n```\nnach § 34\n```"; got != want {
+		t.Errorf("%q", got)
+	}
+}

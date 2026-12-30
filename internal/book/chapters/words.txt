@@ -1,20 +1,27 @@
 Abnahme | acceptance of the building | تحویل گرفتن رسمی ساختمان
+Abnahmeprotokoll | paper with all mistakes on the day of the keys | صورت‌جلسه تحویل با همه ایرادها
 Abriss | demolition of an old house | تخریب خانه
 Abschreibung, AfA | yearly tax deduction of the building cost | استهلاک مالیاتی
 Abstandsfläche | free distance to the neighbour | فاصله آزاد تا همسایه
 Abteilung I | part 1 of the land register: the owner | بخش اول دفتر املاک: مالک
 Abteilung II | part 2 of the land register: rights of others | بخش دوم دفتر املاک: حق دیگران
 Abteilung III | part 3 of the land register: money rights | بخش سوم دفتر املاک: حق‌های پولی
+Altersvorsorgedepot | new saving plan for old age, from 2027 | طرح جدید پس‌انداز بازنشستگی
 Altlasten | old pollution in the soil | آلودگی قدیمی خاک
 Altlastenkataster | list of polluted land | فهرست زمین‌های آلوده
 Anliegerbescheinigung | official paper about open street costs | برگه رسمی هزینه‌های باز خیابان
 Annuität | fixed yearly payment of a loan | قسط ثابت سالانه
+Annuitätendarlehen | normal house loan, the same payment every month | وام معمولی با قسط ثابت
 Anschlussfinanzierung | new loan after the fixed time | وام بعدی پس از نرخ ثابت
+Arbeitnehmer-Pauschbetrag | flat deduction for every employee | کسر ثابت شغلی هر کارمند
+Arbeitnehmersparzulage | small state gift for employees who save | هدیه دولت به کارمند پس‌اندازکننده
 Aufenthaltsraum | room for living | اتاق قابل زندگی
 Auflassungsvormerkung | reserved ownership in the land register | رزرو مالکیت در سند
 Ausbauhaus | house you finish yourself | خانه نیمه‌آماده
 Außenanlagen | outside works: garden, path, terrace | محوطه بیرونی خانه
 Außenbereich | land outside the town | زمین بیرون شهر
+Auszahlung nach Baufortschritt | the bank pays when a part of the house is ready | پرداخت بر اساس پیشرفت ساخت
+Bau-Turbo | new rule that allows homes against the plan, until 2030 | قاعده جدید اجازه خانه برخلاف نقشه تا ۲۰۳۰
 Bauantrag | request for a building permit | درخواست پروانه ساخت
 Baubeschreibung | building description | شرح ساختمان
 Baugenehmigung | building permit | پروانه ساخت
@@ -22,6 +29,7 @@ Baugesetzbuch (BauGB) | building code of Germany | قانون ساخت آلما�
 Baugrenze | line the house must not cross | خط مرزی ساخت
 Bauland | building land | زمین ساختمانی
 Baulast | public duty on a plot | تعهد رسمی روی زمین
+Baulastenverzeichnis | list of building duties on land | فهرست تعهدهای ساختمانی زمین
 Bauleiter | site manager | مدیر ساختمان
 Baulinie | line the house must stand on | خطی که خانه باید روی آن باشد
 Baulücke | gap between two houses | زمین خالی بین دو خانه
@@ -29,13 +37,17 @@ Baunebenkosten | side costs of building | هزینه‌های جانبی ساخ�
 Bauordnung | building law of the state | قانون ساخت ایالت
 Bausachverständiger | independent building expert | کارشناس مستقل ساختمان
 bauseits | done or paid by the owner | به عهده مالک
+Bausparvertrag | building savings contract | قرارداد پس‌انداز ساختمانی
 Baustufenplan | old building plan of Hamburg | طرح ضوابط قدیمی هامبورگ
 Bauträger | developer who sells land with house | سازنده و فروشنده
+bauträgerfrei | land where you may choose any builder | زمین با انتخاب آزاد سازنده
 Bauvorbescheid | binding early building answer | پاسخ رسمی اولیه ساخت
+Bauzeitzinsen | interest while you build | بهره زمان ساخت
 Bauzwang | duty to build within a fixed time | اجبار به ساخت در زمان مشخص
 Bebauungsplan (B-Plan) | local building plan | طرح ضوابط ساخت منطقه
 Befreiung | exception from the building plan | استثنا از طرح ضوابط
 Beleihung | loan compared with house value | نسبت وام به ارزش خانه
+Beleihungsauslauf | loan compared with the value of the house | نسبت وام به ارزش خانه
 Beleihungswert | careful value for the bank | ارزش محتاطانه خانه برای بانک
 Bemusterung | choosing tiles, doors, sockets | انتخاب مصالح و امکانات
 Bereitstellungszinsen | fee for unused loan money | هزینه پول برداشت‌نشده
@@ -46,8 +58,11 @@ Bodengutachten | soil report | گزارش خاک
 Bodenplatte | base plate | صفحه بتنی فونداسیون
 Bodenrichtwert | official land value | قیمت مرجع رسمی زمین
 Bürgschaft | guarantee of a bank | ضمانت‌نامه بانکی
+BzA | paper of the energy expert for the KfW request | تأییدیه کارشناس انرژی برای KfW
 Dämmung | insulation | عایق
 Darlehen, Kredit | loan | وام
+Datenkopie nach Art. 15 DSGVO | free copy of your data | نسخه رایگان اطلاعات شما
+degressive AfA | deduction that is large in the first years | استهلاک کاهشی، سال‌های اول بیشتر
 Doppelhaus | double house | خانه دوقلو
 Doppelhaushälfte | half of a double house | یک واحد از خانه دوقلو
 Drehstrom | electricity with 400 V for big machines | برق سه‌فاز
@@ -58,6 +73,7 @@ Eigenkapital | own money | آورده شخصی
 Eigenleistung | own work | کار شخصی
 Einliegerwohnung | small second flat in the house | واحد کوچک مستقل
 Elementarschadenversicherung | insurance against flood and heavy rain | بیمه سیل و بلایای طبیعی
+Energieeffizienz-Experte | energy expert | کارشناس انرژی
 Energy Sharing | selling solar power to a neighbour | فروش برق خورشیدی به همسایه
 Entschädigung | money for the house when the lease ends | پول خانه در پایان اجاره زمین
 Entwurf | draft, first plan | پیش‌نویس، طرح اولیه
@@ -77,7 +93,9 @@ Gebäudetyp E | simple basic building standard (planned law) | استاندار�
 gekauft wie gesehen | bought as seen, without a guarantee | خرید بدون ضمانت
 Genehmigungsfreistellung | building without a full permit | ساخت بدون پروانه کامل
 Generalunternehmer (GU) | general contractor | پیمانکار کل
+gesamtschuldnerische Haftung | each person owes the full debt | هر کس مسئول همه بدهی است
 Geschossflächenzahl (GFZ) | floor area compared with the plot | نسبت سطح طبقات به زمین
+Gestaltungsmissbrauch | abuse of the tax rules | سوءاستفاده از قاعده مالیاتی
 Gewährleistung | legal warranty | ضمانت قانونی
 Gewerk | one type of craft | رشته کاری ساختمان
 GModG | heating law since July 2026 | قانون گرمایش از ژوئیه ۲۰۲۶
@@ -85,6 +103,7 @@ Grenzsteuersatz | tax rate on your last euros | نرخ مالیات آخرین �
 Gründach | green roof with plants | سقف سبز
 Grundbuch | land register | دفتر ثبت املاک
 Grundbuchauszug | copy of the land register | رونوشت دفتر املاک
+Grunddienstbarkeit | right to use the land of another person | حق استفاده از زمین دیگری
 Grunderwerbsteuer | property purchase tax | مالیات خرید ملک
 Grundflächenzahl (GRZ) | how much ground you may cover | ضریب اشغال زمین
 Grundschuld | right of the bank on your house | حق بانک روی خانه
@@ -92,14 +111,19 @@ Grundsteuer | yearly property tax | مالیات سالانه ملک
 Grundsteuer C | higher property tax for empty building land | مالیات بیشتر زمین خالی
 Grundstück | plot of land | قطعه زمین
 Handwerker | craftsman | استادکار
+Handwerkerbonus | tax bonus for work of craftsmen | پاداش مالیاتی دستمزد استادکار
 Hausanschluss | connection for water, power, internet | انشعاب خانه
+haushaltsnahe Dienstleistungen | help in the house, for example cleaning | خدمات خانه، مثلاً نظافت
 Hauswirtschaftsraum | technical and laundry room | اتاق تأسیسات و لباسشویی
 Hebesatz | tax factor of the town | ضریب مالیاتی شهر
 Heizlastberechnung | calculation of the heat need | محاسبه نیاز گرمایی
 Hinterlandbebauung | building in the second row | ساخت در ردیف دوم
+IB.SH | bank of the state Schleswig-Holstein for loans | بانک وام ایالت شلسویگ-هولشتاین
+IFB Hamburg | bank of the city of Hamburg for cheap loans | بانک شهر هامبورگ برای وام ارزان
 Immobilienmarktbericht | official market report | گزارش رسمی بازار ملک
 Indexmiete | rent that follows the price index | اجاره وابسته به شاخص قیمت
 Insolvenz | bankruptcy | ورشکستگی
+Insolvenzverwalter | insolvency administrator | مدیر ورشکستگی
 Instandhaltung | repairs and care | نگهداری و تعمیر
 Instandhaltungsrücklage | savings for repairs | پس‌انداز تعمیر
 intelligentes Messsystem (Smart Meter) | smart meter | کنتور هوشمند
@@ -109,24 +133,34 @@ Kampfmittelauskunft | official answer about old bombs | بررسی رسمی بم
 Kaufvertrag | purchase contract | قرارداد خرید
 Kaution | deposit | ودیعه
 Keller | basement | زیرزمین
+KfW | bank of the state for cheap loans | بانک دولتی وام ارزان
 Konditionsanfrage | loan question without credit damage | استعلام بدون اثر منفی
+Kreditvermittler | loan broker | واسطه وام
 Leerrohre | empty pipes for later cables | لوله‌های خالی برای آینده
+Liebhaberei | hobby without profit, in tax law | سرگرمی بدون سود در مالیات
 Liegenschaftskataster | official map of the land | نقشه رسمی زمین
 LIG | office of Hamburg for city land | اداره زمین شهر هامبورگ
+lineare AfA | deduction that is the same every year | استهلاک ثابت هر ساله
+Lohnsteuerhilfeverein | tax help club for employees | انجمن کمک مالیاتی کارمندان
 Luftdichtheit | no wind through the walls | بسته بودن در برابر هوا
 Lüftungsanlage | ventilation system | سیستم تهویه
 Lüftungskonzept | plan for fresh air | برنامه تهویه
 Makler | broker | بنگاه، واسطه
 Mangel, Mängel | mistake, defects | ایراد
+Marktstammdatenregister | official list of all power systems | فهرست رسمی سیستم‌های برق
 Massivhaus | stone or brick house | خانه بنایی
 Mehrspartenanschluss | all connections in one trench | همه انشعاب‌ها در یک کانال
 Mieter | tenant | مستأجر
+Mietpreisbremse | rent brake, limit for new contracts | ترمز اجاره، حد قرارداد جدید
 Nachtrag | paid change after signing | تغییر و هزینه بعد از امضا
+NBank | bank of the state Niedersachsen for loans | بانک وام ایالت نیدرزاکسن
 Nettoeinkommen | income after tax | درآمد خالص
 Netzbetreiber | grid operator | شرکت شبکه برق
 Netzentgelt | fee for the power grid | هزینه شبکه برق
+Niederlassungserlaubnis | permanent residence title | اقامت دائم
 Notar | notary | سردفتر
 Photovoltaik (PV) | solar power | برق خورشیدی
+Probezeit | trial period of a job | دوره آزمایشی کار
 QNG | certificate for ecological buildings | گواهی ساختمان سازگار با محیط زیست
 Raffstore | outside blinds | کرکره بیرونی
 Rang | rank in the land register | رتبه در دفتر املاک
@@ -134,10 +168,15 @@ Rate | monthly payment | قسط ماهانه
 Realteilung | dividing the plot legally | تفکیک رسمی زمین
 Referenzgebäude | reference house for the energy level | خانه مرجع انرژی
 Restschuld | rest of the loan | باقی‌مانده وام
+Restschuldversicherung | loan insurance, expensive | بیمه وام، گران
+Riester | saving for old age with state help | پس‌انداز بازنشستگی با کمک دولت
+Risikolebensversicherung | life insurance that pays only if somebody dies | بیمه عمر ساده
 Rohbau | walls and roof without inside | سفت‌کاری
 Rücktrittsrecht | right to leave a contract | حق خروج از قرارداد
+Schenkungsteuer | gift tax | مالیات هدیه
 Schimmel | mould | کپک
 schlüsselfertig | turnkey, but check the details | کلید در دست
+SCHUFA | company that rates how people pay | شرکت امتیاز اعتباری
 Sollzins | pure interest without fees | بهره خالص
 Sondertilgung | extra repayment | پرداخت اضافه وام
 Sonderwunsch | extra wish | خواسته اضافه
@@ -146,17 +185,22 @@ Statik | structure calculation | محاسبه سازه
 Steuerberater | tax advisor | مشاور مالیاتی
 Steuerbescheid | tax assessment letter | برگه تشخیص مالیات
 Steuererklärung | tax return | اظهارنامه مالیاتی
+Steuerhinterziehung | tax evasion, a crime | فرار مالیاتی، جرم است
 Steuerklasse | tax class | کلاس مالیاتی
 Straßenausbaubeitrag | cost for repairing the street | هزینه تعمیر خیابان
 textliche Festsetzungen | written rules of a building plan | متن طرح ضوابط
 Tilgung | repayment | بازپرداخت اصل وام
 tilgungsfrei | time without repayment | دوره بدون بازپرداخت
+tilgungsfreie Zeit | time without repayment | زمان بدون بازپرداخت اصل
 U-Wert | how fast heat escapes | سرعت فرار گرما
 Umsatzsteuer, Mehrwertsteuer | VAT | مالیات ارزش افزوده
+Verbraucherbauvertrag | building contract with special rights for private people | قرارداد ساخت با حق ویژه مصرف‌کننده
 Verbraucherzentrale | consumer organisation | سازمان مصرف‌کننده
 Vergleichsmiete | normal rent of the area | اجاره معمول محل
 Vermessung | land survey | نقشه‌برداری
 Vermieter | landlord | صاحبخانه
+vermögenswirksame Leistungen (VL) | saving money from the employer | پول پس‌انداز از کارفرما
+Vertragserfüllungsbürgschaft | guarantee that the house will be finished | ضمانت انجام کامل قرارداد
 Vollgeschoss | full floor by law | طبقه کامل طبق قانون
 Vollmacht | power of attorney | وکالت‌نامه
 Vorkaufsrecht | right to buy first | حق خرید اول
@@ -169,8 +213,13 @@ Wertsicherung | rule that a fee rises with prices | بند افزایش مبلغ
 Widerruf | taking back a contract | پس گرفتن قرارداد
 Wohneinheit (WE) | one flat | یک واحد مسکونی
 Wohnfläche | living space | متراژ مفید
+Wohnungsbauprämie | small state gift for building savers | هدیه دولت به پس‌انداز ساختمانی
+Wohnungsgeberbestätigung | paper of the landlord for the registration | تأییدیه صاحبخانه برای ثبت آدرس
+Zahlungsplan | payment plan | برنامه پرداخت مرحله‌ای
 Zins, Zinsen | interest | بهره
 zu versteuerndes Einkommen (zvE) | taxable income | درآمد مشمول مالیات
 Zinsbindung | fixed-interest period | دوره بهره ثابت
+zvE | short for zu versteuerndes Einkommen | مخفف درآمد مشمول مالیات
 Zwangsversteigerung | court auction | مزایده دادگاه
 zweischalige Haustrennwand | double wall between two houses | دیوار دوتایی بین دو خانه
+§ 7b | extra tax deduction for good new rented flats | استهلاک اضافه برای واحد اجاره‌ای نو

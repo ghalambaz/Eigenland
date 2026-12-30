@@ -13,6 +13,7 @@ export interface ChapterLinks { title: (id: string) => string | undefined; open:
 const PARTS = /(\*\*[^*]+\*\*|\[\[[a-z0-9-]+\]\]|https?:\/\/[^\s<>"]+[^\s<>".,;:!?)])/;
 const PARTS_AND_WORDS = new RegExp(PARTS.source.replace(/\)$/, '|\\{[^{}|\\n]+\\})'));
 const ONE_MARK = new RegExp(`^${MARK.source}$`);
+const LATIN_START = /^[\s"'«({]*[A-Za-zÄÖÜäöü§]/, FARSI_LETTER = /[\u0621-\u064a\u0671-\u06d3]/; // digits are not letters
 
 // Shows simple marks as nice text: "## " heading, "- " list, "1. " steps,
 // "> " quote, "| a | b |" table, ``` text to copy ```, **bold** and links. It
@@ -25,7 +26,13 @@ function inline(text: string, links?: ChapterLinks): ReactNode[] {
       const word = findWord(words, mark[2] ?? mark[1]);
       return word ? <Gloss key={i} word={word} lang={links.lang ?? 'en'}>{mark[1]}</Gloss> : mark[1];
     }
-    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return <b key={i}><bdi>{inline(part.slice(2, -2), links)}</bdi></b>;
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      const bold = part.slice(2, -2), inside = inline(bold, links);
+      // In the Farsi book only German or English words are kept apart. All other bold text (also
+      // numbers like "- ۷٬۱۲۰") reads right to left like the text around it.
+      const apart = links?.lang !== 'fa' || LATIN_START.test(bold) && !FARSI_LETTER.test(bold);
+      return <b key={i}>{apart ? <bdi>{inside}</bdi> : inside}</b>;
+    }
     if (/^https?:\/\//.test(part)) return <a key={i} href={part} target="_blank" rel="noreferrer">{part.replace(/^https?:\/\/(www\.)?/, '')}</a>;
     const id = links && part.match(/^\[\[(.+)\]\]$/)?.[1], title = id && links.title(id);
     return id && title ? <button key={i} type="button" className="chapter-link" onClick={() => links.open(id)}><bdi>{title}</bdi></button> : part;

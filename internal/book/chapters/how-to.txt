@@ -34,5 +34,11 @@ Marks in the text
                 German, English and Farsi word from words.txt. Short: {Bodenrichtwert}
 ≈               a guide value without a source
 
+How the chapters are written
+- The first line is a note "Before you start": what the reader must know, and what he can do after the chapter.
+- Full sentences and paragraphs that explain why. No loose facts. A sentence before each table says how to read it,
+  and a sentence after it says what it means. The example family is Sara and Reza.
+- The last sentence leads to the next chapter.
+
 Keep the English and the Farsi text the same. The chapters "my-plan" and "words" must stay.
 The AI also answers from this book.

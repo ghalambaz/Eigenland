@@ -7,6 +7,7 @@ package book
 import (
 	"embed"
 	"fmt"
+	"regexp"
 	"strings"
 )
 
@@ -84,6 +85,20 @@ func parsePart(text string) (Part, error) {
 	return part, nil
 }
 
+// lawSign finds "§", and also letters to copy and marked words, which must stay as they are.
+var lawSign = regexp.MustCompile("(?s)```.*?```|\\{[^}\\n]*\\}|§")
+
+// keepOrder puts an invisible left-to-right sign before every "§" of a Farsi text.
+// Without it the browser turns the order and shows "7b EStG §" and not "§ 7b EStG".
+func keepOrder(fa string) string {
+	return lawSign.ReplaceAllStringFunc(fa, func(found string) string {
+		if found == "§" {
+			return "\u200e§"
+		}
+		return found
+	})
+}
+
 func parseChapter(block string) (Chapter, error) {
 	head, body, _ := strings.Cut(block, "\n\n")
 	en, fa, ok := strings.Cut(body, "\n=== fa\n")
@@ -91,7 +106,7 @@ func parseChapter(block string) (Chapter, error) {
 	if !ok {
 		return Chapter{}, fmt.Errorf("chapter %q has no Farsi text", id)
 	}
-	c := Chapter{ID: id, Sources: []Source{}, Text: Text{strings.TrimSpace(en), strings.TrimSpace(fa)}} // c = chapter
+	c := Chapter{ID: id, Sources: []Source{}, Text: Text{strings.TrimSpace(en), keepOrder(strings.TrimSpace(fa))}} // c = chapter
 	for _, line := range strings.Split(lines, "\n") {
 		key, value, _ := strings.Cut(line, ": ")
 		switch key {

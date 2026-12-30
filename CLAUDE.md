@@ -37,6 +37,10 @@ Facts were checked on 29 Dec 2026 (`internal/book/chapters/checked.txt`). On 30 
 The admin can download the book as a zip, change it and upload it (`internal/book/zip.go`, `internal/web/book.go`,
 table `book_file`). An uploaded book replaces the one in the code, so changes in the code are only visible after
 "Back to the original book". Every fact change must be made in both languages; `book_test.go` compares their build.
+Style of the book (Mohammad's wish, 30 Dec 2026): connected text, not short notes. Each chapter begins with
+"Before you start" (what to know first), explains why, says how to read a table and what it means, and ends with a
+sentence to the next chapter. Example family: Sara and Reza. Important words are marked `{shown text = German word}`;
+the German word must be in `words.txt`, and the reader sees the translation with the mouse on it (`Gloss.tsx`).
 Ask AI (`internal/web/ask.go`): sends the whole English book and the question to the Claude API.
 Never send salary, savings or plots. The key is in `.env`; never read or print it.
 Not tested with the real Claude API yet, only with a test server.

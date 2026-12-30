@@ -135,3 +135,6 @@ html[dir=rtl] .map-card .maplibregl-ctrl-attrib{max-width:calc(100% - 245px)}
 /* A word with a translation: normal text with a quiet line, and its small card. */
 .gloss{cursor:help;text-decoration:underline dotted #27745b;text-decoration-thickness:1.5px;text-underline-offset:4px;-webkit-tap-highlight-color:transparent}.gloss:hover{background:#edf6ef}.gloss:focus-visible{outline:3px solid #9bc9ad;outline-offset:1px;border-radius:3px}
 .gloss-card{position:fixed;z-index:40;display:grid;gap:2px;width:max-content;max-width:min(300px,calc(100vw - 16px));background:#fff;color:#24302c;border:1px solid #cfdad2;border-radius:10px;box-shadow:0 8px 28px #24302c26;padding:9px 13px;font-size:14px;line-height:1.6;text-align:start;pointer-events:none}.gloss-card b{font-size:15px}.gloss-card [lang=fa]{font-family:Vazirmatn,'Noto Sans Arabic',Tahoma,sans-serif}.gloss-card[dir=ltr] span{text-align:left}.gloss-card[dir=rtl] span{text-align:right}
+/* Farsi tables use the same font as the Farsi paragraphs, so bold works too. */
+.book .table-wrap[dir=rtl] .book-table,.book .book-table td[lang=fa]{font-family:Vazirmatn,'Noto Sans Arabic','Segoe UI',Tahoma,sans-serif}
+.book article[lang=fa] .story-text .book-table{font-variant-numeric:normal} /* even spacing of the Farsi digits, as in the text */
