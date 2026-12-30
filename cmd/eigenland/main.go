@@ -15,6 +15,7 @@ import (
 	"eigenland/internal/collect"
 	"eigenland/internal/db"
 	"eigenland/internal/directory"
+	"eigenland/internal/mapdata"
 	"eigenland/internal/web"
 )
 
@@ -36,7 +37,17 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	conn, err := db.Open(ctx, env("DATABASE_URL", "postgres://eigenland:eigenland@localhost:5432/eigenland?sslmode=disable"))
+	address := env("DATABASE_URL", "postgres://eigenland:eigenland@localhost:5432/eigenland?sslmode=disable")
+	if len(os.Args) == 2 && os.Args[1] == "save-map" { // "make save-map" uses this while the app is running
+		conn, err := db.Connect(ctx, address)
+		if err != nil {
+			return err
+		}
+		defer conn.Close()
+		return mapdata.Save(ctx, conn, os.Stdout)
+	}
+
+	conn, err := db.Open(ctx, address)
 	if err != nil {
 		return err
 	}
@@ -55,7 +66,16 @@ func run() error {
 	}
 
 	collector := collect.New(conn, collect.Sources)
-	go collector.Run(ctx)
+	go func() {
+		// A new computer starts with the map data from the folder "data". The collectors wait for it.
+		start := time.Now()
+		if loaded, err := mapdata.Load(ctx, conn, env("DATA_DIR", "data")); err != nil {
+			log.Printf("saved map data: %v", err)
+		} else if loaded {
+			log.Printf("saved map data loaded in %s", time.Since(start).Round(time.Second))
+		}
+		collector.Run(ctx)
+	}()
 
 	server := &http.Server{
 		Addr:              env("LISTEN", "127.0.0.1:9090"),

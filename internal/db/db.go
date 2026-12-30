@@ -16,16 +16,25 @@ import (
 //go:embed schema.sql
 var schema string
 
-// Open connects to PostgreSQL. The database container needs some seconds
-// after "docker compose up", so we try for one minute.
+// Open connects to PostgreSQL and creates the tables.
 func Open(ctx context.Context, url string) (*sql.DB, error) {
+	conn, err := Connect(ctx, url)
+	if err != nil {
+		return nil, err
+	}
+	return conn, prepare(ctx, conn)
+}
+
+// Connect only connects. The database container needs some seconds after
+// "docker compose up", so we try for one minute.
+func Connect(ctx context.Context, url string) (*sql.DB, error) {
 	conn, err := sql.Open("postgres", url)
 	if err != nil {
 		return nil, err
 	}
 	for try := 0; try < 30; try++ {
 		if err = conn.PingContext(ctx); err == nil {
-			return conn, prepare(ctx, conn)
+			return conn, nil
 		}
 		select {
 		case <-ctx.Done():

@@ -4,7 +4,7 @@ export PORT
 URL := http://localhost:$(PORT)
 
 .DEFAULT_GOAL := help
-.PHONY: help start build restart wait collect status logs stop backup restore reset-password
+.PHONY: help start build restart wait collect status logs stop backup restore save-map push reset-password
 
 help: ## Show this list
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  make %-15s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -74,6 +74,19 @@ restore: ## Replace the data with a backup: make restore FILE=backups/....zip
 		$(DB) psql -U eigenland -d eigenland -q -v ON_ERROR_STOP=1 --single-transaction > /dev/null; result=$$?; \
 	docker compose start app; \
 	if [ $$result -eq 0 ]; then echo "Restored. Reload the page in your browser."; else echo "Restore failed. Your old data is still there."; exit 1; fi
+
+save-map: ## Save the map data to data/ for git (no users, notes or plots)
+	@tmp=$$(mktemp); trap 'rm -f "$$tmp"' EXIT; \
+	echo "Saving, this needs some minutes ..."; \
+	docker compose exec -T app /eigenland save-map > "$$tmp" || exit 1; \
+	rm -f data/map.gz.*; split -b 45m "$$tmp" data/map.gz. && chmod a+rx data && chmod a+r data/map.gz.* && \
+	echo "Saved: data/ ($$(du -h "$$tmp" | cut -f1)). Put it on GitHub with:" && \
+	echo "  git add data && git commit -m 'New map data' && make push"
+
+push: ## Give every new commit a tag (v0.1, v0.2 ...) and push all to GitHub
+	@git log --reverse --format=%H main | { n=0; while read commit; do n=$$((n+1)); \
+		git rev-parse -q --verify "refs/tags/v0.$$n" >/dev/null || git tag -a "v0.$$n" "$$commit" -m "$$(git log -1 --format=%s $$commit)" || exit 1; done; }
+	git push -u origin main --tags
 
 reset-password: ## Forgot a password? make reset-password NAME=Mohammad
 	@test -n "$(NAME)" || { echo "Which user? Example: make reset-password NAME=Mohammad"; exit 1; }
