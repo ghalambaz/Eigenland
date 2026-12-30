@@ -52,14 +52,15 @@ export default function MapPage(props: {
   const toggleKind = (kind: string) => { const next = hidden.includes(kind) ? hidden.filter(k => k !== kind) : [...hidden, kind]; write('eigenland.map.hidden', next); setHidden(next); };
   // Directions: A and B, the field that the next map click fills, and the way on the map.
   const [ends, setEnds] = useState<Ends>([null, null]), [aim, setAim] = useState(0), [way, setWay] = useState<Way>('transit'), [route, setRoute] = useState<Part[]>([]);
-  const directing = panel === 'directions';
+  const directing = panel === 'directions', [changing, setChanging] = useState(false); // changing = the full A and B fields are open
   const marks = useMemo(() => directing ? ends.map(end => end && [end.lng, end.lat] as [number, number]) : [], [directing, ends]);
   const shownRoute = useMemo(() => directing && ends[0] && ends[1] ? route : [], [directing, ends, route]);
-  const openDirections = (next: Ends = ends) => { setEnds(next); setAim(next[0] && !next[1] ? 1 : next[1] && !next[0] ? 0 : aim); setRoute([]); setPanel('directions'); setOpen(true); setKinds(false); };
+  const openDirections = (next: Ends = ends) => { setEnds(next); setAim(next[0] && !next[1] ? 1 : next[1] && !next[0] ? 0 : aim); setRoute([]); setPanel('directions'); setOpen(true); setKinds(false); setChanging(false); };
   const clickDirections = (lng: number, lat: number) => {
+    if (ends[0] && ends[1] && !changing) return; // the fields are closed: a click must not move A or B by surprise
     const next: Ends = aim === 0 ? [{ name: '', lng, lat }, ends[1]] : [ends[0], { name: '', lng, lat }];
     setEnds(next);
-    if (!next[1 - aim]) setAim(1 - aim); else setOpen(true);
+    if (!next[1 - aim]) setAim(1 - aim); else { setOpen(true); setChanging(false); }
   };
   // The report "within n minutes": what the map shows, and the place chosen in its list.
   const [reported, setReported] = useState<Shown | null>(null), [focus, setFocus] = useState<[number, number] | null>(null);
@@ -107,7 +108,7 @@ export default function MapPage(props: {
         onMarkers={setMarkers} onFit={setFit} picked={picked} onDetails={([lng, lat]) => showPlace(lng, lat)} onWeights={weights => props.onChange({ ...finance, weights })} onSave={props.onSave} onClose={closeAdvisor} /></div>}
     {directing && <div className={`panel map-panel ${open ? 'open' : ''}`}>
       <button className="panel-pull" onClick={() => setOpen(!open)} aria-label={open ? t('Make the panel small') : t('Open the panel')} />
-      <Directions ends={ends} aim={aim} places={finance.places} version={state.version} way={way} onWay={setWay} onEnds={setEnds} onRoute={setRoute}
+      <Directions ends={ends} aim={aim} changing={changing} onChanging={setChanging} places={finance.places} version={state.version} way={way} onWay={setWay} onEnds={setEnds} onRoute={setRoute}
         onAim={setAim} onClickMap={field => { setAim(field); if (innerWidth <= 720) setOpen(false); }} onClose={() => { setPanel('area'); setRoute([]); }} /></div>}
     {reporting && <div className={`panel map-panel report ${open ? 'open' : ''}`}>
       <button className="panel-pull" onClick={() => setOpen(!open)} aria-label={open ? t('Make the panel small') : t('Open the panel')} />

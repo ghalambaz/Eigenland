@@ -34,19 +34,20 @@ function Timeline({ legs }: { legs: Leg[] }) {
   return <ol className="timeline">{items}</ol>;
 }
 
-// All ways by public transport. The selected one shows its steps and is drawn on the map.
-export default function Ways({ ways, selected, onSelect }: { ways: Way[]; selected: number; onSelect: (i: number) => void }) {
+// All ways by public transport. The selected one is drawn on the map, a click shows its steps.
+// The steps start closed, so that more ways are visible at once.
+export default function Ways({ ways, selected, open, onSelect }: { ways: Way[]; selected: number; open: boolean; onSelect: (i: number) => void }) {
   const fewest = Math.min(...ways.map(w => w.changes));
   const fewestAt = ways[0].changes > fewest ? ways.findIndex(w => w.changes === fewest) : -1;
   return <ul className="ways">{ways.map((way, i) => {
     const starts = way.starts?.length ? way.starts : [way.depart];
     return <li key={i} className={i === selected ? 'active' : ''}>
-      <button aria-expanded={i === selected} onClick={() => onSelect(i)}>
+      <button aria-expanded={open && i === selected} onClick={() => onSelect(i)}>
         <span className="way-head"><b>{minutes(way.minutes)}</b>{i === 0 && <span className="tag">{t('Fastest')}</span>}{i === fewestAt && <span className="tag">{t('Fewest changes')}</span>}</span>
         <Chain legs={way.legs} />
         <small>{changes(way.changes)} · {t('for example {times}', { times: starts.slice(0, 4).map(raw).join(t(', ')) })}{starts.length > 4 && <> <bdi dir="ltr">+{raw(starts.length - 4)}</bdi></>}</small>
       </button>
-      {i === selected && <Timeline legs={way.legs} />}
+      {open && i === selected && <Timeline legs={way.legs} />}
     </li>;
   })}</ul>;
 }

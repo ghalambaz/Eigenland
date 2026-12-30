@@ -120,3 +120,7 @@ html[dir=rtl] .map-card .maplibregl-ctrl-attrib{max-width:calc(100% - 245px)}
 .book-files{max-width:760px;margin:18px auto 0;font-size:13px}.book-files a.btn{text-decoration:none;color:inherit}.book-files .tile{margin-top:12px}.book-files ul{margin:6px 0;padding-inline-start:20px;list-style:disc;line-height:1.6;overflow-wrap:anywhere}.book-files .demo-note{margin-top:12px;overflow-wrap:anywhere}
 .book-files .tiny{margin-top:8px}
 .book-files [aria-live]{scroll-margin-bottom:90px}
+/* Directions with A and B chosen: two short lines, and the four ways in one row. */
+.ends{display:flex;align-items:center;gap:6px;border:1px solid #e2e8e2;border-radius:12px;padding:8px 10px;margin:8px 0}.ends>div{flex:1;min-width:0;display:grid;gap:4px}.ends p{display:flex;gap:8px;margin:0;font-size:13px;line-height:20px}.ends p>b{color:#27745b}.ends p>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ends small{color:#87918b;font-size:11px}
+.way-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.way-card{padding:7px 4px;justify-items:center;text-align:center;overflow-wrap:anywhere}.way-card i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.way-card>span:first-child{display:flex}.way-card b{font-size:15px}
+.family select.btn{max-width:100%;min-width:0}
