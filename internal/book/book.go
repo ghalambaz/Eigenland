@@ -131,6 +131,7 @@ func parseChapter(block string) (Chapter, error) {
 
 // plain writes a marked word as normal text: "official land value (Bodenrichtwert)".
 func plain(text string) string {
+	text = linkMark.ReplaceAllString(text, "$1")
 	return markedWord.ReplaceAllStringFunc(text, func(found string) string {
 		match := markedWord.FindStringSubmatch(found)
 		if german := germanOf(match); !strings.EqualFold(match[1], german) {

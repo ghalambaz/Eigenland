@@ -145,3 +145,38 @@ func TestKeepOrder(t *testing.T) {
 		t.Errorf("%q", got)
 	}
 }
+
+func TestLawLinks(t *testing.T) {
+	b, err := Load() // b = book
+	if err != nil {
+		t.Fatal(err)
+	}
+	var flat Chapter
+	for _, part := range b.Parts {
+		for _, c := range part.Chapters { // c = chapter
+			if c.ID == "law-flat" {
+				flat = c
+			}
+		}
+	}
+	// Both languages get the same links. Farsi has an invisible sign before "§".
+	for _, want := range []string{"[§ 5 WEG](https://www.gesetze-im-internet.de/woeigg/__5.html)", "[WEG](https://www.gesetze-im-internet.de/woeigg/)"} {
+		if !strings.Contains(flat.Text.En, want) || !strings.Contains(strings.ReplaceAll(flat.Text.Fa, "\u200e", ""), want) {
+			t.Errorf("link %s is missing", want)
+		}
+	}
+	if strings.Contains(flat.Text.En, "[§ 5 WEG]") && !strings.Contains(flat.Text.En, "](https://") {
+		t.Error("a law mark was not changed into a link")
+	}
+	// The AI gets the text without addresses, and the state law has one address for all marks.
+	if text := b.English(); strings.Contains(text, "](https://") || !strings.Contains(text, "§ 5 WEG") {
+		t.Error("bad law text for the AI")
+	}
+	laws, err := parseLaws("HBauO | https://example.org/law | a | b | c\nBGB | https://example.org/bgb/ | a | b | c\n")
+	if err != nil || laws["HBauO"].url != "https://example.org/law" {
+		t.Fatal(err, laws)
+	}
+	if _, err := parseLaws("BGB | http://example.org | a | b | c\n"); err == nil {
+		t.Error("an address without https:// must be refused")
+	}
+}

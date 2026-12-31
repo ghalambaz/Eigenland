@@ -50,6 +50,13 @@ Style of the book (Mohammad's wish, 30 Dec 2026): connected text, not short note
 "Before you start" (what to know first), explains why, says how to read a table and what it means, and ends with a
 sentence to the next chapter. Example family: Sara and Reza. Important words are marked `{shown text = German word}`;
 the German word must be in `words.txt`, and the reader sees the translation with the mouse on it (`Gloss.tsx`).
+Laws part (31 Dec 2026): `09b-laws.md` (laws-map, law-flat, law-tenant, law-index). `laws.txt` lists every law that the book
+names (abbreviation | address | German | English | Farsi). In a text, `[§ 311b BGB]` or `[BGB]` becomes a link to the official text
+(`laws.go`, shown by `richText.tsx`); the chapter `law-index` must name every law of `laws.txt`. The old chapters have the marks
+at the sentences that use a law. All 74 pages were compared with gesetze-im-internet.de on 31 Dec 2026 (they exist, the title fits).
+Not yet written: neighbour law, HOAI/VOB, building laws of Niedersachsen and Schleswig-Holstein. Check: § 43 GModG speaks about
+existing buildings; the heating chapter says "new gas heating", so ask an energy planner what counts for a new house.
+
 Company directory (`internal/directory`): `companies.json` (114 companies in 11 sections, sources, pros and cons) and
 `works.json` ("Do it yourself": savings, hours, steps). The rating is never in the file, `rate()` calculates it: reviews 70%
 and price 30% for house companies, only reviews for the others; the same rule is explained in the UI (`Finder.tsx`). Change

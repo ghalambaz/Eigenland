@@ -134,7 +134,7 @@ The clean way is not a trick. You only have to be really free, and you must be a
 
 **Inside the family** there is no purchase tax at all, when you buy from your parents, your children, your husband or your wife.
 
-**You can even get the tax back**, and most people do not know this. If the purchase is cancelled, or if the seller lowers the price later, for example because the soil is bad, you have two years to ask for the tax or a part of it (§ 16 GrEStG).
+**You can even get the tax back**, and most people do not know this. If the purchase is cancelled, or if the seller lowers the price later, for example because the soil is bad, you have two years to ask for the tax or a part of it ([§ 16 GrEStG]).
 
 One more word about a rumour. Some websites write that young families in Hamburg pay only 3.5%. The official page of the city says 5.5% for everybody. So calculate with this number.
 
@@ -177,7 +177,7 @@ You have saved money at the purchase now. The next chapter is about money that c
 
 **داخل خانواده** اصلاً مالیات خرید نیست، وقتی از پدر و مادر، فرزند یا همسرتان می‌خرید.
 
-**حتی می‌توانید مالیات را پس بگیرید** و بیشتر مردم این را نمی‌دانند. اگر خرید لغو شود یا فروشنده بعداً قیمت را پایین بیاورد، مثلاً چون خاک بد است، دو سال وقت دارید مالیات یا بخشی از آن را پس بخواهید (§ 16 GrEStG).
+**حتی می‌توانید مالیات را پس بگیرید** و بیشتر مردم این را نمی‌دانند. اگر خرید لغو شود یا فروشنده بعداً قیمت را پایین بیاورد، مثلاً چون خاک بد است، دو سال وقت دارید مالیات یا بخشی از آن را پس بخواهید ([§ 16 GrEStG]).
 
 یک حرف هم درباره یک شایعه. بعضی سایت‌ها می‌نویسند خانواده‌های جوان در هامبورگ فقط ۳٫۵ درصد می‌دهند. صفحه رسمی شهر برای همه ۵٫۵ درصد می‌گوید. پس با همین عدد حساب کنید.
 
@@ -204,7 +204,7 @@ Three deductions work together here. The table tells you how big each of them is
 | What you deduct | How much each year | What is needed |
 | Interest of the loan | 100% of the interest for this flat | The loan clearly belongs to this flat. |
 | Price of the building (degressive AfA) | 5% of the value that is left | The building starts before 1 October 2029. |
-| Extra for good new flats (§ 7b EStG) | up to 5% more, for 4 years | EH 40 and QNG, a cost of up to €5,200 per m² (of which up to €4,000 count), and you rent it out for 10 years. |
+| Extra for good new flats ([§ 7b EStG]) | up to 5% more, for 4 years | EH 40 and QNG, a cost of up to €5,200 per m² (of which up to €4,000 count), and you rent it out for 10 years. |
 
 The second line needs an explanation. The {AfA} spreads the price of a building over many years, because a building gets older. {Degressive AfA} means that you take 5% of what is **left** each year. So the first years bring the most, and this is exactly the time when your money is tight.
 
@@ -238,7 +238,7 @@ This is the point where the most money is lost, because nobody can repair it lat
 ## Get the money every month
 Normally you hand in the tax return in the next year and wait for the money. It is possible to get it earlier. Ask the tax office to write a {tax-free amount = Freibetrag} into your payslip; the form is called "Lohnsteuer-Ermäßigung". Then your employer takes less tax every month. In the example this is about €208 per month, and you can send it directly into the extra repayment of your loan.
 
-This normally works from the year **after** the house is finished, and with § 7b it can start earlier. You can ask from 1 November of the year before until 30 November of the year itself. If you use it, you must also hand in a tax return afterwards.
+This normally works from the year **after** the house is finished, and with [§ 7b EStG] it can start earlier. You can ask from 1 November of the year before until 30 November of the year itself ([§ 39a EStG]). If you use it, you must also hand in a tax return afterwards.
 
 ## Money that you spend before the first tenant comes
 While you are building, there is no rent yet, but you already pay interest for the loan of the rented flat. This interest and the fees normally count already in the year in which you pay them. The tax office only wants to see that you really plan to rent the flat out. So keep your adverts, the emails with possible tenants and the papers about the split of the loan. Ask your tax advisor how he wants to have them.
@@ -248,7 +248,7 @@ The flat is not free. For the additional technology, the bath and the kitchen yo
 
 If your parents or a friend move in, take at least **66%** of the normal local rent. Then all costs still count. And think honestly if you want to live so close to a tenant. The chapter [[rent-out]] tells you which rights he has, and you should read it before you sign a rent contract.
 
-> **A trick that does not work.** You rent your house to your friend, and he rents his house to you, only to save tax. This sounds clever, but courts call it abuse ({Gestaltungsmissbrauch}, § 42 AO), and you lose everything that you saved.
+> **A trick that does not work.** You rent your house to your friend, and he rents his house to you, only to save tax. This sounds clever, but courts call it abuse ({Gestaltungsmissbrauch}, [§ 42 AO]), and you lose everything that you saved.
 
 This was the big way. The next one is smaller, but nearly everybody who has a job can use it.
 
@@ -263,7 +263,7 @@ This was the big way. The next one is smaller, but nearly everybody who has a jo
 | چه چیزی را کم می‌کنید | هر سال چقدر | چه لازم است |
 | بهره وام | ۱۰۰ درصد بهره این واحد | وام به‌وضوح مال همین واحد باشد. |
 | قیمت ساختمان (AfA کاهشی) | ۵ درصد از ارزشی که مانده | ساخت قبل از ۱ اکتبر ۲۰۲۹ شروع شود. |
-| اضافه برای واحدهای نو خوب (§ 7b EStG) | تا ۵ درصد بیشتر، برای ۴ سال | EH 40 و QNG، هزینه تا ۵٬۲۰۰ یورو در متر (که تا ۴٬۰۰۰ یوروی آن حساب می‌شود) و ۱۰ سال اجاره دادن. |
+| اضافه برای واحدهای نو خوب ([§ 7b EStG]) | تا ۵ درصد بیشتر، برای ۴ سال | EH 40 و QNG، هزینه تا ۵٬۲۰۰ یورو در متر (که تا ۴٬۰۰۰ یوروی آن حساب می‌شود) و ۱۰ سال اجاره دادن. |
 
 خط دوم توضیح می‌خواهد. {استهلاک = AfA} قیمت ساختمان را روی سال‌های زیادی پخش می‌کند، چون ساختمان پیر می‌شود. {استهلاک کاهشی = Degressive AfA} یعنی هر سال ۵ درصد از آنچه **مانده** را برمی‌دارید. پس سال‌های اول بیشترین را می‌آورند و این دقیقاً زمانی است که دست شما تنگ است.
 
@@ -297,7 +297,7 @@ This was the big way. The next one is smaller, but nearly everybody who has a jo
 ## پول را هر ماه بگیرید
 معمولاً سال بعد اظهارنامه می‌دهید و منتظر پول می‌مانید. می‌شود آن را زودتر گرفت. از اداره مالیات بخواهید {مبلغ معاف = Freibetrag} را در فیش حقوقی شما بنویسد؛ نام فرم "Lohnsteuer-Ermäßigung" است. آن وقت کارفرما هر ماه مالیات کمتری برمی‌دارد. در مثال ما حدود ۲۰۸ یورو در ماه است و می‌توانید مستقیم آن را به پرداخت اضافه وام بفرستید.
 
-این معمولاً از سال **بعد از** تمام شدن خانه ممکن است و با § 7b می‌تواند زودتر شروع شود. از ۱ نوامبر سال قبل تا ۳۰ نوامبر خود آن سال می‌توانید درخواست بدهید. اگر از آن استفاده کنید، بعدش هم باید اظهارنامه بدهید.
+این معمولاً از سال **بعد از** تمام شدن خانه ممکن است و با [§ 7b EStG] می‌تواند زودتر شروع شود. از ۱ نوامبر سال قبل تا ۳۰ نوامبر خود آن سال می‌توانید درخواست بدهید ([§ 39a EStG]). اگر از آن استفاده کنید، بعدش هم باید اظهارنامه بدهید.
 
 ## پولی که قبل از آمدن اولین مستأجر خرج می‌کنید
 وقتی می‌سازید هنوز اجاره‌ای نیست، ولی از همان وقت برای وام واحد اجاره‌ای بهره می‌دهید. این بهره و هزینه‌ها معمولاً در همان سالی که می‌پردازید حساب می‌شود. اداره مالیات فقط می‌خواهد ببیند واقعاً قصد اجاره دادن دارید. پس آگهی‌ها، ایمیل با مستأجرهای احتمالی و مدارک تقسیم وام را نگه دارید. از مشاور مالیاتی بپرسید آن‌ها را چطور می‌خواهد.
@@ -307,7 +307,7 @@ This was the big way. The next one is smaller, but nearly everybody who has a jo
 
 اگر پدر و مادر یا دوستتان ساکن می‌شوند، حداقل **۶۶ درصد** اجاره معمول محل را بگیرید. آن وقت باز هم همه هزینه‌ها حساب می‌شود. و صادقانه فکر کنید آیا می‌خواهید این‌قدر نزدیک یک مستأجر زندگی کنید. فصل [[rent-out]] می‌گوید او چه حق‌هایی دارد و باید آن را قبل از امضای قرارداد اجاره بخوانید.
 
-> **ترفندی که کار نمی‌کند.** خانه‌تان را به دوستتان اجاره می‌دهید و او خانه‌اش را به شما، فقط برای کم کردن مالیات. هوشمندانه به نظر می‌رسد، ولی دادگاه‌ها به آن سوءاستفاده می‌گویند ({Gestaltungsmissbrauch}، § 42 AO) و هر چه صرفه‌جویی کرده‌اید از دست می‌رود.
+> **ترفندی که کار نمی‌کند.** خانه‌تان را به دوستتان اجاره می‌دهید و او خانه‌اش را به شما، فقط برای کم کردن مالیات. هوشمندانه به نظر می‌رسد، ولی دادگاه‌ها به آن سوءاستفاده می‌گویند ({Gestaltungsmissbrauch}، [§ 42 AO]) و هر چه صرفه‌جویی کرده‌اید از دست می‌رود.
 
 این راه بزرگ بود. راه بعدی کوچک‌تر است، ولی تقریباً هر کسی که شغل دارد می‌تواند از آن استفاده کند.
 
@@ -465,9 +465,9 @@ source: § 3 no. 72 EStG, law text | https://www.gesetze-im-internet.de/estg/__3
 
 If you earn money with something in Germany, the tax office normally wants to know about it. For a solar system on a house this was true for many years, and people had to fill in long forms for a few hundred euros. Then the state decided that it wants solar panels more than these forms. Today two rules make your life simple.
 
-The first rule helps you when you **buy**. For panels, inverter and battery on a home the {VAT = Umsatzsteuer} is 0% instead of 19% (§ 12 (3) UStG). You do not have to ask for it back; the company simply writes a bill without VAT.
+The first rule helps you when you **buy**. For panels, inverter and battery on a home the {VAT = Umsatzsteuer} is 0% instead of 19% ([§ 12 (3) UStG]). You do not have to ask for it back; the company simply writes a bill without VAT.
 
-The second rule helps you when you **sell** power. The money that you get for it is free of income tax, for systems up to 30 kWp for each home (§ 3 no. 72 EStG). A normal family house has a system of about 9 kW, so you are far below this limit. You normally need no tax form for it either.
+The second rule helps you when you **sell** power. The money that you get for it is free of income tax, for systems up to 30 kWp for each home ([§ 3 no. 72 EStG]). A normal family house has a system of about 9 kW, so you are far below this limit. You normally need no tax form for it either.
 
 There is a logical price for this. Because the income is not taxed, you also **cannot** deduct the costs. For a small system on your own roof this is still a very good deal.
 
@@ -486,9 +486,9 @@ The last chapter of this part looks further than the building. It is about money
 
 اگر در آلمان با چیزی پول دربیاورید، اداره مالیات معمولاً می‌خواهد بداند. برای سیستم خورشیدی خانه هم سال‌ها همین‌طور بود و مردم باید برای چند صد یورو فرم‌های طولانی پر می‌کردند. بعد دولت تصمیم گرفت که پنل خورشیدی را بیشتر از این فرم‌ها می‌خواهد. امروز دو قاعده زندگی شما را ساده می‌کند.
 
-قاعده اول وقتی **می‌خرید** کمک می‌کند. برای پنل، اینورتر و باتری خانه {مالیات ارزش افزوده = Umsatzsteuer} به جای ۱۹ درصد ۰ درصد است (§ 12 (3) UStG). لازم نیست آن را پس بخواهید؛ شرکت خیلی ساده فاکتور بدون مالیات می‌نویسد.
+قاعده اول وقتی **می‌خرید** کمک می‌کند. برای پنل، اینورتر و باتری خانه {مالیات ارزش افزوده = Umsatzsteuer} به جای ۱۹ درصد ۰ درصد است ([§ 12 (3) UStG]). لازم نیست آن را پس بخواهید؛ شرکت خیلی ساده فاکتور بدون مالیات می‌نویسد.
 
-قاعده دوم وقتی برق **می‌فروشید** کمک می‌کند. پولی که برایش می‌گیرید از مالیات درآمد معاف است، برای سیستم تا ۳۰ kWp برای هر خانه (§ 3 no. 72 EStG). خانه خانوادگی معمولی سیستمی حدود ۹ کیلووات دارد، پس خیلی پایین‌تر از این حد هستید. معمولاً فرم مالیاتی هم برایش لازم ندارید.
+قاعده دوم وقتی برق **می‌فروشید** کمک می‌کند. پولی که برایش می‌گیرید از مالیات درآمد معاف است، برای سیستم تا ۳۰ kWp برای هر خانه ([§ 3 no. 72 EStG]). خانه خانوادگی معمولی سیستمی حدود ۹ کیلووات دارد، پس خیلی پایین‌تر از این حد هستید. معمولاً فرم مالیاتی هم برایش لازم ندارید.
 
 این یک بهای منطقی دارد. چون از درآمد مالیات گرفته نمی‌شود، هزینه‌ها را هم **نمی‌توانید** کم کنید. برای سیستم کوچکی روی سقف خودتان باز هم معامله خیلی خوبی است.
 
@@ -511,7 +511,7 @@ source: § 16 ErbStG, tax-free amounts | https://www.gesetze-im-internet.de/erbs
 
 > **Before you start.** You need no special knowledge for this chapter, only the idea that a flat in which you live and a flat that you rent out are two different things for the tax office ([[tax-map]]). It answers two questions: how can parents help you without tax, and when can you sell without giving a part of the profit away?
 
-Many young families could not build without help from their parents. Often this help comes as a quick transfer with the text "for the house". This is fine in most cases, but a gift is also something that the state looks at. There is a tax on gifts, the {gift tax = Schenkungsteuer}, and you avoid it easily if you know the free amounts. The table shows how much you may get from each person, and you may use these amounts again **every ten years**.
+Many young families could not build without help from their parents. Often this help comes as a quick transfer with the text "for the house". This is fine in most cases, but a gift is also something that the state looks at. There is a tax on gifts, the {gift tax = Schenkungsteuer}, and you avoid it easily if you know the free amounts ([§ 16 ErbStG]). The table shows how much you may get from each person, and you may use these amounts again **every ten years**.
 
 | Who gives | Free of tax |
 | Each parent to each child | €400,000 |
@@ -545,7 +545,7 @@ With this chapter you know the money side of your project completely: the price,
 
 > **قبل از شروع.** برای این فصل دانش خاصی لازم ندارید، فقط این فکر که واحدی که در آن زندگی می‌کنید و واحدی که اجاره می‌دهید برای اداره مالیات دو چیز متفاوت است ([[tax-map]]). به دو سؤال جواب می‌دهد: پدر و مادر چطور می‌توانند بدون مالیات کمک کنند، و چه وقت می‌توانید بفروشید بدون اینکه بخشی از سود را بدهید؟
 
-خیلی از خانواده‌های جوان بدون کمک پدر و مادر نمی‌توانستند بسازند. اغلب این کمک به شکل یک حواله سریع با متن «برای خانه» می‌آید. در بیشتر موارد مشکلی نیست، ولی هدیه هم چیزی است که دولت به آن نگاه می‌کند. برای هدیه مالیاتی هست، {مالیات هدیه = Schenkungsteuer}، و اگر مبلغ‌های معاف را بدانید راحت از آن دوری می‌کنید. جدول نشان می‌دهد از هر کس چقدر می‌توانید بگیرید و از این مبلغ‌ها **هر ده سال** دوباره می‌توانید استفاده کنید.
+خیلی از خانواده‌های جوان بدون کمک پدر و مادر نمی‌توانستند بسازند. اغلب این کمک به شکل یک حواله سریع با متن «برای خانه» می‌آید. در بیشتر موارد مشکلی نیست، ولی هدیه هم چیزی است که دولت به آن نگاه می‌کند. برای هدیه مالیاتی هست، {مالیات هدیه = Schenkungsteuer}، و اگر مبلغ‌های معاف را بدانید راحت از آن دوری می‌کنید ([§ 16 ErbStG]). جدول نشان می‌دهد از هر کس چقدر می‌توانید بگیرید و از این مبلغ‌ها **هر ده سال** دوباره می‌توانید استفاده کنید.
 
 | چه کسی می‌دهد | معاف از مالیات |
 | هر یک از پدر و مادر به هر فرزند | ۴۰۰٬۰۰۰ یورو |

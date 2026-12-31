@@ -1,0 +1,20 @@
+BGB | https://www.gesetze-im-internet.de/bgb/ | Bürgerliches Gesetzbuch | Civil code: buying, building contract, renting | قانون مدنی: خرید، قرارداد ساخت، اجاره
+BauGB | https://www.gesetze-im-internet.de/bbaug/ | Baugesetzbuch | Building code: where a house may stand | قانون ساخت: خانه کجا می‌تواند باشد
+BauNVO | https://www.gesetze-im-internet.de/baunvo/ | Baunutzungsverordnung | Land-use order: types of area, GRZ and GFZ | آیین‌نامه کاربری: نوع منطقه، GRZ و GFZ
+WEG | https://www.gesetze-im-internet.de/woeigg/ | Wohnungseigentumsgesetz | Flat ownership law: flats in an apartment building | قانون مالکیت واحد: واحد در ساختمان آپارتمانی
+GModG | https://www.gesetze-im-internet.de/geg/ | Gebäudemodernisierungsgesetz | Heating and energy law for buildings (since July 2026) | قانون گرمایش و انرژی ساختمان (از ژوئیه ۲۰۲۶)
+GrEStG | https://www.gesetze-im-internet.de/grestg_1983/ | Grunderwerbsteuergesetz | Land transfer tax law | قانون مالیات انتقال زمین
+EStG | https://www.gesetze-im-internet.de/estg/ | Einkommensteuergesetz | Income tax law | قانون مالیات بر درآمد
+AO | https://www.gesetze-im-internet.de/ao_1977/ | Abgabenordnung | General tax code | قانون عمومی مالیات
+BewG | https://www.gesetze-im-internet.de/bewg/ | Bewertungsgesetz | Law about the value of property for taxes | قانون ارزش‌گذاری دارایی برای مالیات
+BeurkG | https://www.gesetze-im-internet.de/beurkg/ | Beurkundungsgesetz | Notary deed law | قانون سند رسمی نزد سردفتر
+BetrKV | https://www.gesetze-im-internet.de/betrkv/ | Betriebskostenverordnung | Order about running costs of rented flats | آیین‌نامه هزینه‌های جاری واحد اجاره‌ای
+HBauO | https://www.landesrecht-hamburg.de/bsha/document/jlr-BauOHA2005rahmen | Hamburgische Bauordnung | Building law of Hamburg | قانون ساخت هامبورگ
+ImmoWertV | https://www.gesetze-im-internet.de/immowertv_2022/ | Immobilienwertermittlungsverordnung | Order about how the value of property is found | آیین‌نامه نحوه ارزش‌یابی املاک
+GBO | https://www.gesetze-im-internet.de/gbo/ | Grundbuchordnung | Land register rules | مقررات دفتر ثبت املاک
+MsbG | https://www.gesetze-im-internet.de/messbg/ | Messstellenbetriebsgesetz | Law about meters, also smart meters | قانون کنتورها، از جمله کنتور هوشمند
+EnWG | https://www.gesetze-im-internet.de/enwg_2005/ | Energiewirtschaftsgesetz | Energy industry law: grid and power | قانون صنعت انرژی: شبکه و برق
+UStG | https://www.gesetze-im-internet.de/ustg_1980/ | Umsatzsteuergesetz | VAT law | قانون مالیات بر ارزش افزوده
+ErbStG | https://www.gesetze-im-internet.de/erbstg_1974/ | Erbschaft- und Schenkungsteuergesetz | Inheritance and gift tax law | قانون مالیات ارث و هدیه
+InsO | https://www.gesetze-im-internet.de/inso/ | Insolvenzordnung | Insolvency law, if a firm goes bankrupt | قانون ورشکستگی، اگر شرکتی ورشکسته شود
+WiStrG | https://www.gesetze-im-internet.de/wistrg_1954/ | Wirtschaftsstrafgesetz | Economic crime law: rent that is far too high is an offence | قانون جرائم اقتصادی: اجاره بسیار بالا تخلف است

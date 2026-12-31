@@ -22,7 +22,7 @@ export function findWord(words: Title[], key: string): Title | undefined {
   return words.find(w => w.de.toLowerCase() === want) ?? words.find(w => names(w.de).includes(want));
 }
 
-const plain = (text: string) => shown(text).replace(/\[\[[a-z0-9-]+\]\]|\*\*|^```.*$|^(##|>|-)\s/gm, '').replace(/\s*\|\s*/g, ' · ').replace(/\s+/g, ' ');
+const plain = (text: string) => shown(text).replace(/\[([^\][\n]+)\]\(https:\/\/[^\s)]+\)/g, '$1').replace(/\[\[[a-z0-9-]+\]\]|\*\*|^```.*$|^(##|>|-)\s/gm, '').replace(/\s*\|\s*/g, ' · ').replace(/\s+/g, ' ');
 
 export interface Hit { chapter: Chapter; part: Title; points: number; text: string; fa: boolean }
 

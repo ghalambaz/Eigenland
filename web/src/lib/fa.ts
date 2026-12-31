@@ -310,7 +310,7 @@ export const FA: Record<string, string> = {
   'Notes of all users': 'یادداشت‌های همه کاربران', 'Write': 'نوشتن', 'No notes yet. Click Write and start the first one.': 'هنوز یادداشتی نیست. «نوشتن» را بزنید و اولی را بنویسید.',
   'bold': 'پررنگ', 'Leave without saving?': 'بدون ذخیره خارج می‌شوید؟', 'Save as draft': 'ذخیره پیش‌نویس', 'Publish': 'انتشار', 'Heading': 'عنوان بخش', 'Bold': 'پررنگ', 'List': 'فهرست', 'Quote': 'نقل‌قول', 'Keep writing': 'ادامه نوشتن', 'Preview': 'پیش‌نمایش',
   'Title': 'عنوان', 'Tell your story ...': 'بنویسید ...', 'Text': 'متن', 'Publish: all users can read it. Draft: only you.': 'انتشار: همه کاربران می‌توانند بخوانند. پیش‌نویس: فقط شما.',
-  'Copy': 'کپی', 'Copied': 'کپی شد',
+  'Copy': 'کپی', 'Copied': 'کپی شد', 'Official text of the law': 'متن رسمی قانون',
 
   // Book (only the screen around it)
   'Both': 'هر دو', 'Search: tax, Steuer, مالیات ...': 'جست‌وجو: مالیات، Steuer، tax ...', 'Search in the book': 'جست‌وجو در کتاب', '{chapters} chapters and {words} words found': '{chapters} بخش و {words} واژه پیدا شد',

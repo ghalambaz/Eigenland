@@ -86,7 +86,7 @@ func Unzip(body []byte) (Files, error) {
 		full := strings.ReplaceAll(entry.Name, `\`, "/") // some Windows programs write "\"
 		name := path.Base(full)
 		if entry.FileInfo().IsDir() || strings.HasPrefix(full, "__MACOSX/") ||
-			!partName.MatchString(name) && name != "words.txt" && name != "checked.txt" {
+			!partName.MatchString(name) && name != "words.txt" && name != "checked.txt" && name != "laws.txt" {
 			continue
 		}
 		if _, twice := files[name]; twice {
@@ -153,10 +153,15 @@ func Read(files Files) (b *Book, warnings []string, err error) { // b = book
 	if len(b.Words) == 0 {
 		return nil, nil, errors.New("words.txt is missing or empty")
 	}
+	laws, err := parseLaws(files["laws.txt"])
+	if err != nil {
+		return nil, nil, err
+	}
 	warnings, err = b.check()
 	if err != nil {
 		return nil, nil, err
 	}
+	warnings = append(warnings, b.linkLaws(laws)...)
 	return b, warnings, nil
 }
 

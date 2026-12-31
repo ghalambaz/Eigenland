@@ -301,7 +301,7 @@ For a plot of 500 m² and a house of 140 m² in a normal location this gives 20 
 One warning belongs here, because it can change your plan. For some building land that stays empty the city uses a much higher factor of 8,000% ({Grundsteuer C}). The same 500 m² without a house then cost 20 × 80 = €1,600 per year. So do not buy land today and wait many years before you build.
 
 ## Two things that nobody tells a new owner
-The first is a letter to the {tax office = Finanzamt}. For the tax, land with a house is something different from empty land, and you must report the change yourself. Normally you have three months after the end of the year in which the house was finished. Your state can have its own form for it.
+The first is a letter to the {tax office = Finanzamt}. For the tax, land with a house is something different from empty land, and you must report the change yourself ([§ 228 BewG]). Normally you have three months after the end of the year in which the house was finished. Your state can have its own form for it.
 
 The second is the rain. In Hamburg you pay a fee for every closed square metre, for example roof, parking place or terrace, from which the rain runs into the sewer. If the rain stays in your garden, you pay nothing. So choose stones with open gaps or gravel for the parking place, and lead the water from the roof into a small hollow with plants. This saves money every year, and in a dry summer the garden thanks you.
 
@@ -340,7 +340,7 @@ Now you know what the house costs to build and to keep. The last chapter of this
 یک هشدار اینجا لازم است، چون می‌تواند برنامه شما را عوض کند. شهر برای بعضی زمین‌های ساختمانی که خالی می‌مانند ضریب خیلی بالاتری دارد، ۸٬۰۰۰ درصد ({مالیات زمین خالی = Grundsteuer C}). آن وقت همان ۵۰۰ متر بدون خانه ۲۰ × ۸۰ = ۱٬۶۰۰ یورو در سال می‌شود. پس امروز زمین نخرید که سال‌ها قبل از ساخت منتظر بمانید.
 
 ## دو چیزی که کسی به مالک جدید نمی‌گوید
-اولی نامه‌ای به {اداره مالیات = Finanzamt} است. برای مالیات، زمین با خانه چیز دیگری از زمین خالی است و باید این تغییر را خودتان اعلام کنید. معمولاً تا سه ماه بعد از پایان سالی که خانه تمام شده وقت دارید. ایالت شما می‌تواند فرم خودش را داشته باشد.
+اولی نامه‌ای به {اداره مالیات = Finanzamt} است. برای مالیات، زمین با خانه چیز دیگری از زمین خالی است و باید این تغییر را خودتان اعلام کنید ([§ 228 BewG]). معمولاً تا سه ماه بعد از پایان سالی که خانه تمام شده وقت دارید. ایالت شما می‌تواند فرم خودش را داشته باشد.
 
 دومی باران است. در هامبورگ برای هر متر مربع بسته، مثلاً سقف، جای پارک یا تراس که باران از آن به فاضلاب می‌رود، هزینه می‌دهید. اگر باران در حیاط شما بماند چیزی نمی‌دهید. پس برای جای پارک سنگ با درز باز یا شن انتخاب کنید و آب سقف را به گودی کوچکی با گیاه ببرید. این هر سال پول ذخیره می‌کند و در تابستان خشک حیاط از شما تشکر می‌کند.
 

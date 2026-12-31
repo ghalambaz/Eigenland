@@ -209,7 +209,7 @@ source: Only natural cooling liquid for KfW from 2027 (28 Dec 2026) | https://ww
 
 > **Before you start.** You should know what kWh means and how a heat pump works; both are explained in [[basics-house]]. After this chapter you understand the new heating law, you can estimate your heating bill, and you know three sentences that must stand in your contract.
 
-For years nobody in Germany knew which heating was still allowed. Since 29 July 2026 there is a new law, the {GModG}, and it is simpler than the discussion about it. The old rule that 65% of the energy must be renewable is gone. So gas is allowed again. But the law has built a trap for the future: new gas and oil heating must use a growing share of expensive bio fuel, 10% from 2029 and 60% from 2040. Whoever installs gas today saves something at the beginning and gets a bill that grows every year.
+For years nobody in Germany knew which heating was still allowed. Since 29 July 2026 there is a new law, the {GModG}, and it is simpler than the discussion about it. The old rule that 65% of the energy must be renewable is gone: the old paragraph for it, § 71, was removed ([§ 71 GModG]). So gas is allowed again. But the law has built a trap for the future: new gas and oil heating must use a growing share of expensive bio fuel, 10% from 2029 and 60% from 2040 ([§ 43 GModG]). The text of this paragraph speaks about heating that is put into an existing building. For a new house, ask your energy planner which rule counts for you. Whoever installs gas today saves something at the beginning and gets a bill that grows every year.
 
 This is why almost all new houses use a {heat pump = Wärmepumpe}. The table shows the four systems that you will find in offers, and what each one means in daily life.
 
@@ -249,7 +249,7 @@ We have now used the words "level 40" several times. The next chapter explains i
 
 > **قبل از شروع.** باید بدانید کیلووات‌ساعت یعنی چه و پمپ حرارتی چطور کار می‌کند. هر دو در [[basics-house]] توضیح داده شده است. بعد از این فصل قانون جدید گرمایش را می‌فهمید، می‌توانید قبض گرمایش را تخمین بزنید و می‌دانید چه جمله‌هایی باید در قرارداد شما باشد.
 
-سال‌ها هیچ‌کس در آلمان نمی‌دانست کدام گرمایش هنوز مجاز است. از ۲۹ ژوئیه ۲۰۲۶ قانون جدیدی به نام {قانون جدید گرمایش = GModG} وجود دارد و ساده‌تر از بحث‌هایی است که درباره‌اش می‌شود. قاعده قدیمی که ۶۵ درصد انرژی باید تجدیدپذیر باشد حذف شده است. پس گاز دوباره مجاز است. ولی قانون برای آینده تله‌ای گذاشته است: گرمایش نو با گاز و نفت باید سهم رو به رشدی از سوخت زیستی گران داشته باشد، ۱۰ درصد از ۲۰۲۹ و ۶۰ درصد از ۲۰۴۰. کسی که امروز گاز نصب می‌کند در شروع کمی کمتر می‌دهد و قبضی می‌گیرد که هر سال بزرگ‌تر می‌شود.
+سال‌ها هیچ‌کس در آلمان نمی‌دانست کدام گرمایش هنوز مجاز است. از ۲۹ ژوئیه ۲۰۲۶ قانون جدیدی به نام {قانون جدید گرمایش = GModG} وجود دارد و ساده‌تر از بحث‌هایی است که درباره‌اش می‌شود. قاعده قدیمی که ۶۵ درصد انرژی باید تجدیدپذیر باشد حذف شده است: ماده قدیمی آن، § 71، از قانون برداشته شده است ([§ 71 GModG]). پس گاز دوباره مجاز است. ولی قانون برای آینده تله‌ای گذاشته است: گرمایش نو با گاز و نفت باید سهم رو به رشدی از سوخت زیستی گران داشته باشد، ۱۰ درصد از ۲۰۲۹ و ۶۰ درصد از ۲۰۴۰ ([§ 43 GModG]). متن این ماده درباره گرمایشی است که در ساختمان موجود نصب می‌شود. برای خانه نو از برنامه‌ریز انرژی خود بپرسید کدام قاعده برای شما معتبر است. کسی که امروز گاز نصب می‌کند در شروع کمی کمتر می‌دهد و قبضی می‌گیرد که هر سال بزرگ‌تر می‌شود.
 
 برای همین تقریباً همه خانه‌های نو {پمپ حرارتی = Wärmepumpe} دارند. جدول چهار سیستمی را نشان می‌دهد که در پیشنهادها می‌بینید و می‌گوید هر کدام در زندگی روزمره چه معنایی دارد.
 
@@ -377,10 +377,10 @@ source: § 42c EnWG, law text | https://www.gesetze-im-internet.de/enwg_2005/__4
 A normal flat takes a little power from the grid at every hour. Your new house behaves differently. The heat pump and the car take a lot at certain moments, and the solar panels push power back into the grid at noon. For the {grid operator = Netzbetreiber} you are now a special customer. This gives you two duties, but it also gives you money, if you know that it is there.
 
 ## The smart meter
-The first duty is a {smart meter = intelligentes Messsystem}. It measures the power every 15 minutes and sends the numbers by itself. You must have one if you have a heat pump with a grid agreement or solar panels over 7 kW. Do not worry about the price, because the law limits it: normally **€50 per year** for you, and up to €50 more for the small control box next to it.
+The first duty is a {smart meter = intelligentes Messsystem}. It measures the power every 15 minutes and sends the numbers by itself. You must have one if you have a heat pump with a grid agreement or solar panels over 7 kW. Do not worry about the price, because the law limits it ([§ 30 MsbG]): normally **€50 per year** for you, and up to €50 more for the small control box next to it.
 
 ## A discount that belongs to you
-The second duty is to register every big device. Heat pump, {car charger = Wallbox} and battery count as big when they have more than 4.2 kW. The law with the name § 14a allows the grid operator to slow these devices down for a short time when the grid is full. They are never switched off; 4.2 kW always remain, and in a well insulated house you do not notice it.
+The second duty is to register every big device. Heat pump, {car charger = Wallbox} and battery count as big when they have more than 4.2 kW. The law with the name [§ 14a EnWG] allows the grid operator to slow these devices down for a short time when the grid is full. They are never switched off; 4.2 kW always remain, and in a well insulated house you do not notice it.
 
 In exchange you pay less for the grid, every year. You can choose how you want to get this discount.
 
@@ -402,7 +402,7 @@ Your calculation of today will not stay the same, because several rules change s
 - Every supplier must now offer a price that changes with the hour ({dynamic tariff = dynamischer Tarif}). It is good only if a car or a battery can wait for the cheap hours.
 
 ## Can we share the sun with our friends?
-Two houses stand next to each other, and one family is at work while the other one washes clothes. So the idea is natural: why not use the same solar power together? Since 1 June 2026 the law allows it. It is called {Energy Sharing} (§ 42c). You sell your solar power to the neighbour over the public grid, with two contracts between you, one for the delivery and one for the sharing. Both houses need a meter that measures every 15 minutes.
+Two houses stand next to each other, and one family is at work while the other one washes clothes. So the idea is natural: why not use the same solar power together? Since 1 June 2026 the law allows it. It is called {Energy Sharing} ([§ 42c EnWG]). You sell your solar power to the neighbour over the public grid, with two contracts between you, one for the delivery and one for the sharing. Both houses need a meter that measures every 15 minutes.
 
 In practice there is a disappointment. The neighbour still pays the full fee for the grid, although the power travels only ten metres. So only a few cents per kWh remain as a profit. Many grid operators are also not ready before 2027. For two houses side by side two separate solar systems are therefore normally better. Each family uses its own power, and nobody has to write bills to a friend.
 
@@ -415,10 +415,10 @@ The inside and the technology of the house are now complete. One area is still m
 یک آپارتمان معمولی هر ساعت کمی برق از شبکه می‌گیرد. خانه نو شما رفتار دیگری دارد. پمپ حرارتی و ماشین در لحظه‌های مشخصی برق زیادی می‌گیرند و پنل‌های خورشیدی ظهر برق را به شبکه برمی‌گردانند. برای {شرکت شبکه برق = Netzbetreiber} شما حالا مشتری ویژه هستید. این دو وظیفه برایتان می‌آورد، ولی پول هم می‌آورد، اگر بدانید چنین پولی وجود دارد.
 
 ## کنتور هوشمند
-وظیفه اول {کنتور هوشمند = intelligentes Messsystem} است. هر ۱۵ دقیقه برق را اندازه می‌گیرد و عددها را خودش می‌فرستد. اگر پمپ حرارتی با توافق شبکه یا پنل خورشیدی بیش از ۷ کیلووات دارید، باید آن را داشته باشید. نگران قیمت نباشید، چون قانون آن را محدود کرده است: برای شما معمولاً **۵۰ یورو در سال** و تا ۵۰ یورو دیگر برای جعبه کنترل کوچک کنار آن.
+وظیفه اول {کنتور هوشمند = intelligentes Messsystem} است. هر ۱۵ دقیقه برق را اندازه می‌گیرد و عددها را خودش می‌فرستد. اگر پمپ حرارتی با توافق شبکه یا پنل خورشیدی بیش از ۷ کیلووات دارید، باید آن را داشته باشید. نگران قیمت نباشید، چون قانون آن را محدود کرده است ([§ 30 MsbG]): برای شما معمولاً **۵۰ یورو در سال** و تا ۵۰ یورو دیگر برای جعبه کنترل کوچک کنار آن.
 
 ## تخفیفی که حق شماست
-وظیفه دوم ثبت هر دستگاه بزرگ است. پمپ حرارتی، {شارژر ماشین = Wallbox} و باتری وقتی بیشتر از ۴٫۲ کیلووات داشته باشند بزرگ حساب می‌شوند. قانونی به نام § 14a به شرکت شبکه اجازه می‌دهد وقتی شبکه پر است این دستگاه‌ها را مدت کوتاهی کند کند. هیچ‌وقت خاموش نمی‌شوند، همیشه ۴٫۲ کیلووات می‌ماند و در خانه‌ای با عایق خوب متوجه آن نمی‌شوید.
+وظیفه دوم ثبت هر دستگاه بزرگ است. پمپ حرارتی، {شارژر ماشین = Wallbox} و باتری وقتی بیشتر از ۴٫۲ کیلووات داشته باشند بزرگ حساب می‌شوند. قانونی به نام [§ 14a EnWG] به شرکت شبکه اجازه می‌دهد وقتی شبکه پر است این دستگاه‌ها را مدت کوتاهی کند کند. هیچ‌وقت خاموش نمی‌شوند، همیشه ۴٫۲ کیلووات می‌ماند و در خانه‌ای با عایق خوب متوجه آن نمی‌شوید.
 
 در عوض هر سال برای شبکه کمتر می‌پردازید. می‌توانید انتخاب کنید این تخفیف را چطور بگیرید.
 
@@ -440,7 +440,7 @@ The inside and the technology of the house are now complete. One area is still m
 - هر شرکت برق حالا باید قیمتی پیشنهاد بدهد که با ساعت عوض می‌شود ({تعرفه شناور = dynamischer Tarif}). این فقط وقتی خوب است که ماشین یا باتری بتواند منتظر ساعت‌های ارزان بماند.
 
 ## آیا می‌توانیم خورشید را با دوستانمان تقسیم کنیم؟
-دو خانه کنار هم هستند و یک خانواده سر کار است در حالی که دیگری لباس می‌شوید. پس این فکر طبیعی است: چرا از یک برق خورشیدی با هم استفاده نکنیم؟ از ۱ ژوئن ۲۰۲۶ قانون آن را اجازه می‌دهد. نامش {Energy Sharing} است (§ 42c). برق خورشیدی خودتان را از راه شبکه عمومی به همسایه می‌فروشید، با دو قرارداد بین شما، یکی برای تحویل و یکی برای تقسیم. هر دو خانه کنتوری لازم دارند که هر ۱۵ دقیقه اندازه می‌گیرد.
+دو خانه کنار هم هستند و یک خانواده سر کار است در حالی که دیگری لباس می‌شوید. پس این فکر طبیعی است: چرا از یک برق خورشیدی با هم استفاده نکنیم؟ از ۱ ژوئن ۲۰۲۶ قانون آن را اجازه می‌دهد. نامش {Energy Sharing} است ([§ 42c EnWG]). برق خورشیدی خودتان را از راه شبکه عمومی به همسایه می‌فروشید، با دو قرارداد بین شما، یکی برای تحویل و یکی برای تقسیم. هر دو خانه کنتوری لازم دارند که هر ۱۵ دقیقه اندازه می‌گیرد.
 
 در عمل ناامیدکننده است. همسایه هنوز هزینه کامل شبکه را می‌دهد، با اینکه برق فقط ده متر راه می‌رود. پس فقط چند سنت برای هر کیلووات‌ساعت سود می‌ماند. خیلی از شرکت‌های شبکه هم قبل از ۲۰۲۷ آماده نیستند. برای همین در دو خانه کنار هم معمولاً دو سیستم خورشیدی جدا بهتر است. هر خانواده برق خودش را مصرف می‌کند و لازم نیست کسی برای دوستش فاکتور بنویسد.
 

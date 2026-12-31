@@ -8,6 +8,8 @@ HOW TO CHANGE THE BOOK
 Files
 - 01-start.md, 02-land.md ...: one file for each part of the book. The order of the names is the order in the book.
 - words.txt: the dictionary, one word in each line: German | English | Farsi
+- laws.txt: the laws that the book names, one line for each: ABBREVIATION | address | German | English | Farsi
+  If the address ends with "/", every paragraph has its own page there. The chapter "law-index" must name every law of this file.
 - checked.txt: the day when the facts were compared with the sources (year-month-day). Change it only after a new check.
 
 A part starts with:   part: German title | English title | Farsi title
@@ -29,6 +31,8 @@ Farsi text ...
 Marks in the text
 ## Title        **bold**        - list        1. steps        > important note
 | table | cells |               (one line for each row, no line of dashes)
+[§ 311b BGB]    a link to the official text of the paragraph. The law (BGB) must be in laws.txt.
+                [BGB] is a link to the whole law. Write it also in the Farsi text, with the same signs.
 [[kfw]]         a link to the chapter "kfw"
 {land value = Bodenrichtwert}   a word with a line under it. With the mouse on it, the reader sees the
                 German, English and Farsi word from words.txt. Short: {Bodenrichtwert}

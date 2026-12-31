@@ -116,7 +116,7 @@ It helps to sort the checks by one question: what could stop us, and what could 
 
 | What you check | German word | Who tells you | Why it matters |
 | The building rules | Bebauungsplan (B-Plan) | district office, online, or this app | It decides the size, height and roof of your house. |
-| The rule when no plan exists | § 34 BauGB | district office | Your house must fit in with the neighbours. |
+| The rule when no plan exists | [§ 34 BauGB] | district office | Your house must fit in with the neighbours. |
 | A binding answer to your question | Bauvorbescheid | district office | You know for sure before you buy. |
 | The soil | Bodengutachten | a soil expert, €800-2,500 | Soft or wet soil makes the base of the house expensive. |
 | Old pollution | Altlastenkataster | environment office | You may have to clean the ground yourself. |
@@ -170,7 +170,7 @@ When all lines of the table are answered, you know more about this plot than mos
 
 | چه را بررسی می‌کنید | واژه آلمانی | چه کسی جواب می‌دهد | چرا مهم است |
 | ضوابط ساخت | Bebauungsplan (B-Plan) | اداره منطقه، آنلاین یا همین برنامه | اندازه، ارتفاع و سقف خانه را تعیین می‌کند. |
-| قاعده وقتی طرحی نیست | § 34 BauGB | اداره منطقه | خانه باید به همسایه‌ها بخورد. |
+| قاعده وقتی طرحی نیست | [§ 34 BauGB] | اداره منطقه | خانه باید به همسایه‌ها بخورد. |
 | جواب رسمی به سؤال شما | Bauvorbescheid | اداره منطقه | قبل از خرید مطمئن می‌شوید. |
 | خاک | Bodengutachten | کارشناس خاک، ۸۰۰ تا ۲٬۵۰۰ یورو | خاک نرم یا خیس پایه خانه را گران می‌کند. |
 | آلودگی قدیمی | Altlastenkataster | اداره محیط زیست | شاید مجبور شوید خودتان زمین را پاک کنید. |
@@ -251,7 +251,7 @@ The contract should answer every question about which you could fight later. Fou
 ## What does it cost, and where can you save?
 The notary and the land register cost about 1.5 to 2% of the price. These fees are fixed by law, so every notary costs the same, and you cannot negotiate. The purchase tax is much bigger, and there the choice of the seller is important: if the seller of the land works together with your house builder, you may have to pay tax on the house too. The chapter [[purchase-tax]] shows why this can cost you more than €20,000.
 
-With a {broker = Makler} you must be careful, because many people know only half of the rule. Since some years buyer and seller must share the broker fee, but this law is only about flats and houses. For **empty land** it does not count, so the broker may ask you to pay everything. Speak about the fee before you sign anything with him, because at that moment you can still negotiate.
+With a {broker = Makler} you must be careful, because many people know only half of the rule. Since some years buyer and seller must share the broker fee ([§ 656c BGB]), but this law is only about flats and houses. For **empty land** it does not count, so the broker may ask you to pay everything. Speak about the fee before you sign anything with him, because at that moment you can still negotiate.
 
 Sometimes a broker asks for money to reserve a plot for you. The highest German court decided in 2023 that such a reservation fee in the standard terms of a broker is not valid. And it would not help you much anyway: only the contract at the notary really makes the land yours.
 
@@ -287,7 +287,7 @@ Buying is the normal way to land, but it is not the only one. The next chapter s
 ## چقدر هزینه دارد و کجا می‌شود کمتر داد؟
 سردفتر و ثبت در دفتر املاک حدود ۱٫۵ تا ۲ درصد قیمت است. این هزینه‌ها را قانون تعیین کرده، پس همه سردفترها یک قیمت دارند و نمی‌شود چانه زد. مالیات خرید خیلی بزرگ‌تر است و آنجا انتخاب فروشنده مهم می‌شود: اگر فروشنده زمین با سازنده خانه شما همکاری کند، شاید مجبور شوید برای خانه هم مالیات بدهید. فصل [[purchase-tax]] نشان می‌دهد چرا این می‌تواند بیشتر از ۲۰٬۰۰۰ یورو هزینه داشته باشد.
 
-درباره {بنگاه = Makler} باید مراقب باشید، چون خیلی‌ها فقط نصف قاعده را می‌دانند. چند سال است که خریدار و فروشنده باید کمیسیون را تقسیم کنند، ولی این قانون فقط برای آپارتمان و خانه است. برای **زمین خالی** اعتبار ندارد، پس بنگاه می‌تواند همه را از شما بخواهد. قبل از امضای هر چیزی با او درباره کمیسیون حرف بزنید، چون در آن لحظه هنوز می‌شود چانه زد.
+درباره {بنگاه = Makler} باید مراقب باشید، چون خیلی‌ها فقط نصف قاعده را می‌دانند. چند سال است که خریدار و فروشنده باید کمیسیون را تقسیم کنند ([§ 656c BGB])، ولی این قانون فقط برای آپارتمان و خانه است. برای **زمین خالی** اعتبار ندارد، پس بنگاه می‌تواند همه را از شما بخواهد. قبل از امضای هر چیزی با او درباره کمیسیون حرف بزنید، چون در آن لحظه هنوز می‌شود چانه زد.
 
 گاهی بنگاه برای رزرو کردن زمین پول می‌خواهد. دیوان عالی آلمان در ۲۰۲۳ گفت که چنین هزینه رزروی در شرایط استاندارد بنگاه معتبر نیست. به هر حال کمک زیادی هم نمی‌کرد: فقط قرارداد دفترخانه زمین را واقعاً مال شما می‌کند.
 
@@ -320,7 +320,7 @@ Besides the money there are other differences, and they become important when li
 | You do not need a loan for the land. | When only few years are left, the house is hard to sell. |
 
 ## The cost that nobody mentions
-Many people think that they pay no {purchase tax = Grunderwerbsteuer}, because they do not buy the land. This is wrong. The tax office treats the lease like a purchase and calculates a price for it: it takes the yearly fee times up to 18.6; the exact factor depends on the number of years. In our example this is €7,500 × 18.6 = €139,500, and in Hamburg you pay 5.5% of it, so **€7,673**. This is less than the €13,750 for buying the same land, but it should be in your budget.
+Many people think that they pay no {purchase tax = Grunderwerbsteuer}, because they do not buy the land. This is wrong. The tax office treats the lease like a purchase ([§ 2 GrEStG]) and calculates a price for it: it takes the yearly fee times up to 18.6 ([§ 13 BewG]); the exact factor depends on the number of years. In our example this is €7,500 × 18.6 = €139,500, and in Hamburg you pay 5.5% of it, so **€7,673**. This is less than the €13,750 for buying the same land, but it should be in your budget.
 
 ## Four questions before you sign
 A lease contract binds you for longer than most marriages, so read it even more slowly than a purchase contract. Get a written answer to these four questions.
@@ -353,7 +353,7 @@ The land question is now answered, in one way or the other. The next part turns 
 | برای زمین وام لازم ندارید. | وقتی فقط چند سال مانده، فروش خانه سخت است. |
 
 ## هزینه‌ای که کسی نمی‌گوید
-خیلی‌ها فکر می‌کنند {مالیات خرید = Grunderwerbsteuer} نمی‌دهند، چون زمین را نمی‌خرند. این درست نیست. اداره مالیات با اجاره بلندمدت مثل خرید رفتار می‌کند و قیمتی برایش حساب می‌کند: مبلغ سالانه را در عددی تا ۱۸٫۶ ضرب می‌کند که مقدار دقیق آن به تعداد سال‌ها بستگی دارد. در مثال ما می‌شود ۷٬۵۰۰ × ۱۸٫۶ = ۱۳۹٬۵۰۰ یورو و در هامبورگ ۵٫۵ درصد آن را می‌پردازید، یعنی **۷٬۶۷۳ یورو**. این کمتر از ۱۳٬۷۵۰ یورو برای خرید همان زمین است، ولی باید در بودجه شما باشد.
+خیلی‌ها فکر می‌کنند {مالیات خرید = Grunderwerbsteuer} نمی‌دهند، چون زمین را نمی‌خرند. این درست نیست. اداره مالیات با اجاره بلندمدت مثل خرید ([§ 2 GrEStG]) رفتار می‌کند و قیمتی برایش حساب می‌کند: مبلغ سالانه را در عددی تا ۱۸٫۶ ([§ 13 BewG]) ضرب می‌کند که مقدار دقیق آن به تعداد سال‌ها بستگی دارد. در مثال ما می‌شود ۷٬۵۰۰ × ۱۸٫۶ = ۱۳۹٬۵۰۰ یورو و در هامبورگ ۵٫۵ درصد آن را می‌پردازید، یعنی **۷٬۶۷۳ یورو**. این کمتر از ۱۳٬۷۵۰ یورو برای خرید همان زمین است، ولی باید در بودجه شما باشد.
 
 ## چهار سؤال قبل از امضا
 قرارداد اجاره زمین شما را مدت طولانی‌تری از بیشتر ازدواج‌ها متعهد می‌کند، پس آن را حتی آهسته‌تر از قرارداد خرید بخوانید. برای این چهار سؤال جواب کتبی بگیرید.

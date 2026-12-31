@@ -18,9 +18,9 @@ In Germany nobody may simply start to build, not even on his own land. A city wa
 Hamburg has a new {building law = Bauordnung} since 1 January 2026, and it makes a difference between small and big things. So your first question is no longer "How do I get a permit?", but "Which of the three ways is mine?" The table shows them from the easiest to the hardest. The other states have their own lists, so ask again if you build outside Hamburg.
 
 | The way | German | For what | When may you start? |
-| 1. Without a request | verfahrensfrei (§ 61) | Small things, see below. | Now. |
-| 2. You only tell the office | Genehmigungsfreistellung (§ 62) | A normal house inside a real B-Plan that follows **every** rule of it. | One month after the office has all papers. |
-| 3. A small permit | vereinfachtes Verfahren (§ 63) | Areas without a plan (§ 34) or with an old Baustufenplan, or if you need an exception. | After the permit; the official time is 2 months from complete papers. |
+| 1. Without a request | verfahrensfrei ([§ 61 HBauO]) | Small things, see below. | Now. |
+| 2. You only tell the office | Genehmigungsfreistellung ([§ 62 HBauO]) | A normal house inside a real B-Plan that follows **every** rule of it. | One month after the office has all papers. |
+| 3. A small permit | vereinfachtes Verfahren ([§ 63 HBauO]) | Areas without a plan ([§ 34 BauGB]) or with an old Baustufenplan, or if you need an exception. | After the permit; the official time is 2 months from complete papers. |
 
 ## Way 1: just do it
 Some things are so small that the city does not want to hear about them. In Hamburg these are for example:
@@ -43,9 +43,9 @@ All this happens after the purchase, and here lies the biggest danger of the who
 In Hamburg this costs between €66.84 and €10,000, depending on the project, and takes up to three months. The answer is valid for **three years**, exactly like a permit, and you can ask one time for three years more. Ask only a few questions and make them exact, because the answer counts only for what you asked. If you asked about two houses, it says nothing about the height of the roof.
 
 ## What if the plan says no?
-A no is not always the end, because there are two doors. The first is a small one. With a {Befreiung} (§ 31 BauGB) the office allows an exception, for example a terrace that goes one metre over the blue line.
+A no is not always the end, because there are two doors. The first is a small one. With a {Befreiung} ([§ 31 BauGB]) the office allows an exception, for example a terrace that goes one metre over the blue line.
 
-The second door is new and larger. The law calls it "{Bau-Turbo}" (§ 31 (3), § 34 (3b) and § 246e BauGB). Because Germany needs homes, a town may allow them until the end of 2030 even if the plan or the neighbourhood says no. This can open the second row in big old gardens. The town must agree, in Hamburg this is the district. If it does not refuse within three months, its silence counts as a yes. But the interests of the neighbours still count.
+The second door is new and larger. The law calls it "{Bau-Turbo}" ([§ 31 Abs. 3 BauGB], [§ 34 Abs. 3b BauGB] and [§ 246e BauGB]). Because Germany needs homes, a town may allow them until the end of 2030 even if the plan or the neighbourhood says no. This can open the second row in big old gardens. The town must agree, in Hamburg this is the district. If it does not refuse within three months, its silence counts as a yes ([§ 36a BauGB]). But the interests of the neighbours still count.
 
 > **Do not pay for a hope.** You have no right to these exceptions. So never pay the price of building land for a garden, only because the seller says "with the Bau-Turbo this will work". Write into the purchase contract that you may leave it if the Bauvorbescheid says no.
 
@@ -60,9 +60,9 @@ When you know that you may build, you need somebody who does it. The next paper 
 هامبورگ از ۱ ژانویه ۲۰۲۶ {قانون ساختمان = Bauordnung} جدیدی دارد که بین چیزهای کوچک و بزرگ فرق می‌گذارد. پس اولین سؤال شما دیگر «پروانه را چطور بگیرم؟» نیست، بلکه «کدام یک از سه راه مال من است؟» جدول آن‌ها را از آسان به سخت نشان می‌دهد. ایالت‌های دیگر فهرست خودشان را دارند، پس اگر بیرون هامبورگ می‌سازید دوباره بپرسید.
 
 | راه | آلمانی | برای چه | چه وقت می‌توانید شروع کنید؟ |
-| ۱. بدون درخواست | verfahrensfrei (§ 61) | چیزهای کوچک، پایین را ببینید. | همین حالا. |
-| ۲. فقط به اداره خبر می‌دهید | Genehmigungsfreistellung (§ 62) | خانه معمولی داخل یک B-Plan واقعی که **همه** قاعده‌هایش را رعایت می‌کند. | یک ماه بعد از رسیدن همه مدارک به اداره. |
-| ۳. پروانه کوچک | vereinfachtes Verfahren (§ 63) | منطقه بدون نقشه (§ 34) یا با Baustufenplan قدیمی، یا وقتی استثنا لازم دارید. | بعد از پروانه؛ زمان رسمی ۲ ماه از کامل شدن مدارک است. |
+| ۱. بدون درخواست | verfahrensfrei ([§ 61 HBauO]) | چیزهای کوچک، پایین را ببینید. | همین حالا. |
+| ۲. فقط به اداره خبر می‌دهید | Genehmigungsfreistellung ([§ 62 HBauO]) | خانه معمولی داخل یک B-Plan واقعی که **همه** قاعده‌هایش را رعایت می‌کند. | یک ماه بعد از رسیدن همه مدارک به اداره. |
+| ۳. پروانه کوچک | vereinfachtes Verfahren ([§ 63 HBauO]) | منطقه بدون نقشه ([§ 34 BauGB]) یا با Baustufenplan قدیمی، یا وقتی استثنا لازم دارید. | بعد از پروانه؛ زمان رسمی ۲ ماه از کامل شدن مدارک است. |
 
 ## راه ۱: فقط انجامش دهید
 بعضی چیزها آن‌قدر کوچک‌اند که شهر نمی‌خواهد درباره‌شان بشنود. در هامبورگ مثلاً این‌ها هستند:
@@ -85,9 +85,9 @@ When you know that you may build, you need somebody who does it. The next paper 
 در هامبورگ این بین ۶۶٫۸۴ تا ۱۰٬۰۰۰ یورو هزینه دارد، بسته به پروژه، و تا سه ماه طول می‌کشد. جواب **سه سال** معتبر است، دقیقاً مثل پروانه، و یک بار می‌توانید سه سال دیگر بخواهید. فقط چند سؤال بپرسید و دقیق، چون جواب فقط برای همان چیزی معتبر است که پرسیده‌اید. اگر درباره دو خانه پرسیده‌اید، چیزی درباره ارتفاع سقف نمی‌گوید.
 
 ## اگر نقشه نه بگوید چه؟
-نه همیشه پایان کار نیست، چون دو در وجود دارد. اولی کوچک است. با {استثنا = Befreiung} (§ 31 BauGB) اداره استثنایی را اجازه می‌دهد، مثلاً تراسی که یک متر از خط آبی بیرون می‌رود.
+نه همیشه پایان کار نیست، چون دو در وجود دارد. اولی کوچک است. با {استثنا = Befreiung} ([§ 31 BauGB]) اداره استثنایی را اجازه می‌دهد، مثلاً تراسی که یک متر از خط آبی بیرون می‌رود.
 
-در دوم جدید و بزرگ‌تر است. قانون به آن "{Bau-Turbo}" می‌گوید (§ 31 (3)، § 34 (3b) و § 246e BauGB). چون آلمان خانه لازم دارد، شهرداری تا پایان ۲۰۳۰ می‌تواند خانه را اجازه بدهد حتی اگر نقشه یا محله نه بگوید. این می‌تواند ردیف دوم حیاط‌های بزرگ قدیمی را باز کند. شهرداری باید موافقت کند، در هامبورگ منطقه (Bezirk). اگر تا سه ماه رد نکند، سکوتش بله حساب می‌شود. ولی منافع همسایه‌ها همچنان مهم است.
+در دوم جدید و بزرگ‌تر است. قانون به آن "{Bau-Turbo}" می‌گوید (§ 31 (3)، § 34 (3b) و [§ 246e BauGB]). چون آلمان خانه لازم دارد، شهرداری تا پایان ۲۰۳۰ می‌تواند خانه را اجازه بدهد حتی اگر نقشه یا محله نه بگوید. این می‌تواند ردیف دوم حیاط‌های بزرگ قدیمی را باز کند. شهرداری باید موافقت کند، در هامبورگ منطقه (Bezirk). اگر تا سه ماه رد نکند، سکوتش بله حساب می‌شود ([§ 36a BauGB]). ولی منافع همسایه‌ها همچنان مهم است.
 
 > **برای امید پول ندهید.** شما حقی برای این استثناها ندارید. پس هیچ‌وقت قیمت زمین ساختمانی را برای یک باغ ندهید فقط چون فروشنده می‌گوید «با Bau-Turbo درست می‌شود». در قرارداد خرید بنویسید اگر Bauvorbescheid نه بگوید می‌توانید از قرارداد خارج شوید.
 
@@ -112,7 +112,7 @@ The good news is that the law is on your side. If one company builds your whole 
 ## What the law gives you
 Before you sign, the company must give you a clear {building description = Baubeschreibung}. If something in it is unclear, this counts against the company and not against you. After the signature you may change your mind within **14 days** without a reason; this is called {Widerruf}. It does not work if a notary recorded the contract.
 
-About the money there are two rules that you should know by heart. Until you have checked and accepted the house, the company may take at most **90%** of the price in parts. And with your first payment you get a **security of 5%** of the price, so that you have something in your hand if the house has mistakes or is not ready. At last, the contract must say when the house will be ready, or how long the building will take.
+About the money there are two rules that you should know by heart. Until you have checked and accepted the house, the company may take at most **90%** of the price in parts ([§ 650m BGB]). And with your first payment you get a **security of 5%** of the price, so that you have something in your hand if the house has mistakes or is not ready. At last, the contract must say when the house will be ready, or how long the building will take.
 
 ## Five points that you should read twice
 Take a yellow pen and look for these five points in your contract. The table shows how they look when they are good and how they look when they will cost you money.
@@ -141,7 +141,7 @@ The idea of a good {payment plan = Zahlungsplan} is simple: the money always wal
 Why are the last 5% so important? Because a company with full payment has a new customer who is more interesting than your loose door. The open money is your best helper for the small repairs at the end.
 
 ## When you change your mind
-"One more window here, please." This sentence has destroyed many budgets, because a change after the signature ({Nachtrag}) is a small new contract, and now you cannot choose the company any more. But you are not without rights (§ 650b and § 650c BGB).
+"One more window here, please." This sentence has destroyed many budgets, because a change after the signature ({Nachtrag}) is a small new contract, and now you cannot choose the company any more. But you are not without rights ([§ 650b BGB] and [§ 650c BGB]).
 
 The company must make you an offer for your change, also when the house becomes cheaper by it. If you do not agree within 30 days, you may order the change in writing, as long as the company can reasonably do it. And the price is then the **real extra cost** plus a fair part for office and profit, and not a number from the air. Before anybody begins to work, write down three things: what will be changed, how much it costs, and how many days later the house will be ready because of it.
 
@@ -162,7 +162,7 @@ The contract protects you from the mistakes of the company. It does not protect 
 ## قانون به شما چه می‌دهد
 قبل از امضا شرکت باید {شرح ساختمان = Baubeschreibung} روشنی به شما بدهد. اگر چیزی در آن نامشخص باشد، به ضرر شرکت حساب می‌شود نه شما. بعد از امضا می‌توانید تا **۱۴ روز** بدون دلیل نظرتان را عوض کنید؛ نامش {پس گرفتن قرارداد = Widerruf} است. اگر سردفتر قرارداد را ثبت کرده باشد این ممکن نیست.
 
-درباره پول دو قاعده هست که باید از حفظ باشید. تا وقتی خانه را بررسی نکرده و تحویل نگرفته‌اید، شرکت حداکثر **۹۰ درصد** قیمت را مرحله‌ای می‌گیرد. و با اولین پرداخت **ضمانت ۵ درصدی** قیمت را می‌گیرید تا اگر خانه ایراد داشت یا آماده نشد چیزی در دست داشته باشید. در آخر، قرارداد باید بگوید خانه چه وقت آماده می‌شود یا ساخت چقدر طول می‌کشد.
+درباره پول دو قاعده هست که باید از حفظ باشید. تا وقتی خانه را بررسی نکرده و تحویل نگرفته‌اید، شرکت حداکثر **۹۰ درصد** قیمت را مرحله‌ای می‌گیرد ([§ 650m BGB]). و با اولین پرداخت **ضمانت ۵ درصدی** قیمت را می‌گیرید تا اگر خانه ایراد داشت یا آماده نشد چیزی در دست داشته باشید. در آخر، قرارداد باید بگوید خانه چه وقت آماده می‌شود یا ساخت چقدر طول می‌کشد.
 
 ## پنج نکته‌ای که باید دو بار بخوانید
 یک خودکار زرد بردارید و دنبال این پنج نکته در قراردادتان بگردید. جدول نشان می‌دهد وقتی خوب هستند چه شکلی‌اند و وقتی برایتان خرج می‌تراشند چه شکلی.
@@ -191,7 +191,7 @@ The contract protects you from the mistakes of the company. It does not protect 
 چرا ۵ درصد آخر این‌قدر مهم است؟ چون شرکتی که همه پولش را گرفته مشتری جدیدی دارد که از در شل شما جالب‌تر است. پول باقی‌مانده بهترین کمک شما برای تعمیرهای کوچک آخر کار است.
 
 ## وقتی نظرتان عوض می‌شود
-«اینجا یک پنجره دیگر، لطفاً.» این جمله بودجه‌های زیادی را نابود کرده است، چون تغییر بعد از امضا ({Nachtrag}) یک قرارداد کوچک جدید است و حالا دیگر نمی‌توانید شرکت را انتخاب کنید. ولی بی‌حق هم نیستید (§ 650b و § 650c BGB).
+«اینجا یک پنجره دیگر، لطفاً.» این جمله بودجه‌های زیادی را نابود کرده است، چون تغییر بعد از امضا ({Nachtrag}) یک قرارداد کوچک جدید است و حالا دیگر نمی‌توانید شرکت را انتخاب کنید. ولی بی‌حق هم نیستید ([§ 650b BGB] و [§ 650c BGB]).
 
 شرکت باید برای تغییر شما پیشنهاد بدهد، حتی وقتی خانه با آن ارزان‌تر می‌شود. اگر تا ۳۰ روز توافق نکردید، می‌توانید تغییر را کتبی دستور بدهید، تا وقتی شرکت منطقاً بتواند آن را انجام دهد. و قیمت آن وقت **هزینه اضافه واقعی** به‌علاوه سهم منصفانه‌ای برای دفتر و سود است، نه عددی از هوا. قبل از اینکه کسی کار را شروع کند سه چیز را بنویسید: چه عوض می‌شود، چقدر هزینه دارد و خانه به خاطر آن چند روز دیرتر آماده می‌شود.
 
@@ -279,11 +279,11 @@ A company does not go bankrupt from one day to the next. It has too little money
 
 At this moment one question decides how bad it is: did you pay more than you received? Look at an example. The house costs €400,000. The family has already paid €240,000, but an expert says that only work for €190,000 stands there. The difference of **€50,000 is gone**. It is a claim against a company that has nothing. In addition the next company usually takes about 10 to 20% more (≈), because it must continue the work of others and be responsible for it.
 
-You see that the second loss cannot be avoided completely, but the first one can. If you pay only for what already stands on your land, you have lost nothing on that Monday. The whole chapter is about this one idea.
+You see that the second loss cannot be avoided completely, but the first one can. If you pay only for what already stands on your land ([§ 632a BGB]), you have lost nothing on that Monday. The whole chapter is about this one idea.
 
 ## Six protections that belong into your plan before you sign
 1. **Pay after the work, never before it.** The law helps you: the company may ask only for the value that it has already built. Let your expert say "finished and good", and then transfer the money.
-2. **Take the security of 5% with the first payment.** This can be a guarantee paper, or you simply keep back the money. It is your right in a consumer contract, but many contracts "forget" to mention it.
+2. **Take the security of 5% with the first payment.** This can be a guarantee paper, or you simply keep back the money. It is your right in a consumer contract ([§ 650m BGB]), but many contracts "forget" to mention it.
 3. **Ask for a guarantee that the house will be finished** ({Vertragserfüllungsbürgschaft}). A bank or an insurance company promises to pay if your company cannot finish, often up to 20% of the price. It must run longer than the planned building time.
 4. **Listen carefully to the answer.** If the company says that it cannot get such a guarantee, you have learned something important: a bank looked at its books and did not trust it. Why should you?
 5. **Check the company yourself.** Order a credit report (Creditreform), read the annual report at unternehmensregister.de, look how old the company is, and talk to two families who build with it at this moment.
@@ -298,7 +298,7 @@ The first days are full of fear, and fear makes expensive mistakes. So follow a 
 1. Stop all payments on the same day, also for bills that are already on your table. First the expert must check them.
 2. Let the expert write down exactly what is built, with photos of everything. This paper decides later about a lot of money.
 3. Protect the site against rain and theft. Inform your bank, your building insurance and the bank that gave the guarantee.
-4. Do **not** order a new company at once. In a bankruptcy an {insolvency administrator = Insolvenzverwalter} takes over, and he may decide to finish your house. Ask him in writing for his decision and give him a short date.
+4. Do **not** order a new company at once. In a bankruptcy an {insolvency administrator = Insolvenzverwalter} takes over, and he may decide to finish your house ([§ 103 InsO]). Ask him in writing for his decision and give him a short date.
 5. Talk to a lawyer for building law **before** you end the contract. A wrong letter can cost you your rights.
 6. Get your papers: plans, statics, permit and the warranty papers of the parts. Without them the next company begins at zero.
 
@@ -314,11 +314,11 @@ Now back to the normal case, which is much more likely: the company works to the
 
 در این لحظه یک سؤال تعیین می‌کند چقدر بد است: آیا بیشتر از چیزی که گرفته‌اید پول داده‌اید؟ یک مثال ببینید. خانه ۴۰۰٬۰۰۰ یورو است. خانواده تا حالا ۲۴۰٬۰۰۰ یورو داده، ولی کارشناس می‌گوید فقط به اندازه ۱۹۰٬۰۰۰ یورو کار آنجاست. تفاوت آن، **۵۰٬۰۰۰ یورو، رفته است**. طلبی است از شرکتی که هیچ چیز ندارد. علاوه بر این، شرکت بعدی معمولاً حدود ۱۰ تا ۲۰ درصد بیشتر می‌گیرد (≈)، چون باید کار دیگران را ادامه دهد و مسئولش باشد.
 
-می‌بینید که از ضرر دوم نمی‌شود کاملاً دوری کرد، ولی از اولی می‌شود. اگر فقط پول چیزی را بدهید که روی زمین شما ایستاده است، آن دوشنبه چیزی از دست نداده‌اید. کل این فصل درباره همین یک فکر است.
+می‌بینید که از ضرر دوم نمی‌شود کاملاً دوری کرد، ولی از اولی می‌شود. اگر فقط پول چیزی را بدهید که روی زمین شما ایستاده است ([§ 632a BGB])، آن دوشنبه چیزی از دست نداده‌اید. کل این فصل درباره همین یک فکر است.
 
 ## شش محافظ که قبل از امضا باید در برنامه شما باشد
 1. **بعد از کار پول بدهید، هیچ‌وقت قبل از آن.** قانون کمک می‌کند: شرکت فقط ارزش چیزی را که ساخته می‌تواند بخواهد. بگذارید کارشناس شما بگوید «تمام و خوب»، بعد پول را حواله کنید.
-2. **ضمانت ۵ درصدی را با اولین پرداخت بگیرید.** می‌تواند ضمانت‌نامه باشد یا خیلی ساده پول را نگه می‌دارید. در قرارداد مصرف‌کننده حق شماست، ولی خیلی از قراردادها «فراموش» می‌کنند آن را بنویسند.
+2. **ضمانت ۵ درصدی را با اولین پرداخت بگیرید.** می‌تواند ضمانت‌نامه باشد یا خیلی ساده پول را نگه می‌دارید. در قرارداد مصرف‌کننده حق شماست ([§ 650m BGB])، ولی خیلی از قراردادها «فراموش» می‌کنند آن را بنویسند.
 3. **ضمانتی بخواهید که خانه تمام می‌شود** ({ضمانت انجام قرارداد = Vertragserfüllungsbürgschaft}). بانک یا شرکت بیمه قول می‌دهد اگر شرکت شما نتواند تمام کند پول بدهد، اغلب تا ۲۰ درصد قیمت. باید طولانی‌تر از زمان برنامه‌ریزی‌شده ساخت اعتبار داشته باشد.
 4. **به جواب خوب گوش کنید.** اگر شرکت بگوید چنین ضمانتی نمی‌تواند بگیرد، چیز مهمی یاد گرفته‌اید: بانکی به دفترهایش نگاه کرده و اعتماد نکرده است. چرا شما اعتماد کنید؟
 5. **شرکت را خودتان بررسی کنید.** گزارش اعتباری سفارش بدهید (Creditreform)، گزارش سالانه را در unternehmensregister.de بخوانید، ببینید شرکت چند ساله است و با دو خانواده که همین حالا با آن می‌سازند حرف بزنید.
@@ -333,7 +333,7 @@ Now back to the normal case, which is much more likely: the company works to the
 1. همان روز همه پرداخت‌ها را متوقف کنید، حتی فاکتورهایی که روی میز شماست. اول کارشناس باید آن‌ها را بررسی کند.
 2. بگذارید کارشناس دقیق بنویسد چه ساخته شده، با عکس از همه چیز. این کاغذ بعداً درباره پول زیادی تصمیم می‌گیرد.
 3. ساختمان را در برابر باران و دزدی محافظت کنید. به بانکتان، بیمه ساختمانی و بانکی که ضمانت داده خبر بدهید.
-4. **فوری** شرکت جدید سفارش ندهید. در ورشکستگی {مدیر ورشکستگی = Insolvenzverwalter} کار را به دست می‌گیرد و می‌تواند تصمیم بگیرد خانه شما را تمام کند. کتبی تصمیمش را بخواهید و مهلت کوتاهی بدهید.
+4. **فوری** شرکت جدید سفارش ندهید. در ورشکستگی {مدیر ورشکستگی = Insolvenzverwalter} کار را به دست می‌گیرد و می‌تواند تصمیم بگیرد خانه شما را تمام کند ([§ 103 InsO]). کتبی تصمیمش را بخواهید و مهلت کوتاهی بدهید.
 5. **قبل از** تمام کردن قرارداد با وکیل ساختمان حرف بزنید. یک نامه اشتباه می‌تواند حق شما را از بین ببرد.
 6. مدارکتان را بگیرید: نقشه‌ها، محاسبه سازه، پروانه و برگه‌های ضمانت قطعه‌ها. بدون آن‌ها شرکت بعدی از صفر شروع می‌کند.
 
@@ -354,14 +354,14 @@ source: § 634a BGB, 5 years | https://www.gesetze-im-internet.de/bgb/__634a.htm
 
 After a year of dust and phone calls you want only one thing: to move in. The boss of the company knows this. He is friendly, he has the keys in his hand, and he puts a paper in front of you. In this moment most people sign without looking. But this signature is not a formality. It is called {acceptance = Abnahme}, and it means: "The house is as we ordered it."
 
-With this sentence many things turn around on one day. The last payment is due. The five years of {warranty = Gewährleistung} begin. The risk goes over to you, so if there is a fire or a storm tomorrow, it is your house. And the most important change is one that nobody tells you. Before the acceptance the **company** had to prove that its work is good. After it **you** must prove that a mistake comes from the company. The same scratch in the window is easy to discuss today and hard to discuss tomorrow.
+With this sentence many things turn around on one day. The last payment is due. The five years of {warranty = Gewährleistung} begin ([§ 634a BGB]). The risk goes over to you, so if there is a fire or a storm tomorrow, it is your house. And the most important change is one that nobody tells you. Before the acceptance the **company** had to prove that its work is good. After it **you** must prove that a mistake comes from the company. The same scratch in the window is easy to discuss today and hard to discuss tomorrow.
 
 ## How a good acceptance looks
 Take your own expert with you, go there in daylight, and plan three to four hours. If somebody says "it takes only ten minutes", he means that you should not look closely.
 
 Then test the house as if you wanted to find something. Open every window, try every socket, let the water run and look if it goes away, move the blinds, switch on the heating. Every mistake that you find goes into a paper with a date until which it must be repaired. This paper is the {Abnahmeprotokoll}. Do not be satisfied with "we will do this next week anyway", because what is not written down will be forgotten.
 
-For small mistakes you accept the house and keep back money, normally **twice the cost** of the repair. This is not impolite, it is the law, and it makes the craftsman come back quickly. If there are big mistakes, you may refuse the acceptance completely, and then the company has to repair them first.
+For small mistakes you accept the house and keep back money, normally **twice the cost** of the repair. This is not impolite, it is the law ([§ 641 BGB]), and it makes the craftsman come back quickly. If there are big mistakes, you may refuse the acceptance completely ([§ 640 BGB]), and then the company has to repair them first.
 
 > **Never move in without this protocol.** If you carry your sofa into the house and live there, this can count as an acceptance too, and then you have accepted the house without having looked at it.
 
@@ -379,14 +379,14 @@ The house stands, and the papers are right. The last parts of the book leave the
 
 بعد از یک سال گردوخاک و تماس تلفنی فقط یک چیز می‌خواهید: ساکن شدن. رئیس شرکت این را می‌داند. مهربان است، کلید در دستش است و کاغذی جلوی شما می‌گذارد. در این لحظه بیشتر آدم‌ها بدون نگاه کردن امضا می‌کنند. ولی این امضا تشریفات نیست. نامش {تحویل = Abnahme} است و یعنی: «خانه همان است که سفارش داده بودیم.»
 
-با این جمله در یک روز چیزهای زیادی برعکس می‌شود. زمان آخرین پرداخت می‌رسد. پنج سال {ضمانت = Gewährleistung} شروع می‌شود. خطر به شما منتقل می‌شود، پس اگر فردا آتش یا طوفان بیاید خانه شماست. و مهم‌ترین تغییر آن است که کسی به شما نمی‌گوید. قبل از تحویل **شرکت** باید ثابت می‌کرد کارش خوب است. بعد از آن **شما** باید ثابت کنید ایراد از شرکت است. بحث درباره همان خط روی شیشه امروز آسان است و فردا سخت.
+با این جمله در یک روز چیزهای زیادی برعکس می‌شود. زمان آخرین پرداخت می‌رسد. پنج سال {ضمانت = Gewährleistung} شروع می‌شود ([§ 634a BGB]). خطر به شما منتقل می‌شود، پس اگر فردا آتش یا طوفان بیاید خانه شماست. و مهم‌ترین تغییر آن است که کسی به شما نمی‌گوید. قبل از تحویل **شرکت** باید ثابت می‌کرد کارش خوب است. بعد از آن **شما** باید ثابت کنید ایراد از شرکت است. بحث درباره همان خط روی شیشه امروز آسان است و فردا سخت.
 
 ## تحویل خوب چه شکلی است
 کارشناس خودتان را ببرید، در روشنایی روز بروید و سه تا چهار ساعت وقت بگذارید. اگر کسی گفت «فقط ده دقیقه طول می‌کشد»، منظورش این است که دقیق نگاه نکنید.
 
 بعد خانه را طوری امتحان کنید که انگار می‌خواهید چیزی پیدا کنید. هر پنجره را باز کنید، هر پریز را امتحان کنید، آب را باز بگذارید و ببینید می‌رود یا نه، پرده‌های کرکره‌ای را حرکت دهید و گرمایش را روشن کنید. هر ایرادی که پیدا می‌کنید در کاغذی می‌رود با تاریخی که تا آن باید رفع شود. نام این کاغذ {صورت‌جلسه تحویل = Abnahmeprotokoll} است. به «این را هفته بعد به هر حال انجام می‌دهیم» راضی نشوید، چون چیزی که نوشته نشود فراموش می‌شود.
 
-برای ایرادهای کوچک خانه را تحویل می‌گیرید و پولی نگه می‌دارید، معمولاً **دو برابر هزینه** تعمیر. این بی‌ادبی نیست، قانون است، و باعث می‌شود استادکار زود برگردد. اگر ایرادهای بزرگ هست، می‌توانید تحویل را کاملاً رد کنید و آن وقت شرکت اول باید آن‌ها را درست کند.
+برای ایرادهای کوچک خانه را تحویل می‌گیرید و پولی نگه می‌دارید، معمولاً **دو برابر هزینه** تعمیر. این بی‌ادبی نیست، قانون است ([§ 641 BGB])، و باعث می‌شود استادکار زود برگردد. اگر ایرادهای بزرگ هست، می‌توانید تحویل را کاملاً رد کنید ([§ 640 BGB]) و آن وقت شرکت اول باید آن‌ها را درست کند.
 
 > **هیچ‌وقت بدون این صورت‌جلسه ساکن نشوید.** اگر مبلتان را به خانه ببرید و آنجا زندگی کنید، این هم می‌تواند تحویل حساب شود و آن وقت خانه را بدون نگاه کردن تحویل گرفته‌اید.
 

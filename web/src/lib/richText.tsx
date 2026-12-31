@@ -10,7 +10,7 @@ import { t } from './i18n';
 export interface ChapterLinks { title: (id: string) => string | undefined; open: (id: string) => void; words?: Title[]; lang?: 'en' | 'fa' }
 
 // Parts that stay as they are; the second pattern also cuts out the marked words of the book.
-const PARTS = /(\*\*[^*]+\*\*|\[\[[a-z0-9-]+\]\]|https?:\/\/[^\s<>"]+[^\s<>".,;:!?)])/;
+const PARTS = /(\[[^\][\n]+\]\(https:\/\/[^\s)]+\)|\*\*[^*]+\*\*|\[\[[a-z0-9-]+\]\]|https?:\/\/[^\s<>"]+[^\s<>".,;:!?)])/;
 const PARTS_AND_WORDS = new RegExp(PARTS.source.replace(/\)$/, '|\\{[^{}|\\n]+\\})'));
 const ONE_MARK = new RegExp(`^${MARK.source}$`);
 const LATIN_START = /^[\s"'«({]*[A-Za-zÄÖÜäöü§]/, FARSI_LETTER = /[\u0621-\u064a\u0671-\u06d3]/; // digits are not letters
@@ -26,6 +26,9 @@ function inline(text: string, links?: ChapterLinks): ReactNode[] {
       const word = findWord(words, mark[2] ?? mark[1]);
       return word ? <Gloss key={i} word={word} lang={links.lang ?? 'en'}>{mark[1]}</Gloss> : mark[1];
     }
+    // A law of laws.txt: [§ 311b BGB](official text). The book makes it from [§ 311b BGB].
+    const law = part.match(/^\[([^\][\n]+)\]\((https:\/\/[^\s)]+)\)$/);
+    if (law) return <a key={i} className="law-link" href={law[2]} target="_blank" rel="noreferrer" title={t('Official text of the law')}><bdi>{law[1]}</bdi></a>;
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       const bold = part.slice(2, -2), inside = inline(bold, links);
       // In the Farsi book only German or English words are kept apart. All other bold text (also

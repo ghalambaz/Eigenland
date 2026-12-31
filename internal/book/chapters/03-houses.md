@@ -239,14 +239,14 @@ There is one more argument that surprises most people: the state helps **more** 
 
 | Question | New house | Old house |
 | Do you know the price? | Yes, and it is high. | It is lower, but repairs can surprise you. |
-| Is there tax help for your own home? | Almost none. | Yes, 15% of energy work, up to €30,000 in 3 years (§ 35c, from 2027). |
+| Is there tax help for your own home? | Almost none. | Yes, 15% of energy work, up to €30,000 in 3 years ([§ 35c EStG], from 2027). |
 | Do you get the bonus for craftsmen? | Not for the new building. | Yes, see [[craftsmen]]. |
 | Is there a grant for a heat pump? | No. | Yes. |
 | Which state loan is there for families? | KfW 300 | KfW 308 "Jung kauft Alt" (young people buy old) |
 | How long does it take? | 1.5-3 years | 3-12 months |
 
 ## What does the tax help really bring?
-The law with the name § 35c helps you when you make your own old home use less energy, for example with new windows, insulation in the roof and a new heating. Suppose Sara and Reza buy a house from 1985 and spend €60,000 on this work. They get 15% of it back from their income tax, which is €9,000. The money does not come at once but in three equal parts of 5%, one each year, and not more than €10,000 per year.
+The law with the name [§ 35c EStG] helps you when you make your own old home use less energy, for example with new windows, insulation in the roof and a new heating. Suppose Sara and Reza buy a house from 1985 and spend €60,000 on this work. They get 15% of it back from their income tax, which is €9,000. The money does not come at once but in three equal parts of 5%, one each year, and not more than €10,000 per year.
 
 There are conditions. The house must be older than 10 years when the work starts, you must live in it yourself, and a specialist company must do the work. You also have to choose: for the same work you get **either** a grant **or** this tax help, never both.
 
@@ -269,14 +269,14 @@ If you decide for the old house, many chapters about loans, tax and running cost
 
 | سؤال | خانه نو | خانه قدیمی |
 | آیا قیمت را می‌دانید؟ | بله، و بالاست. | کمتر است، ولی تعمیر می‌تواند غافلگیرتان کند. |
-| آیا برای خانه شخصی کمک مالیاتی هست؟ | تقریباً هیچ. | بله، ۱۵ درصد کارهای انرژی، تا ۳۰٬۰۰۰ یورو در ۳ سال (§ 35c، از ۲۰۲۷). |
+| آیا برای خانه شخصی کمک مالیاتی هست؟ | تقریباً هیچ. | بله، ۱۵ درصد کارهای انرژی، تا ۳۰٬۰۰۰ یورو در ۳ سال ([§ 35c EStG]، از ۲۰۲۷). |
 | آیا تخفیف استادکار را می‌گیرید؟ | برای ساخت نو نه. | بله، بخش [[craftsmen]]. |
 | آیا برای پمپ حرارتی کمک بلاعوض هست؟ | نه. | بله. |
 | کدام وام دولتی برای خانواده است؟ | KfW 300 | KfW 308 "Jung kauft Alt" (جوان خانه قدیمی می‌خرد) |
 | چقدر طول می‌کشد؟ | ۱٫۵ تا ۳ سال | ۳ تا ۱۲ ماه |
 
 ## کمک مالیاتی واقعاً چقدر می‌آورد؟
-قانونی به نام § 35c وقتی کمک می‌کند که مصرف انرژی خانه قدیمی خودتان را کم می‌کنید، مثلاً با پنجره نو، عایق سقف و گرمایش جدید. فرض کنید سارا و رضا خانه‌ای از سال ۱۹۸۵ می‌خرند و ۶۰٬۰۰۰ یورو برای این کارها خرج می‌کنند. ۱۵ درصد آن را از مالیات درآمدشان پس می‌گیرند، یعنی ۹٬۰۰۰ یورو. این پول یک‌جا نمی‌آید، بلکه در سه بخش برابر ۵ درصدی، هر سال یک بخش و حداکثر ۱۰٬۰۰۰ یورو در سال.
+قانونی به نام [§ 35c EStG] وقتی کمک می‌کند که مصرف انرژی خانه قدیمی خودتان را کم می‌کنید، مثلاً با پنجره نو، عایق سقف و گرمایش جدید. فرض کنید سارا و رضا خانه‌ای از سال ۱۹۸۵ می‌خرند و ۶۰٬۰۰۰ یورو برای این کارها خرج می‌کنند. ۱۵ درصد آن را از مالیات درآمدشان پس می‌گیرند، یعنی ۹٬۰۰۰ یورو. این پول یک‌جا نمی‌آید، بلکه در سه بخش برابر ۵ درصدی، هر سال یک بخش و حداکثر ۱۰٬۰۰۰ یورو در سال.
 
 شرط‌هایی هم دارد. خانه باید هنگام شروع کار بیشتر از ۱۰ سال داشته باشد، خودتان باید در آن زندگی کنید و شرکت متخصص باید کار را انجام دهد. باید انتخاب هم بکنید: برای یک کار **یا** کمک بلاعوض می‌گیرید **یا** این کمک مالیاتی، هیچ‌وقت هر دو.
 

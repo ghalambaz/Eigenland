@@ -275,7 +275,7 @@ func testShared(t *testing.T, conn *sql.DB, call func(method, path, body string,
 		t.Fatal("bad directory")
 	}
 	call("POST", "/api/companies", good, 204)
-	if got := call("GET", "/api/book", "", 200); got["ai"] != false || len(got["book"].(map[string]any)["parts"].([]any)) != 11 {
+	if got := call("GET", "/api/book", "", 200); got["ai"] != false || len(got["book"].(map[string]any)["parts"].([]any)) != 12 {
 		t.Fatal("bad book")
 	}
 	call("POST", "/api/ask", `{"messages":[{"role":"user","content":"Hi"}]}`, 503) // no key

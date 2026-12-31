@@ -97,7 +97,7 @@ source: § 556 BGB, running costs | https://www.gesetze-im-internet.de/bgb/__556
 In Germany more people rent than in most countries, and the law protects them well. A landlord cannot simply say: "Please leave, I need the flat." He needs a strong reason, and often a judge decides. This makes many owners afraid, and some leave the second flat empty. But the law makes an exception for people like you, and hardly anybody knows it.
 
 ## Your special right in a house with two flats
-Somebody who lives door to door with his tenant must be able to separate from him when they cannot stand each other any more. So if **you live in the house yourself and it has not more than two flats**, you can end the contract **without a reason** (§ 573a BGB). Your letter must say that you use this paragraph, and the tenant gets three months more time than normal. The table shows how long this is.
+Somebody who lives door to door with his tenant must be able to separate from him when they cannot stand each other any more. So if **you live in the house yourself and it has not more than two flats**, you can end the contract **without a reason** ([§ 573a BGB]). Your letter must say that you use this paragraph, and the tenant gets three months more time than normal. The table shows how long this is.
 
 | How long the tenant has lived there | Your notice time |
 | Up to 5 years | 6 months |
@@ -107,12 +107,12 @@ Somebody who lives door to door with his tenant must be able to separate from hi
 This right disappears with a third flat. So one rented flat gives you much more freedom than two, and you may need this freedom one day, for example when your parents want to move in.
 
 ## How much rent may you ask?
-In many cities the {rent brake = Mietpreisbremse} limits the rent of a new contract. It does not count for a flat that is used and rented for the first time after 1 October 2014, so yours is free. But free does not mean without a limit. If the rent is more than 20% above the normal local level, this can be fined. And a rent that is too high brings you tenants who leave soon.
+In many cities the {rent brake = Mietpreisbremse} limits the rent of a new contract. It does not count for a flat that is used and rented for the first time after 1 October 2014 ([§ 556f BGB]), so yours is free. But free does not mean without a limit. If the rent is more than 20% above the normal local level, this can be fined ([§ 5 WiStrG]). And a rent that is too high brings you tenants who leave soon.
 
 More important than the first rent is how it can rise, because a contract may run for ten years. You choose one of three ways when you write it.
 
 | The way | German | How the rent rises |
-| Normal | bis zur Vergleichsmiete | Up to the local level, but not more than 20% in 3 years, in tight cities 15% |
+| Normal | bis zur Vergleichsmiete | Up to the local level, but not more than 20% in 3 years, in tight cities 15% ([§ 558 BGB]) |
 | Steps | Staffelmiete | By fixed amounts in euros that already stand in the contract, once a year or slower |
 | Index | Indexmiete | With the official price index, once a year or slower |
 
@@ -123,8 +123,8 @@ The first one is the simplest and leads to the least trouble. The second one is 
 ## Small duties with large bills
 Nobody reminds a private landlord of his duties. These five are the ones that people forget most often:
 
-- The {deposit = Kaution} may be at most three months of cold rent, and the tenant may pay it in three parts. Keep it in a separate account, because it is not your money.
-- The tenant pays the {running costs = Betriebskosten}, for example water and waste, only if the contract says so. Send him the bill within 12 months after the end of the year. One day later you cannot ask for more money.
+- The {deposit = Kaution} may be at most three months of cold rent, and the tenant may pay it in three parts ([§ 551 BGB]). Keep it in a separate account, because it is not your money.
+- The tenant pays the {running costs = Betriebskosten}, for example water and waste, only if the contract says so. Send him the bill within 12 months after the end of the year. One day later you cannot ask for more money ([§ 556 BGB]).
 - The flat needs its own meters for power, heat and water. Put them in while you build, because later it is expensive.
 - When the tenant moves in, you must confirm this in writing ({Wohnungsgeberbestätigung}). Without this paper he cannot register at his new address.
 - Keep all bills for the flat in one folder. This folder is the base of your tax return.
@@ -143,7 +143,7 @@ Now you have all the pieces: land, house, loan, tax, contract, friends and tenan
 در آلمان بیشتر از اغلب کشورها مردم مستأجرند و قانون خوب از آن‌ها محافظت می‌کند. صاحبخانه نمی‌تواند خیلی ساده بگوید: «لطفاً برو، واحد را لازم دارم.» دلیل محکمی لازم دارد و اغلب قاضی تصمیم می‌گیرد. این خیلی از مالک‌ها را می‌ترساند و بعضی واحد دوم را خالی می‌گذارند. ولی قانون برای کسانی مثل شما استثنایی دارد که تقریباً هیچ‌کس نمی‌داند.
 
 ## حق ویژه شما در خانه دوواحدی
-کسی که در به در مستأجرش زندگی می‌کند باید بتواند از او جدا شود وقتی دیگر همدیگر را تحمل نمی‌کنند. پس اگر **خودتان در خانه زندگی می‌کنید و خانه بیش از دو واحد ندارد**، می‌توانید قرارداد را **بدون دلیل** تمام کنید (§ 573a BGB). نامه شما باید بگوید از همین بند استفاده می‌کنید و مستأجر سه ماه بیشتر از معمول وقت می‌گیرد. جدول نشان می‌دهد این چقدر است.
+کسی که در به در مستأجرش زندگی می‌کند باید بتواند از او جدا شود وقتی دیگر همدیگر را تحمل نمی‌کنند. پس اگر **خودتان در خانه زندگی می‌کنید و خانه بیش از دو واحد ندارد**، می‌توانید قرارداد را **بدون دلیل** تمام کنید ([§ 573a BGB]). نامه شما باید بگوید از همین بند استفاده می‌کنید و مستأجر سه ماه بیشتر از معمول وقت می‌گیرد. جدول نشان می‌دهد این چقدر است.
 
 | مستأجر چه مدت آنجا زندگی کرده | مهلت شما |
 | تا ۵ سال | ۶ ماه |
@@ -153,12 +153,12 @@ Now you have all the pieces: land, house, loan, tax, contract, friends and tenan
 این حق با واحد سوم از بین می‌رود. پس یک واحد اجاره‌ای آزادی خیلی بیشتری از دو واحد می‌دهد و شاید روزی به این آزادی نیاز داشته باشید، مثلاً وقتی پدر و مادرتان می‌خواهند بیایند.
 
 ## چقدر اجاره می‌توانید بخواهید؟
-در خیلی از شهرها {ترمز اجاره = Mietpreisbremse} اجاره قرارداد جدید را محدود می‌کند. برای واحدی که بعد از ۱ اکتبر ۲۰۱۴ اولین بار استفاده و اجاره داده شده معتبر نیست، پس واحد شما آزاد است. ولی آزاد یعنی بدون حد نیست. اگر اجاره بیش از ۲۰ درصد بالاتر از سطح معمول محل باشد، می‌تواند جریمه داشته باشد. و اجاره خیلی بالا مستأجری می‌آورد که زود می‌رود.
+در خیلی از شهرها {ترمز اجاره = Mietpreisbremse} اجاره قرارداد جدید را محدود می‌کند. برای واحدی که بعد از ۱ اکتبر ۲۰۱۴ اولین بار استفاده و اجاره داده شده معتبر نیست ([§ 556f BGB])، پس واحد شما آزاد است. ولی آزاد یعنی بدون حد نیست. اگر اجاره بیش از ۲۰ درصد بالاتر از سطح معمول محل باشد، می‌تواند جریمه داشته باشد ([§ 5 WiStrG]). و اجاره خیلی بالا مستأجری می‌آورد که زود می‌رود.
 
 مهم‌تر از اجاره اول این است که چطور بالا می‌رود، چون قرارداد می‌تواند ده سال ادامه داشته باشد. وقتی آن را می‌نویسید یکی از سه راه را انتخاب می‌کنید.
 
 | راه | آلمانی | اجاره چطور بالا می‌رود |
-| معمولی | bis zur Vergleichsmiete | تا سطح محل، ولی نه بیش از ۲۰ درصد در ۳ سال، در شهرهای شلوغ ۱۵ درصد |
+| معمولی | bis zur Vergleichsmiete | تا سطح محل، ولی نه بیش از ۲۰ درصد در ۳ سال، در شهرهای شلوغ ۱۵ درصد ([§ 558 BGB]) |
 | پله‌ای | Staffelmiete | با مبلغ‌های ثابت یورویی که از قبل در قرارداد است، سالی یک بار یا کندتر |
 | شاخصی | Indexmiete | همراه شاخص رسمی قیمت، سالی یک بار یا کندتر |
 
@@ -169,8 +169,8 @@ Now you have all the pieces: land, house, loan, tax, contract, friends and tenan
 ## وظیفه‌های کوچک با فاکتورهای بزرگ
 کسی وظیفه‌های یک صاحبخانه خصوصی را به او یادآوری نمی‌کند. این پنج تا بیشتر از همه فراموش می‌شود:
 
-- {ودیعه = Kaution} حداکثر سه ماه اجاره بدون هزینه‌هاست و مستأجر می‌تواند آن را در سه قسمت بدهد. در حساب جدا نگهش دارید، چون پول شما نیست.
-- مستأجر {هزینه‌های جاری = Betriebskosten} مثل آب و زباله را فقط وقتی می‌دهد که در قرارداد آمده باشد. صورت‌حساب را تا ۱۲ ماه بعد از پایان سال بفرستید. یک روز دیرتر دیگر نمی‌توانید پول بیشتری بخواهید.
+- {ودیعه = Kaution} حداکثر سه ماه اجاره بدون هزینه‌هاست و مستأجر می‌تواند آن را در سه قسمت بدهد ([§ 551 BGB]). در حساب جدا نگهش دارید، چون پول شما نیست.
+- مستأجر {هزینه‌های جاری = Betriebskosten} مثل آب و زباله را فقط وقتی می‌دهد که در قرارداد آمده باشد. صورت‌حساب را تا ۱۲ ماه بعد از پایان سال بفرستید. یک روز دیرتر دیگر نمی‌توانید پول بیشتری بخواهید ([§ 556 BGB]).
 - واحد کنتورهای خودش را برای برق، گرما و آب لازم دارد. آن‌ها را در زمان ساخت بگذارید، چون بعداً گران است.
 - وقتی مستأجر می‌آید باید کتبی تأیید کنید ({تأییدیه صاحبخانه = Wohnungsgeberbestätigung}). بدون این کاغذ نمی‌تواند آدرس جدیدش را ثبت کند.
 - همه فاکتورهای واحد را در یک پوشه نگه دارید. این پوشه پایه اظهارنامه مالیاتی شماست.

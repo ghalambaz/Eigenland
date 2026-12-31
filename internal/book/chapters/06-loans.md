@@ -358,7 +358,7 @@ Offers never look the same, and sometimes this is no accident. One bank shows a 
 Two of these points are often forgotten. The free extra payment ({Sondertilgung}) sounds like something for rich people, but one inheritance or one good year at work is enough to use it. And the time without a fee is very important when you **build**, because a house grows slowly and you need the money step by step. The next chapter explains this.
 
 ## Why 15 years are often the clever choice
-A rate fixed for fifteen years costs a little more than one for ten years. It looks like the worse offer, but the law hides a present in it. Ten years after you have received the full loan, **you** may leave it, with six months' notice and without a penalty. The bank does not have this right.
+A rate fixed for fifteen years costs a little more than one for ten years. It looks like the worse offer, but the law hides a present in it ([§ 489 BGB]). Ten years after you have received the full loan, **you** may leave it, with six months' notice and without a penalty. The bank does not have this right.
 
 Think about what this means. If interest rates go up, the bank must give you the old low rate for fifteen years. If they go down, you leave after ten years and take a cheaper loan somewhere else. You win in both cases, and the small extra cost is the price for this safety.
 
@@ -404,7 +404,7 @@ One question is still open. The bank does not give you the money of a new house 
 دو تا از این موارد اغلب فراموش می‌شود. پرداخت اضافه رایگان ({Sondertilgung}) مثل چیزی برای پولدارها به نظر می‌رسد، ولی یک ارث یا یک سال خوب کاری کافی است تا از آن استفاده کنید. و زمان بدون هزینه وقتی **می‌سازید** خیلی مهم است، چون خانه آرام بالا می‌رود و پول را مرحله‌به‌مرحله لازم دارید. فصل بعد این را توضیح می‌دهد.
 
 ## چرا ۱۵ سال اغلب انتخاب هوشمندانه‌ای است
-بهره ثابت پانزده‌ساله کمی گران‌تر از ده‌ساله است. مثل پیشنهاد بدتر به نظر می‌رسد، ولی قانون هدیه‌ای در آن پنهان کرده است. ده سال بعد از اینکه وام را کامل گرفتید، **شما** اجازه دارید از آن خارج شوید، با شش ماه اطلاع قبلی و بدون جریمه. بانک این حق را ندارد.
+بهره ثابت پانزده‌ساله کمی گران‌تر از ده‌ساله است. مثل پیشنهاد بدتر به نظر می‌رسد، ولی قانون هدیه‌ای در آن پنهان کرده است ([§ 489 BGB]). ده سال بعد از اینکه وام را کامل گرفتید، **شما** اجازه دارید از آن خارج شوید، با شش ماه اطلاع قبلی و بدون جریمه. بانک این حق را ندارد.
 
 فکر کنید این یعنی چه. اگر بهره‌ها بالا بروند، بانک باید پانزده سال همان بهره پایین قدیمی را به شما بدهد. اگر پایین بیایند، بعد از ده سال می‌روید و جای دیگری وام ارزان‌تری می‌گیرید. در هر دو حالت برنده‌اید و هزینه اضافه کوچک قیمت همین امنیت است.
 

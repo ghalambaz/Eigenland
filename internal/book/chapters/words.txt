@@ -17,6 +17,7 @@ Arbeitnehmer-Pauschbetrag | flat deduction for every employee | کسر ثابت 
 Arbeitnehmersparzulage | small state gift for employees who save | هدیه دولت به کارمند پس‌اندازکننده
 Aufenthaltsraum | room for living | اتاق قابل زندگی
 Auflassungsvormerkung | reserved ownership in the land register | رزرو مالکیت در سند
+Aufteilungsplan | plan that shows every flat of the house | نقشه‌ای که هر واحد ساختمان را نشان می‌دهد
 Ausbauhaus | house you finish yourself | خانه نیمه‌آماده
 Außenanlagen | outside works: garden, path, terrace | محوطه بیرونی خانه
 Außenbereich | land outside the town | زمین بیرون شهر
@@ -57,6 +58,7 @@ Blower-Door-Test | air test of the house | تست هوابندی خانه
 Bodengutachten | soil report | گزارش خاک
 Bodenplatte | base plate | صفحه بتنی فونداسیون
 Bodenrichtwert | official land value | قیمت مرجع رسمی زمین
+Bürgerliches Gesetzbuch (BGB) | civil code of Germany | قانون مدنی آلمان
 Bürgschaft | guarantee of a bank | ضمانت‌نامه بانکی
 BzA | paper of the energy expert for the KfW request | تأییدیه کارشناس انرژی برای KfW
 Dämmung | insulation | عایق
@@ -69,6 +71,7 @@ Drehstrom | electricity with 400 V for big machines | برق سه‌فاز
 dynamischer Tarif | power price that changes with the hour | تعرفه شناور برق
 Effektivzins | real yearly interest with fees | بهره مؤثر سالانه
 Effizienzhaus 40 | house with very low energy need | خانه کم‌مصرف سطح ۴۰
+Eigenbedarf | landlord needs the flat for himself or his family | نیاز مالک به واحد برای خود یا خانواده
 Eigenkapital | own money | آورده شخصی
 Eigenleistung | own work | کار شخصی
 Einliegerwohnung | small second flat in the house | واحد کوچک مستقل
@@ -79,6 +82,7 @@ Entschädigung | money for the house when the lease ends | پول خانه در 
 Entwurf | draft, first plan | پیش‌نویس، طرح اولیه
 Erbbaurecht | right to build on rented land | حق ساخت روی زمین اجاره‌ای
 Erbbauzins | yearly fee for leased land | اجاره سالانه زمین
+Erhaltungsrücklage | savings of the house community for repairs | پس‌انداز جامعه مالکان برای تعمیرها
 Erker | bay window | پنجره بیرون‌زده
 Erschließung | connection to road, water, power | اتصال به راه، آب و برق
 Estrich | floor layer | کف‌سازی
@@ -91,10 +95,12 @@ Fußbodenheizung | floor heating | گرمایش کف
 Gaube | dormer, window that stands out of the roof | پنجره برجسته سقف
 Gebäudetyp E | simple basic building standard (planned law) | استاندارد ساده ساخت (قانون در راه)
 gekauft wie gesehen | bought as seen, without a guarantee | خرید بدون ضمانت
+Gemeinschaftseigentum | common property of all owners in a house | مالکیت مشترک همه مالکان ساختمان
 Genehmigungsfreistellung | building without a full permit | ساخت بدون پروانه کامل
 Generalunternehmer (GU) | general contractor | پیمانکار کل
 gesamtschuldnerische Haftung | each person owes the full debt | هر کس مسئول همه بدهی است
 Geschossflächenzahl (GFZ) | floor area compared with the plot | نسبت سطح طبقات به زمین
+Gesetz | law, passed by a parliament | قانون، مصوب مجلس
 Gestaltungsmissbrauch | abuse of the tax rules | سوءاستفاده از قاعده مالیاتی
 Gewährleistung | legal warranty | ضمانت قانونی
 Gewerk | one type of craft | رشته کاری ساختمان
@@ -127,6 +133,7 @@ Insolvenzverwalter | insolvency administrator | مدیر ورشکستگی
 Instandhaltung | repairs and care | نگهداری و تعمیر
 Instandhaltungsrücklage | savings for repairs | پس‌انداز تعمیر
 intelligentes Messsystem (Smart Meter) | smart meter | کنتور هوشمند
+Jahresabrechnung | yearly account of the house community | حساب سالانه جامعه مالکان
 Jahresarbeitszahl (JAZ) | heat from 1 kWh of electricity | گرمای هر کیلووات‌ساعت برق
 Kältemittel | cooling liquid of a heat pump | ماده خنک‌کننده پمپ
 Kampfmittelauskunft | official answer about old bombs | بررسی رسمی بمب‌های قدیمی
@@ -152,6 +159,7 @@ Massivhaus | stone or brick house | خانه بنایی
 Mehrspartenanschluss | all connections in one trench | همه انشعاب‌ها در یک کانال
 Mieter | tenant | مستأجر
 Mietpreisbremse | rent brake, limit for new contracts | ترمز اجاره، حد قرارداد جدید
+Mietspiegel | official overview of normal rents in a town | نمای رسمی اجاره‌های معمول یک شهر
 Nachtrag | paid change after signing | تغییر و هزینه بعد از امضا
 NBank | bank of the state Niedersachsen for loans | بانک وام ایالت نیدرزاکسن
 Nettoeinkommen | income after tax | درآمد خالص
@@ -173,11 +181,13 @@ Riester | saving for old age with state help | پس‌انداز بازنشست�
 Risikolebensversicherung | life insurance that pays only if somebody dies | بیمه عمر ساده
 Rohbau | walls and roof without inside | سفت‌کاری
 Rücktrittsrecht | right to leave a contract | حق خروج از قرارداد
+Satzung | by-law of a town, for example a building plan | مقررات محلی شهر، مثلاً طرح ساخت
 Schenkungsteuer | gift tax | مالیات هدیه
 Schimmel | mould | کپک
 schlüsselfertig | turnkey, but check the details | کلید در دست
 SCHUFA | company that rates how people pay | شرکت امتیاز اعتباری
 Sollzins | pure interest without fees | بهره خالص
+Sondereigentum | the rooms that belong to one owner alone | اتاق‌هایی که فقط مال یک مالک است
 Sondertilgung | extra repayment | پرداخت اضافه وام
 Sonderwunsch | extra wish | خواسته اضافه
 Speicher | battery for solar power | باتری خورشیدی
@@ -188,6 +198,7 @@ Steuererklärung | tax return | اظهارنامه مالیاتی
 Steuerhinterziehung | tax evasion, a crime | فرار مالیاتی، جرم است
 Steuerklasse | tax class | کلاس مالیاتی
 Straßenausbaubeitrag | cost for repairing the street | هزینه تعمیر خیابان
+Teilungserklärung | paper that divides a house into flats | سندی که ساختمان را به واحدها تقسیم می‌کند
 textliche Festsetzungen | written rules of a building plan | متن طرح ضوابط
 Tilgung | repayment | بازپرداخت اصل وام
 tilgungsfrei | time without repayment | دوره بدون بازپرداخت
@@ -200,7 +211,10 @@ Vergleichsmiete | normal rent of the area | اجاره معمول محل
 Vermessung | land survey | نقشه‌برداری
 Vermieter | landlord | صاحبخانه
 vermögenswirksame Leistungen (VL) | saving money from the employer | پول پس‌انداز از کارفرما
+Verordnung | order of a government, allowed by a law | آیین‌نامه دولت، با اجازه یک قانون
 Vertragserfüllungsbürgschaft | guarantee that the house will be finished | ضمانت انجام کامل قرارداد
+Verwalter | manager of a house community | مدیر ساختمان
+Verwaltungsbeirat | owners who help and watch the manager | مالکانی که به مدیر کمک می‌کنند و او را زیر نظر دارند
 Vollgeschoss | full floor by law | طبقه کامل طبق قانون
 Vollmacht | power of attorney | وکالت‌نامه
 Vorkaufsrecht | right to buy first | حق خرید اول
@@ -211,14 +225,19 @@ Werbungskosten | work or rent costs for tax | هزینه‌های قابل کس�
 Werkstatt | workshop | کارگاه
 Wertsicherung | rule that a fee rises with prices | بند افزایش مبلغ با قیمت‌ها
 Widerruf | taking back a contract | پس گرفتن قرارداد
+Wirtschaftsplan | yearly plan of income and costs of the house | طرح سالانه درآمد و هزینه ساختمان
 Wohneinheit (WE) | one flat | یک واحد مسکونی
 Wohnfläche | living space | متراژ مفید
 Wohnungsbauprämie | small state gift for building savers | هدیه دولت به پس‌انداز ساختمانی
+Wohnungseigentum | ownership of one flat in a house with several flats | مالکیت یک واحد در ساختمان با چند واحد
+Wohnungseigentümergemeinschaft | all owners of a house together | همه مالکان یک ساختمان با هم
+Wohnungseigentumsgesetz (WEG) | law about flats in an apartment building | قانون واحدهای ساختمان آپارتمانی
 Wohnungsgeberbestätigung | paper of the landlord for the registration | تأییدیه صاحبخانه برای ثبت آدرس
+Wohnungsgrundbuch | land register page of one flat | صفحه دفتر املاک یک واحد
 Zahlungsplan | payment plan | برنامه پرداخت مرحله‌ای
 Zins, Zinsen | interest | بهره
-zu versteuerndes Einkommen (zvE) | taxable income | درآمد مشمول مالیات
 Zinsbindung | fixed-interest period | دوره بهره ثابت
+zu versteuerndes Einkommen (zvE) | taxable income | درآمد مشمول مالیات
 zvE | short for zu versteuerndes Einkommen | مخفف درآمد مشمول مالیات
 Zwangsversteigerung | court auction | مزایده دادگاه
 zweischalige Haustrennwand | double wall between two houses | دیوار دوتایی بین دو خانه

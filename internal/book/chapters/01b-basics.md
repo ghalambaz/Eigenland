@@ -25,14 +25,14 @@ Imagine that Sara and Reza find a nice plot. Before they talk about the price, t
 The third book is the one that people forget. A {public duty = Baulast} is a promise that an owner once gave to the building office, for example: "The neighbour may always drive over my land to reach his garage." Such a promise stays with the land, also for you as the new owner. And because it is often **not** written in the land register, a buyer who looks only there is surprised later.
 
 ## How to read the land register
-The land register of a plot has three parts, and each part tells you something different. The first part ({Abteilung I}) names the owner. Compare this name with the person who wants to sell to you. The second part ({Abteilung II}) shows rights of other people, for example a way, a pipe under the garden, or the right of an old aunt to live in the house until she dies. The third part ({Abteilung III}) is about money. Here stands the bank with its {right on the house = Grundschuld}, which protects the loan.
+The land register of a plot has three parts, and each part tells you something different. The first part ({Abteilung I}) names the owner. Compare this name with the person who wants to sell to you. The second part ({Abteilung II}) shows rights of other people, for example a way, a pipe under the garden, or the right of an old aunt to live in the house until she dies. The third part ({Abteilung III}) is about money. Here stands the bank with its {right on the house = Grundschuld}, which protects the loan. Not everybody may look into the register. The law asks for a legitimate interest, for example a serious wish to buy the plot ([§ 12 GBO]).
 
 If several rights stand in the register, their order is important. This order is called {rank = Rang}. If a house must be sold because the owner cannot pay any more, the bank with rank 1 gets its money first, and rank 2 gets only what is left. This is the reason why your main bank will insist on rank 1, while a cheap state loan often accepts rank 2. You will meet this again when you read about loans.
 
 You cannot simply go to the court and read the register of a stranger, because it contains private information. As a buyer, ask the seller for a fresh copy ({Grundbuchauszug}). A seller who does not want to show it gives you a good reason to be careful.
 
 ## Not every green field is building land
-Now to the second surprise. Two plots can lie next to each other and look the same, but one costs €5 per square metre and the other €500. The difference is not the grass. The difference is what the law allows you to do there. In Germany land grows up slowly, from a field to {building land = Bauland}, and it has a different value at each level.
+Now to the second surprise. Two plots can lie next to each other and look the same, but one costs €5 per square metre and the other €500. The difference is not the grass. The difference is what the law allows you to do there. In Germany land grows up slowly, from a field to {building land = Bauland}, and it has a different value at each level ([§ 3 ImmoWertV]).
 
 | Level | German | What it means for you |
 | Farm land | Ackerland | You cannot build a normal house here. |
@@ -75,14 +75,14 @@ You now know what you buy. The next chapter answers the question that follows di
 دفتر سوم همانی است که فراموش می‌شود. {تعهد رسمی = Baulast} قولی است که مالکی زمانی به اداره ساختمان داده است، مثلاً: «همسایه همیشه می‌تواند برای رسیدن به گاراژش از زمین من رد شود.» این قول با زمین می‌ماند، برای شما به عنوان مالک جدید هم. و چون اغلب در دفتر املاک نوشته **نشده** است، خریداری که فقط آنجا را نگاه می‌کند بعداً غافلگیر می‌شود.
 
 ## دفتر املاک را چطور بخوانیم
-دفتر املاک هر زمین سه بخش دارد و هر بخش چیز متفاوتی می‌گوید. بخش اول ({Abteilung I}) نام مالک را می‌گوید. این نام را با کسی که می‌خواهد به شما بفروشد مقایسه کنید. بخش دوم ({Abteilung II}) حق‌های دیگران را نشان می‌دهد، مثلاً حق عبور، لوله‌ای زیر حیاط، یا حق یک خاله پیر که تا آخر عمر در خانه زندگی کند. بخش سوم ({Abteilung III}) درباره پول است. اینجا بانک با {حق بانک روی خانه = Grundschuld} ثبت می‌شود که از وام محافظت می‌کند.
+دفتر املاک هر زمین سه بخش دارد و هر بخش چیز متفاوتی می‌گوید. بخش اول ({Abteilung I}) نام مالک را می‌گوید. این نام را با کسی که می‌خواهد به شما بفروشد مقایسه کنید. بخش دوم ({Abteilung II}) حق‌های دیگران را نشان می‌دهد، مثلاً حق عبور، لوله‌ای زیر حیاط، یا حق یک خاله پیر که تا آخر عمر در خانه زندگی کند. بخش سوم ({Abteilung III}) درباره پول است. اینجا بانک با {حق بانک روی خانه = Grundschuld} ثبت می‌شود که از وام محافظت می‌کند. همه نمی‌توانند در دفتر نگاه کنند. قانون «منفعت موجه» می‌خواهد، مثلاً قصد جدی خرید زمین ([§ 12 GBO]).
 
 اگر چند حق در دفتر باشد، ترتیب آن‌ها مهم است. به این ترتیب {رتبه = Rang} می‌گویند. اگر خانه‌ای مجبور به فروش شود چون مالک دیگر نمی‌تواند بپردازد، اول بانکِ رتبه ۱ پولش را می‌گیرد و به رتبه ۲ فقط چیزی می‌رسد که مانده است. به همین دلیل بانک اصلی شما روی رتبه ۱ اصرار می‌کند، ولی وام ارزان دولتی اغلب رتبه ۲ را هم قبول می‌کند. در فصل‌های وام دوباره به این موضوع می‌رسید.
 
 نمی‌توانید ساده به دادگاه بروید و دفتر یک غریبه را بخوانید، چون اطلاعات شخصی دارد. به عنوان خریدار از فروشنده یک نسخه تازه بخواهید ({رونوشت دفتر املاک = Grundbuchauszug}). فروشنده‌ای که نمی‌خواهد آن را نشان بدهد، دلیل خوبی به شما می‌دهد که محتاط باشید.
 
 ## هر چمنزاری زمین ساختمانی نیست
-حالا به غافلگیری دوم می‌رسیم. دو زمین می‌توانند کنار هم باشند و یک شکل به نظر برسند، ولی یکی متری ۵ یورو و دیگری متری ۵۰۰ یورو باشد. فرق آن‌ها در چمن نیست. فرق در این است که قانون چه کاری را در آنجا اجازه می‌دهد. در آلمان زمین آرام‌آرام بزرگ می‌شود، از مزرعه تا {زمین ساختمانی = Bauland}، و در هر مرحله ارزش دیگری دارد.
+حالا به غافلگیری دوم می‌رسیم. دو زمین می‌توانند کنار هم باشند و یک شکل به نظر برسند، ولی یکی متری ۵ یورو و دیگری متری ۵۰۰ یورو باشد. فرق آن‌ها در چمن نیست. فرق در این است که قانون چه کاری را در آنجا اجازه می‌دهد. در آلمان زمین آرام‌آرام بزرگ می‌شود، از مزرعه تا {زمین ساختمانی = Bauland}، و در هر مرحله ارزش دیگری دارد ([§ 3 ImmoWertV]).
 
 | مرحله | آلمانی | برای شما یعنی چه |
 | زمین کشاورزی | Ackerland | اینجا نمی‌توانید خانه معمولی بسازید. |
@@ -124,11 +124,11 @@ The first level is the whole country. Its {building code = Baugesetzbuch (BauGB)
 ## First find out which of three cases you have
 Before you can read any rule, you must know which rules count for your plot. There are only three cases, and everything else depends on them.
 
-In the first case there is a building plan for your street. Then the plan decides, and this is the most comfortable case, because you can read in black and white what is allowed. In law books it is called § 30.
+In the first case there is a building plan for your street. Then the plan decides, and this is the most comfortable case, because you can read in black and white what is allowed. In law books it is called [§ 30 BauGB].
 
-In the second case there is no plan, but houses stand all around your plot. Then the rule is: your house must fit in (§ 34). It should have a similar use, size and position as the houses next to it. So the neighbours are your best argument. If three houses in the street have two floors, it will be hard for the office to refuse you the second floor. Take photos of them.
+In the second case there is no plan, but houses stand all around your plot. Then the rule is: your house must fit in ([§ 34 BauGB]). It should have a similar use, size and position as the houses next to it. So the neighbours are your best argument. If three houses in the street have two floors, it will be hard for the office to refuse you the second floor. Take photos of them.
 
-In the third case the plot lies outside the town, in the {outside area = Außenbereich} (§ 35). There the law allows almost only farms and similar uses, because Germany wants to protect its landscape. For a normal house this land is worth nothing to you, however beautiful it is.
+In the third case the plot lies outside the town, in the {outside area = Außenbereich} ([§ 35 BauGB]). There the law allows almost only farms and similar uses, because Germany wants to protect its landscape. For a normal house this land is worth nothing to you, however beautiful it is.
 
 ## How to read a building plan
 Let us say that Sara and Reza are lucky and there is a plan. They open it and see a map with coloured areas, thick lines and mysterious signs like "WA II o GRZ 0,3". This is a short language, and you learn it once. The next table is your dictionary for it. Do not learn it by heart; keep it open next to the plan of your own plot.
@@ -163,7 +163,7 @@ The sign for the number of floors has a small secret. The state law says exactly
 2. You see "D" in the plan. May you build a single house?
 3. A big field near Hamburg is cheap. There is no plan, and no houses stand around it. Which case is this?
 
-> **Answers.** 1) 200 m². 2) No, only a double house is allowed. 3) It is the outside area (§ 35), so a normal house is not possible.
+> **Answers.** 1) 200 m². 2) No, only a double house is allowed. 3) It is the outside area ([§ 35 BauGB]), so a normal house is not possible.
 
 Now you can judge what a plot allows. But land and house cost more than almost anybody has in the bank, so the next chapter explains the tool that makes it possible: the loan.
 
@@ -178,11 +178,11 @@ Now you can judge what a plot allows. But land and house cost more than almost a
 ## اول بفهمید کدام یک از سه حالت را دارید
 قبل از خواندن هر قانونی باید بدانید کدام قانون‌ها برای زمین شما اعتبار دارد. فقط سه حالت وجود دارد و بقیه چیزها به همین بستگی دارد.
 
-در حالت اول برای خیابان شما طرح ضوابط وجود دارد. آن وقت طرح تصمیم می‌گیرد و این راحت‌ترین حالت است، چون سیاه روی سفید می‌خوانید چه چیزی مجاز است. در کتاب‌های قانون نام آن § 30 است.
+در حالت اول برای خیابان شما طرح ضوابط وجود دارد. آن وقت طرح تصمیم می‌گیرد و این راحت‌ترین حالت است، چون سیاه روی سفید می‌خوانید چه چیزی مجاز است. در کتاب‌های قانون نام آن [§ 30 BauGB] است.
 
-در حالت دوم طرحی نیست، ولی دور تا دور زمین شما خانه است. آن وقت قاعده این است: خانه شما باید به محیط بخورد (§ 34). یعنی کاربری، اندازه و جای آن باید شبیه خانه‌های کناری باشد. پس همسایه‌ها بهترین دلیل شما هستند. اگر سه خانه در خیابان دو طبقه دارند، برای اداره سخت است که طبقه دوم را به شما اجازه ندهد. از آن‌ها عکس بگیرید.
+در حالت دوم طرحی نیست، ولی دور تا دور زمین شما خانه است. آن وقت قاعده این است: خانه شما باید به محیط بخورد ([§ 34 BauGB]). یعنی کاربری، اندازه و جای آن باید شبیه خانه‌های کناری باشد. پس همسایه‌ها بهترین دلیل شما هستند. اگر سه خانه در خیابان دو طبقه دارند، برای اداره سخت است که طبقه دوم را به شما اجازه ندهد. از آن‌ها عکس بگیرید.
 
-در حالت سوم زمین بیرون شهر است، در {محدوده بیرون شهر = Außenbereich} (§ 35). آنجا قانون تقریباً فقط کشاورزی و کارهای مشابه را اجازه می‌دهد، چون آلمان می‌خواهد طبیعتش را حفظ کند. برای یک خانه معمولی این زمین به درد شما نمی‌خورد، هرچقدر هم زیبا باشد.
+در حالت سوم زمین بیرون شهر است، در {محدوده بیرون شهر = Außenbereich} ([§ 35 BauGB]). آنجا قانون تقریباً فقط کشاورزی و کارهای مشابه را اجازه می‌دهد، چون آلمان می‌خواهد طبیعتش را حفظ کند. برای یک خانه معمولی این زمین به درد شما نمی‌خورد، هرچقدر هم زیبا باشد.
 
 ## طرح ضوابط را چطور بخوانیم
 فرض کنیم سارا و رضا خوش‌شانس هستند و طرحی وجود دارد. آن را باز می‌کنند و نقشه‌ای با سطح‌های رنگی، خط‌های پررنگ و نشانه‌های مرموزی مثل "WA II o GRZ 0,3" می‌بینند. این یک زبان کوتاه است و فقط یک بار آن را یاد می‌گیرید. جدول بعدی لغت‌نامه شما برای این زبان است. آن را حفظ نکنید، کنار طرح زمین خودتان باز بگذارید.
@@ -217,7 +217,7 @@ Now you can judge what a plot allows. But land and house cost more than almost a
 2. در طرح "D" می‌بینید. آیا می‌توانید خانه مستقل بسازید؟
 3. مزرعه بزرگی نزدیک هامبورگ ارزان است. نه طرحی وجود دارد و نه خانه‌ای دور آن است. این کدام حالت است؟
 
-> **جواب‌ها.** ۱) ۲۰۰ متر. ۲) نه، فقط خانه دوقلو مجاز است. ۳) محدوده بیرون شهر است (§ 35)، پس خانه معمولی ممکن نیست.
+> **جواب‌ها.** ۱) ۲۰۰ متر. ۲) نه، فقط خانه دوقلو مجاز است. ۳) محدوده بیرون شهر است ([§ 35 BauGB])، پس خانه معمولی ممکن نیست.
 
 حالا می‌توانید تشخیص بدهید یک زمین چه چیزی را اجازه می‌دهد. ولی زمین و خانه بیشتر از پولی است که تقریباً هر کسی در بانک دارد، پس فصل بعد ابزاری را توضیح می‌دهد که این کار را ممکن می‌کند: وام.
 
@@ -345,7 +345,7 @@ source: § 7 EStG, AfA of buildings | https://www.gesetze-im-internet.de/estg/__
 Many tips in this book end with the sentence "and this lowers your tax". For somebody who has never thought about tax, this sounds like a gift from the state. It is not a gift, and it is not magic. To see what really happens, follow the salary of Sara and Reza for one year.
 
 ## The way from the salary to the tax
-Sara and Reza earn a gross salary. But the tax office does not tax all of it. First they may take away what they had to spend for their work, a part of their insurance and some other things. What is left has a long German name and is one of the most important numbers of this book: the {taxable income = zu versteuerndes Einkommen (zvE)}. Only this number goes into the tax formula, and it also decides if you get some cheap state loans.
+Sara and Reza earn a gross salary. But the tax office does not tax all of it. First they may take away what they had to spend for their work, a part of their insurance and some other things. What is left has a long German name and is one of the most important numbers of this book: the {taxable income = zu versteuerndes Einkommen (zvE)}. Only this number goes into the tax formula ([§ 32a EStG]), and it also decides if you get some cheap state loans.
 
 During the year your employer already takes tax from every salary. This is only an estimate, because the employer does not know your real costs. The {tax return = Steuererklärung} after the end of the year calculates exactly and gives you back what was too much. The {tax class = Steuerklasse} on your payslip changes only the monthly estimate. The tax of the whole year stays the same, whichever class you choose.
 
@@ -369,7 +369,7 @@ In the first kind, a cost makes your taxable income smaller. Work costs and the 
 In both cases you pay the rest yourself. If you spend €1,000 only to save tax, you have lost €650 or €800. So deducting is a good reason to keep the bill of something that you need anyway, but it is never a reason to buy something.
 
 ## A cost that you never pay
-The strongest idea in the tax part of this book needs one more word. When you rent out a flat, the tax office treats it like a small business. A business may count the wear of its machines as a cost, and in the same way you may count the wear of the building, because it gets older every year. This yearly amount is called {AfA} or Abschreibung.
+The strongest idea in the tax part of this book needs one more word. When you rent out a flat, the tax office treats it like a small business. A business may count the wear of its machines as a cost, and in the same way you may count the wear of the building, because it gets older every year. This yearly amount is called {AfA} or Abschreibung ([§ 7 EStG]).
 
 Let us take a rented flat that cost €180,000 to build. With the normal rate of 3% you may count €5,400 as a cost every year. The surprising part is that nobody sends you a bill for it, and no money leaves your account. But your taxable income becomes €5,400 smaller, and with 35% you pay €1,890 less tax. This is why a rented flat can show a loss on paper while it brings you money in real life. The chapter [[second-flat]] builds a complete plan on this idea.
 
@@ -402,7 +402,7 @@ You now know the rules of land, law, money and tax. The next chapter goes into t
 خیلی از نکته‌های این کتاب با این جمله تمام می‌شود: «و این مالیات شما را کم می‌کند.» برای کسی که هیچ‌وقت به مالیات فکر نکرده، این مثل هدیه دولت است. ولی نه هدیه است و نه جادو. برای اینکه ببینید واقعاً چه اتفاقی می‌افتد، حقوق یک سال سارا و رضا را دنبال کنید.
 
 ## از حقوق تا مالیات
-سارا و رضا حقوق ناخالص می‌گیرند. ولی اداره مالیات از همه آن مالیات نمی‌گیرد. اول می‌توانند چیزی را که برای کارشان خرج کرده‌اند، بخشی از بیمه و چند چیز دیگر را کم کنند. چیزی که می‌ماند نام آلمانی درازی دارد و یکی از مهم‌ترین عددهای این کتاب است: {درآمد مشمول مالیات = zu versteuerndes Einkommen (zvE)}. فقط همین عدد وارد فرمول مالیات می‌شود و همین عدد هم تعیین می‌کند که بعضی وام‌های ارزان دولتی را می‌گیرید یا نه.
+سارا و رضا حقوق ناخالص می‌گیرند. ولی اداره مالیات از همه آن مالیات نمی‌گیرد. اول می‌توانند چیزی را که برای کارشان خرج کرده‌اند، بخشی از بیمه و چند چیز دیگر را کم کنند. چیزی که می‌ماند نام آلمانی درازی دارد و یکی از مهم‌ترین عددهای این کتاب است: {درآمد مشمول مالیات = zu versteuerndes Einkommen (zvE)}. فقط همین عدد وارد فرمول مالیات ([§ 32a EStG]) می‌شود و همین عدد هم تعیین می‌کند که بعضی وام‌های ارزان دولتی را می‌گیرید یا نه.
 
 در طول سال کارفرما از هر حقوق مالیات کم می‌کند. این فقط یک برآورد است، چون کارفرما هزینه‌های واقعی شما را نمی‌داند. {اظهارنامه مالیاتی = Steuererklärung} بعد از پایان سال دقیق حساب می‌کند و هرچه زیادی گرفته شده را پس می‌دهد. {کلاس مالیاتی = Steuerklasse} روی فیش حقوقی فقط این برآورد ماهانه را تغییر می‌دهد. مالیات کل سال با هر کلاسی همان می‌ماند.
 
@@ -426,7 +426,7 @@ You now know the rules of land, law, money and tax. The next chapter goes into t
 در هر دو حالت بقیه پول را خودتان می‌دهید. اگر ۱٬۰۰۰ یورو فقط برای کم کردن مالیات خرج کنید، ۶۵۰ یا ۸۰۰ یورو از دست داده‌اید. پس کسر مالیاتی دلیل خوبی است که فاکتور چیزی را که به هر حال لازم دارید نگه دارید، ولی هیچ‌وقت دلیل خرید چیزی نیست.
 
 ## هزینه‌ای که هرگز نمی‌پردازید
-قوی‌ترین ایده بخش مالیات این کتاب یک واژه دیگر هم لازم دارد. وقتی واحدی را اجاره می‌دهید، اداره مالیات با آن مثل یک کسب‌وکار کوچک رفتار می‌کند. یک کسب‌وکار می‌تواند فرسوده شدن دستگاه‌هایش را هزینه حساب کند، و شما هم می‌توانید فرسوده شدن ساختمان را هزینه حساب کنید، چون هر سال پیرتر می‌شود. نام این مبلغ سالانه {استهلاک = AfA} یا Abschreibung است.
+قوی‌ترین ایده بخش مالیات این کتاب یک واژه دیگر هم لازم دارد. وقتی واحدی را اجاره می‌دهید، اداره مالیات با آن مثل یک کسب‌وکار کوچک رفتار می‌کند. یک کسب‌وکار می‌تواند فرسوده شدن دستگاه‌هایش را هزینه حساب کند، و شما هم می‌توانید فرسوده شدن ساختمان را هزینه حساب کنید، چون هر سال پیرتر می‌شود. نام این مبلغ سالانه {استهلاک = AfA} یا Abschreibung است ([§ 7 EStG]).
 
 واحدی اجاره‌ای را در نظر بگیرید که ساختش ۱۸۰٬۰۰۰ یورو هزینه داشته است. با نرخ عادی ۳ درصد می‌توانید هر سال ۵٬۴۰۰ یورو را هزینه حساب کنید. عجیب این است که هیچ‌کس برای آن فاکتور نمی‌فرستد و پولی از حساب شما نمی‌رود. ولی درآمد مشمول مالیات شما ۵٬۴۰۰ یورو کمتر می‌شود و با نرخ ۳۵ درصد ۱٬۸۹۰ یورو مالیات کمتر می‌دهید. برای همین واحد اجاره‌ای می‌تواند روی کاغذ زیان نشان بدهد در حالی که در زندگی واقعی برایتان پول می‌آورد. فصل [[second-flat]] یک برنامه کامل روی همین ایده می‌سازد.
 
