@@ -103,6 +103,8 @@ Delete everything, also the data: `docker compose down -v`.
   mouse on a word (or tap it) and you see the translation
 - The book as a zip: every user can download it, an admin can change the texts and upload it
 - Ask AI: answers questions from the book (needs a key, see below)
+- Sources: every address the app takes data from, in groups with the date of the last check, and pages where towns
+  offer building plots (the app does not read these pages)
 
 ### Ask AI
 

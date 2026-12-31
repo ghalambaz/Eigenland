@@ -166,3 +166,4 @@ html[lang=fa] :is(.diy,.work-body) ol,.book article[lang=fa] .story-text ol{list
 /* The user's own land price: form in the panel and label on the map. */
 .own-price{margin:12px 0}.own-price .field{margin:0 0 8px}.own-price .tiny{margin-top:8px}
 .own-label{border:2px solid #fff;border-radius:8px;padding:3px 7px;font:700 12px/1.4 'DM Sans',sans-serif;color:#111a15;box-shadow:0 2px 8px #24302c66;white-space:nowrap}.own-label:focus-visible{outline:3px solid #24302c;outline-offset:2px}
+.sources{max-width:860px;display:grid;gap:12px}.sources summary{cursor:pointer}.sources ul{list-style:none;margin:8px 0 0;padding:0}.sources li{padding:9px 0;border-top:1px solid #edf0ed;font-size:14px;overflow-wrap:anywhere}.sources a{color:#27745b;font-weight:600;text-decoration:underline}.sources h4{margin:16px 0 0;font-size:14px}

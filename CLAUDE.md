@@ -121,6 +121,12 @@ the key in `fa.ts`. A new text needs a Farsi line there. Numbers: `num`, `raw`, 
 values stay English. In CSS use logical properties (`margin-inline-start`), because Farsi is right to left.
 The language is `language` in the settings of each user. Font: `web/src/fonts/Vazirmatn.woff2` (OFL).
 
+Sources page (31 Dec 2026): `SourcesPage.tsx` takes the collectors (`Source.Links`, `links.go`), live services
+(`LiveLinks`), book and company sources by itself. Land offers, price sources and map sources are typed in
+`web/src/lib/sources.ts`, with the check date. Land offers are only links: no data service exists (checked
+31 Dec 2026) and Baupilot's terms forbid robots, so do not read it. Only Hamburg, Niedersachsen and
+Schleswig-Holstein touch Hamburg; all six districts at the border are collected.
+
 Do this first:
 0. After `make start`: hvv and osm run again (lines, timetable, gas stations). Compare one trip with hvv.de.
    Look at line names and place names on the real street map. noise-road and noise-rail must end with "ok" (`make status`). Click a place in

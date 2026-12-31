@@ -166,6 +166,7 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 
 	type sourceState struct {
 		collect.Source
+		Links    []string   `json:"links"`
 		Status   string     `json:"status"` // none, running, ok or failed
 		Message  string     `json:"message"`
 		Zones    int        `json:"zones"`
@@ -179,7 +180,7 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 		if src.Kind == "land" {
 			covered[src.State] = true
 		}
-		item := sourceState{Source: src}
+		item := sourceState{Source: src, Links: src.Links()}
 		err := s.db.QueryRowContext(ctx, `
 			SELECT coalesce(j.status, 'none'), coalesce(j.message, ''), j.finished_at,
 			       (SELECT count(*) FROM zone WHERE source = $1) + (SELECT count(*) FROM place WHERE source = $1)
@@ -246,6 +247,7 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 		"version":       version, // changes when the map has new data
 		"area":          map[string]any{"label": label, "geometry": geometry, "bounds": bounds, "updatedAt": updated},
 		"sources":       sources,
+		"live":          collect.LiveLinks(),
 		"missingStates": missing,
 		"values":        values,
 	})

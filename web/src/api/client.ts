@@ -7,11 +7,12 @@ export interface Source {
   key: string; kind: 'land' | 'transport' | 'places' | 'flood' | 'noise'; state: string; title: string; attribution: string;
   status: 'none' | 'running' | 'ok' | 'failed'; message: string; zones: number;
   lastOk: string | null; finishedAt: string | null; inArea: boolean;
+  links: string[];
 }
 export interface AppState {
   version: string; // changes when the map has new data
   area: { label: string; geometry: MultiPolygon; bounds: [number, number, number, number]; updatedAt: string };
-  sources: Source[]; missingStates: string[]; values: Values | null;
+  sources: Source[]; live: { title: string; url: string }[]; missingStates: string[]; values: Values | null;
 }
 export interface DistrictProps { id: string; name: string; state: string; value: number | null; active: boolean; whole: boolean }
 export type Districts = FeatureCollection<MultiPolygon | Polygon, DistrictProps>;

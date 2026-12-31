@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BookOpen, Building2, LogOut, NotebookPen, Map as MapIcon, MapPin, MessageCircle, Settings, Shield } from 'lucide-react';
+import { BookOpen, Building2, Link2, LogOut, NotebookPen, Map as MapIcon, MapPin, MessageCircle, Settings, Shield } from 'lucide-react';
 import { getBook, getDistricts, getLogin, getState, logout, saveSettings, type AppState, type Book, type Districts, type Login, type Message } from './api/client';
 import LoginPage from './components/LoginPage';
 import LanguageChoice from './components/LanguageChoice';
@@ -13,9 +13,10 @@ import CompaniesPage from './pages/CompaniesPage';
 import MapPage from './pages/MapPage';
 import NotesPage from './pages/NotesPage';
 import PlotsPage from './pages/PlotsPage';
+import SourcesPage from './pages/SourcesPage';
 import Wizard from './pages/Wizard';
 
-const PAGES = [['Map', MapIcon], ['Plots', MapPin], ['Companies', Building2], ['Notes', NotebookPen], ['Book', BookOpen], ['Ask AI', MessageCircle], ['Settings', Settings], ['Admin', Shield]] as const;
+const PAGES = [['Map', MapIcon], ['Plots', MapPin], ['Companies', Building2], ['Notes', NotebookPen], ['Book', BookOpen], ['Ask AI', MessageCircle], ['Sources', Link2], ['Settings', Settings], ['Admin', Shield]] as const;
 type Page = typeof PAGES[number][0];
 
 // Settings saved before families existed: put the old money values into family 1.
@@ -75,7 +76,8 @@ function Home({ login, me, onLogin, onLogout }: { login: Login; me: NonNullable<
   const [library, setLibrary] = useState<{ book: Book; ai: boolean; changedAt: string | null } | null>(null), [chapter, setChapter] = useState<string | null>(null);
   const [talk, setTalk] = useState<Message[]>([]), [question, setQuestion] = useState('');
   const reads = page === 'Book' || page === 'Ask AI';
-  useEffect(() => { if (reads && !library) getBook().then(setLibrary).catch(e => setError((e as Error).message)); }, [reads, library]);
+  const needsBook = reads || page === 'Sources';
+  useEffect(() => { if (needsBook && !library) getBook().then(setLibrary).catch(e => setError((e as Error).message)); }, [needsBook, library]);
 
   useEffect(() => { if (!own && oldSettings(user)) save(saved).catch(e => setError((e as Error).message)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const load = useCallback((next?: AppState) => { (next ? Promise.resolve(next) : getState()).then(s => { setState(s); setError(''); }).catch(e => setError(e.message)); }, []);
@@ -111,6 +113,7 @@ function Home({ login, me, onLogin, onLogout }: { login: Login; me: NonNullable<
           : page === 'Book' ? <BookPage book={library.book} changedAt={library.changedAt} admin={me.admin} onChanged={() => getBook().then(setLibrary)} open={chapter} onOpen={setChapter} onAsk={text => { setQuestion(text); setPage('Ask AI'); }} />
           : <AskPage {...library} talk={talk} onTalk={setTalk} draft={question} onDraft={setQuestion} onOpen={id => { setChapter(id); setPage('Book'); }} />
         : !state ? <div className="empty">{t('Loading ...')}</div>
+        : page === 'Sources' ? <SourcesPage state={state} book={library?.book ?? null} />
         : page === 'Admin' && me.admin ? !districts ? <div className="empty">{t('Loading ...')}</div> : <AdminPage login={login} onLogin={onLogin} state={state} districts={districts} values={values} onState={load} />
         : <MapPage state={state} districts={districts} {...settings} view={view} onKeep={keep} onPlot={(point, id) => { setChosen({ point, id }); setPage('Plots'); }} />}
     </main>
