@@ -127,6 +127,11 @@ Sources page (31 Dec 2026): `SourcesPage.tsx` takes the collectors (`Source.Link
 31 Dec 2026) and Baupilot's terms forbid robots, so do not read it. Only Hamburg, Niedersachsen and
 Schleswig-Holstein touch Hamburg; all six districts at the border are collected.
 
+Private branch (31 Dec 2026): `private` is only for this computer and is never pushed. The hook
+`.git/hooks/pre-push` (not in the repository, make it again on a new computer) blocks every push that contains its
+first commit "PRIVATE: never push". Put private changes only there; bring changes of `main` in with `git merge main`,
+never the other way. `save-map` leaves out land values of Schleswig-Holstein.
+
 Do this first:
 0. After `make start`: hvv and osm run again (lines, timetable, gas stations). Compare one trip with hvv.de.
    Look at line names and place names on the real street map. noise-road and noise-rail must end with "ok" (`make status`). Click a place in

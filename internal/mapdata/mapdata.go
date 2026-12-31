@@ -23,7 +23,9 @@ import (
 // tables are the only tables in the file. The small ones come last: until then the
 // app can still read them. rows = which rows.
 var tables = []struct{ name, rows string }{
-	{"zone", "ORDER BY geom"}, // the same shape often comes several times; side by side the file is much smaller
+	// Land values of Schleswig-Holstein must never go into the public file: copying them needs a written permission.
+	// ORDER BY: the same shape often comes several times; side by side the file is much smaller.
+	{"zone", "WHERE state <> 'Schleswig-Holstein' ORDER BY geom"},
 	{"place", "ORDER BY geom"},
 	{"transport_line", ""},
 	{"timetable", ""},
