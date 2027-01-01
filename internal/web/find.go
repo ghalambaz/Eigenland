@@ -40,7 +40,7 @@ func (in findInput) problem() string {
 	if t := w.Travel; t != nil && (t.Minutes < 1 || t.Minutes > 180 || t.Lng < 5 || t.Lng > 16 || t.Lat < 47 || t.Lat > 56) {
 		return "the travel time must be 1 to 180 minutes"
 	}
-	if g := w.Region; g != nil && !slices.Contains([]string{"district", "town", "part", "around"}, g.Kind) { // g = region
+	if g := w.Region; g != nil && !slices.Contains(regionKinds, g.Kind) { // g = region
 		return "unknown region"
 	}
 	return ""

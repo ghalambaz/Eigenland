@@ -12,7 +12,7 @@ import (
 )
 
 func TestWish(t *testing.T) {
-	all := []region{{Kind: "district", Name: "Harburg"}, {Kind: "town", Name: "Winsen (Luhe). Stadt"}, {Kind: "town", Name: "Seevetal"}, {Kind: "part", Name: "Harburg", Town: "Hamburg"}}
+	all := []region{{Kind: "district", Name: "Harburg"}, {Kind: "part", Name: "Winsen (L.) - Moorweg", Town: "Stadt Winsen (Luhe)"}, {Kind: "part", Name: "Winsen", Town: "x"}, {Kind: "town", Name: "Stadt Winsen (Luhe)"}, {Kind: "town", Name: "Bremervörde. Stadt"}, {Kind: "town", Name: "Stadt Buchholz in der Nordheid"}, {Kind: "town", Name: "Seevetal"}, {Kind: "part", Name: "Harburg", Town: "Hamburg"}}
 	stops := []region{{Kind: "around", Name: "Ahrensburg", Lng: 10.2, Lat: 53.67}, {Kind: "around", Name: "Lüneburg", Lng: 10.4, Lat: 53.25}}
 	read := func(text, answer string) (wish, []region, []string, []string) {
 		t.Helper()
@@ -24,8 +24,8 @@ func TestWish(t *testing.T) {
 	}
 	w, regions, unsure, left := read("۳۰۰ یورو، ۱۰ دقیقه تا ایستگاه، وینزن",
 		`{"maxLandValue":300,"quiet":9,"avoidFlood":true,"near":[{"kind":"station","maxWalkMinutes":10},{"kind":"school","maxWalkMinutes":null},{"kind":"pool","maxWalkMinutes":1}],"region":"Wienzen","notSupported":["garden"," "]}`)
-	if *w.MaxValue != 300 || w.Importance[4] != 3 || len(w.Near) != 2 || w.Near[1].Minutes != normalWalk || w.Region.Name != "Winsen (Luhe). Stadt" ||
-		!slices.Equal(unsure, []string{"school", "region"}) || !slices.Equal(left, []string{"garden"}) || len(regions) != 1 {
+	if *w.MaxValue != 300 || w.Importance[4] != 3 || len(w.Near) != 2 || w.Near[1].Minutes != normalWalk || w.Region.Name != "Stadt Winsen (Luhe)" ||
+		!slices.Equal(unsure, []string{"school", "region"}) || !slices.Equal(left, []string{"garden"}) || len(regions) != 2 {
 		t.Fatalf("%+v %v %v %v", w, regions, unsure, left)
 	}
 	// Numbers that the user did not say are marked. Two places with the same name: the user can choose.
@@ -35,6 +35,12 @@ func TestWish(t *testing.T) {
 	}
 	if w, _, _, _ = read("", `{"region":"Ahrensburg","travelTo":"Lüneburg"}`); w.Region.Kind != "around" || w.Travel.Name != "Lüneburg" {
 		t.Fatalf("%+v", w)
+	}
+	if w, _, _, _ = read("", `{"region":"Bremervoerde"}`); w.Region.Name != "Bremervörde. Stadt" {
+		t.Fatalf("%+v", w)
+	}
+	if w, _, _, _ = read("", `{"region":"Buchholz"}`); w.Region == nil {
+		t.Fatal("Buchholz is not found")
 	}
 	if w, _, _, left = read("", `{"region":"München","travelTo":"Paris Nord"}`); w.Region != nil || w.Travel != nil || len(left) != 2 {
 		t.Fatalf("unknown places must be told: %+v %v", w, left)

@@ -88,17 +88,24 @@ type wish struct {
 	Region     *region     `json:"region"`
 }
 
+var regionKinds = []string{"district", "town", "part", "around"}
+
 const normalWalk = 15 // minutes, when the user says only "near"
 
 var nearKinds = []string{"station", "supermarket", "school", "kindergarten", "culture"}
 
-// plain makes names comparable: small letters, no accents of German, no "Stadt", no brackets.
+var (
+	brackets = regexp.MustCompile(`\([^)]*\)`)
+	title    = regexp.MustCompile(`^(stadt|hansestadt|gemeinde|samtgemeinde|flecken|landkreis|kreis) `)
+	suffix   = regexp.MustCompile(`( in der | an der | bei |/).*$`)
+)
+
+// plain makes names comparable: small letters, no accents of German, no brackets and no
+// title. "Stadt Winsen (Luhe)" -> "winsen", "Buchholz in der Nordheide" -> "buchholz".
 func plain(name string) string {
-	name = strings.ToLower(name)
-	if i := strings.IndexAny(name, "(,"); i > 0 {
-		name = name[:i]
-	}
-	name = strings.NewReplacer("ä", "a", "ö", "o", "ü", "u", "ß", "ss", "ae", "a", "oe", "o", "ue", "u", ". stadt", "", "flecken ", "", "hansestadt ", "", "landkreis ", "", "kreis ", "").Replace(name)
+	name = title.ReplaceAllString(strings.TrimSpace(brackets.ReplaceAllString(strings.ToLower(name), "")), "")
+	name = suffix.ReplaceAllString(name, "")
+	name = strings.NewReplacer("ä", "a", "ö", "o", "ü", "u", "ß", "ss", "ae", "a", "oe", "o", "ue", "u", ". stadt", "").Replace(name)
 	return strings.Map(func(c rune) rune { // c = character
 		if unicode.IsLetter(c) || unicode.IsDigit(c) {
 			return c
@@ -144,7 +151,9 @@ func closest(name string, all []region) []region {
 			found = append(found, one)
 		}
 	}
-	return found
+	// A whole town comes before its parts with the same name.
+	slices.SortStableFunc(found, func(a, b region) int { return slices.Index(regionKinds, a.Kind) - slices.Index(regionKinds, b.Kind) })
+	return found[:min(len(found), 10)]
 }
 
 func (s *Server) regions(ctx context.Context) (all, stops []region, err error) {
