@@ -42,6 +42,13 @@ func TestWish(t *testing.T) {
 	if w, _, _, _ = read("", `{"region":"Buchholz"}`); w.Region == nil {
 		t.Fatal("Buchholz is not found")
 	}
+	// A town that is not in the text must be marked, also a stop as destination.
+	if _, _, unsure, _ = read("نزدیک بوخهولتس، ۴۰ دقیقه", `{"region":"Seevetal","travelTo":"Ahrensburg","maxTravelMinutes":40}`); !slices.Equal(unsure, []string{"travel", "region"}) {
+		t.Fatal(unsure)
+	}
+	if _, _, unsure, _ = read("in Bremervörde, 40 min to Ahrensburg", `{"region":"Bremervoerde","travelTo":"Ahrensburg","maxTravelMinutes":40}`); len(unsure) != 0 {
+		t.Fatal(unsure)
+	}
 	if w, _, _, left = read("", `{"region":"München","travelTo":"Paris Nord"}`); w.Region != nil || w.Travel != nil || len(left) != 2 {
 		t.Fatalf("unknown places must be told: %+v %v", w, left)
 	}
