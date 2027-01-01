@@ -3,7 +3,9 @@ package web
 import (
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
+	"time"
 )
 
 type plot struct {
@@ -39,7 +41,7 @@ func (s *Server) plots(w http.ResponseWriter, r *http.Request, u *user) {
 	s.queryJSON(w, r, `
 		SELECT coalesce(json_agg(json_build_object('id', p.id, 'address', p.address, 'price', p.price, 'size', p.size,
 			'link', p.link, 'note', p.note, 'lng', ST_X(p.geom), 'lat', ST_Y(p.geom), 'createdAt', p.created_at,
-			'by', a.name, 'mine', p.created_by = $1 OR $2,
+			'by', a.name, 'mine', p.created_by = $1 OR $2, 'status', p.status, 'nextStep', p.next_step, 'nextDate', p.next_date,
 			'state', (SELECT d.state FROM district d WHERE ST_Intersects(d.geom, p.geom) LIMIT 1),
 			'landValue', z.value, 'zoneName', z.name, 'refDate', z.ref_date,
 			'score', json_build_object('price', z.s_price, 'transport', s.transport, 'shops', s.shops, 'culture', s.culture, 'noise', s.noise),
@@ -91,4 +93,32 @@ func (s *Server) votePlot(w http.ResponseWriter, r *http.Request, u *user) {
 	}
 	s.change(w, r, `INSERT INTO plot_vote (plot_id, user_id, vote) SELECT id, $2, $3 FROM plot WHERE id = $1
 		ON CONFLICT (plot_id, user_id) DO UPDATE SET vote = excluded.vote`, u.ID, in.Vote)
+}
+
+// stepPlot saves how far we are with a plot and what to do next. Every user can do this.
+func (s *Server) stepPlot(w http.ResponseWriter, r *http.Request, u *user) {
+	var in struct { // in = input
+		Status   string  `json:"status"`
+		NextStep string  `json:"nextStep"`
+		NextDate *string `json:"nextDate"` // like 2027-01-31, null = no date
+	}
+	if !readJSON(w, r, &in) {
+		return
+	}
+	in.NextStep = strings.TrimSpace(in.NextStep)
+	if !slices.Contains([]string{"found", "called", "visited", "offer", "rejected"}, in.Status) {
+		fail(w, http.StatusBadRequest, "unknown status", nil)
+		return
+	}
+	if tooLong(200, in.NextStep) {
+		fail(w, http.StatusBadRequest, "one of the texts is too long", nil)
+		return
+	}
+	if in.NextDate != nil {
+		if _, err := time.Parse(time.DateOnly, *in.NextDate); err != nil {
+			fail(w, http.StatusBadRequest, "this is not a date", nil)
+			return
+		}
+	}
+	s.change(w, r, `UPDATE plot SET status = $2, next_step = $3, next_date = $4 WHERE id = $1`, in.Status, in.NextStep, in.NextDate)
 }

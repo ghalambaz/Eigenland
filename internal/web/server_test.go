@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/gob"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -35,7 +36,7 @@ func TestAPI(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer conn.Close()
-	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area, setting, place, flood, noise, transport_line, timetable, cell, book_file, app_user, company, note, plot, plot_vote;
+	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area, setting, place, flood, noise, transport_line, timetable, cell, book_file, app_user, company, note, plot, plot_vote, search_page;
 		INSERT INTO collection_area SELECT 1, name, geom, with_margin(geom) FROM district WHERE id = 'DE600';
 		INSERT INTO zone (source, ext_id, state, name, value, kind, job_id, geom) VALUES
 		('hamburg', 'big', 'Hamburg', 'Big', 900, 'flat', 1, ST_Multi(ST_MakeEnvelope(10.1, 53.5, 10.2, 53.65, 4326))),
@@ -345,7 +346,58 @@ func testPlots(t *testing.T, conn *sql.DB, handler http.Handler, call func(metho
 	if empty["landValue"] != nil || empty["lng"] != nil || empty["score"].(map[string]any)["transport"] != nil {
 		t.Fatal(empty)
 	}
+	if p["status"] != "found" || p["nextStep"] != "" || p["nextDate"] != nil {
+		t.Fatal(p)
+	}
+	call("PUT", "/api/plots/"+id+"/step", `{"status":"sold","nextStep":"","nextDate":null}`, 400)
+	call("PUT", "/api/plots/"+id+"/step", `{"status":"called","nextStep":"","nextDate":"31.01.2027"}`, 400)
+	call("PUT", "/api/plots/999999/step", `{"status":"called","nextStep":"","nextDate":null}`, 404)
+	call("PUT", "/api/plots/"+id+"/step", `{"status":"called","nextStep":" Visit ","nextDate":"2027-01-31"}`, 204)
+	// A change of the plot must not lose its status.
+	call("PUT", "/api/plots/"+id, `{"address":"Weg 2","price":300000,"size":600,"link":"","note":"","lng":10.15,"lat":53.6}`, 204)
+	w = httptest.NewRecorder()
+	handler.ServeHTTP(w, r)
+	if err := json.Unmarshal(w.Body.Bytes(), &plots); err != nil || plots[0]["address"] != "Weg 2" || plots[0]["status"] != "called" || plots[0]["nextStep"] != "Visit" || plots[0]["nextDate"] != "2027-01-31" {
+		t.Fatal(err, w.Body)
+	}
 	call("DELETE", "/api/plots/"+id, "", 204)
+	testSearches(t, handler, call, admin)
+}
+
+func testSearches(t *testing.T, handler http.Handler, call func(method, path, body string, wantCode int) map[string]any, admin *http.Cookie) {
+	t.Helper()
+	list := func() (pages []map[string]any) {
+		t.Helper()
+		w, r := httptest.NewRecorder(), httptest.NewRequest("GET", "/api/searches", nil)
+		r.AddCookie(admin)
+		handler.ServeHTTP(w, r)
+		if err := json.Unmarshal(w.Body.Bytes(), &pages); err != nil || w.Code != 200 {
+			t.Fatal(err, w.Code, w.Body)
+		}
+		return pages
+	}
+	w := httptest.NewRecorder()
+	handler.ServeHTTP(w, httptest.NewRequest("GET", "/api/searches", nil))
+	if w.Code != 401 || len(list()) != 0 {
+		t.Fatal("the list needs a login and starts empty", w.Code)
+	}
+	call("POST", "/api/searches", `{"name":"","url":"https://example.com"}`, 400)
+	call("POST", "/api/searches", `{"name":"Bad","url":"javascript:x"}`, 400)
+	call("POST", "/api/searches", `{"name":"My search","url":"https://example.com/a"}`, 204)
+	call("POST", "/api/searches", `{"name":"Again","url":"https://example.com/a"}`, 409)
+	call("PUT", "/api/searches/check", `{"url":"https://example.com/a","offers":-1,"note":""}`, 400)
+	call("PUT", "/api/searches/check", `{"url":"https://example.com/a","offers":3,"note":" two in Winsen "}`, 204)
+	call("PUT", "/api/searches/check", `{"url":"https://town.example","offers":0,"note":""}`, 204)
+	pages := list()
+	own, town := pages[0], pages[1]
+	if len(pages) != 2 || own["name"] != "My search" || own["offers"] != 3.0 || own["note"] != "two in Winsen" || own["checkedAt"] == nil || own["checkedBy"] == nil || own["mine"] != true {
+		t.Fatal(pages)
+	}
+	if town["name"] != "" || town["mine"] != false {
+		t.Fatal(town)
+	}
+	call("DELETE", fmt.Sprintf("/api/searches/%v", town["id"]), "", 404) // a page of the app stays
+	call("DELETE", fmt.Sprintf("/api/searches/%v", own["id"]), "", 204)
 }
 
 func testTravel(t *testing.T, conn *sql.DB, call func(method, path, body string, wantCode int) map[string]any) {

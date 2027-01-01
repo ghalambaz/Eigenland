@@ -212,6 +212,22 @@ CREATE TABLE IF NOT EXISTS plot_vote (
     vote    text NOT NULL,                  -- yes, maybe or no
     PRIMARY KEY (plot_id, user_id)
 );
+-- How far we are with a plot, and what to do next. Every user can change it.
+ALTER TABLE plot ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'found', -- found, called, visited, offer or rejected
+    ADD COLUMN IF NOT EXISTS next_step text NOT NULL DEFAULT '', ADD COLUMN IF NOT EXISTS next_date date;
+
+-- The weekly search list: pages with offers, and when somebody looked at them last.
+-- The app never reads these pages. All users share the list.
+CREATE TABLE IF NOT EXISTS search_page (
+    id         bigserial PRIMARY KEY,
+    url        text NOT NULL UNIQUE,
+    name       text NOT NULL,               -- '' = a page of the app (LAND in web/src/lib/sources.ts)
+    created_by bigint NOT NULL,             -- app_user.id
+    checked_at timestamptz,                 -- null = nobody looked yet
+    checked_by bigint,                      -- app_user.id
+    offers     int NOT NULL DEFAULT 0,      -- new offers at the last look
+    note       text NOT NULL DEFAULT ''
+);
 
 -- The changed book, one row for each text file. Empty = the book inside the program.
 CREATE TABLE IF NOT EXISTS book_file (

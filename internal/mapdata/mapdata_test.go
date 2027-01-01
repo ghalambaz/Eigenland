@@ -31,7 +31,7 @@ func TestSaveAndLoad(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	empty := `TRUNCATE zone, job, collection_area, place, flood, noise, transport_line, timetable, cell, app_user, note, company, plot, plot_vote RESTART IDENTITY;
+	empty := `TRUNCATE zone, job, collection_area, place, flood, noise, transport_line, timetable, cell, app_user, note, company, plot, plot_vote, search_page RESTART IDENTITY;
 		DELETE FROM setting WHERE key NOT IN ('collect-lines-again', 'job-area')`
 	run(empty)
 	t.Cleanup(func() { _, _ = conn.Exec(empty) })
