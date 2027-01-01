@@ -262,8 +262,10 @@ func (c *Collector) saveLines(ctx context.Context, src Source, jobID int64, tabl
 		if _, err := tx.ExecContext(ctx, `
 			INSERT INTO transport_line (source, name, mode, color, job_id, geom)
 			SELECT $1, $2, $3, nullif($4, ''), $5, ST_Multi(g) FROM (
-				SELECT ST_CollectionExtract(ST_Intersection(ST_Simplify(ST_GeomFromText($6, 4326), 0.00005),
-				       ST_Expand(ST_Envelope(collect_geom), 0.1)), 2) g FROM collection_area WHERE id = 1) x
+				-- PostGIS loses a line that goes exactly north, so a line inside the box is not cut.
+				SELECT CASE WHEN ST_Covers(box, line) THEN line ELSE ST_CollectionExtract(ST_Intersection(line, box), 2) END g
+				FROM (SELECT ST_Simplify(ST_GeomFromText($6, 4326), 0.00005) line, ST_Expand(ST_Envelope(collect_geom), 0.1) box
+				      FROM collection_area WHERE id = 1) y) x
 			WHERE NOT ST_IsEmpty(g)`, src.Key, path.name, path.mode, path.color, jobID, lineWKT(path.parts)); err != nil {
 			return fmt.Errorf("save line %s: %w", path.name, err)
 		}
