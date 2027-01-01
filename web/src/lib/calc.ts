@@ -29,6 +29,7 @@ export interface Finance {
   offer: Offer;
   language: Language; // the language of the screens, saved for each user
   places: SavedPlace[]; // "How do I get there?": the own places of the user, at most 10
+  mainPlace: SavedPlace | null; // destination at the top of a place, null = Hauptbahnhof
   nearCount: number; // how many near places of each kind the panel shows, 1 to 10
   reportMinutes: number; // "What is within n minutes on foot?", 1 to 30
   landPrices: LandPrice[]; // own prices for places without an official land value, at most 100
@@ -83,7 +84,7 @@ export const DEFAULT_FINANCE: Finance = {
   ],
   loanFamilies: 1, estimated: false,
   houses: 2, attached: true, houseSize: 130, plotSize: 350, basement: false, garage: false, flatRoof: false,
-  language: 'en', places: DEFAULT_PLACES, nearCount: 5, reportMinutes: 5, landPrices: [],
+  language: 'en', places: DEFAULT_PLACES, mainPlace: null, nearCount: 5, reportMinutes: 5, landPrices: [],
   heatPump: false, solar: false, workshop: false, workshopTools: 0, weights: [30, 30, 15, 10, 15],
   offer: { on: false, total: 0, old: false, government: null, interest: null, governmentInterest: null, repayment: null, freeMonths: null },
 };

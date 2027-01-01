@@ -5,6 +5,7 @@ import Advisor, { type Marker, type Tool } from '../components/Advisor';
 import AreaScore from '../components/AreaScore';
 import Directions, { type Ends, type Way } from '../components/Directions';
 import GetThere from '../components/GetThere';
+import MainTrip from '../components/MainTrip';
 import Ground from '../components/Ground';
 import NearBy from '../components/NearBy';
 import Report, { type Shown } from '../components/Report';
@@ -156,6 +157,8 @@ export default function MapPage(props: {
           <button className="btn" onClick={() => openDirections([ends[0], { name: '', lng: point[0], lat: point[1] }])}>{t('Directions to here')}</button>
           <button className="btn soft" onClick={() => { setPanel('report'); setOpen(true); }}><ListChecks size={14} />{t('What is within {n} min on foot?', { n: finance.reportMinutes })}</button></>}
       </div>
+      {point && place?.district && <MainTrip point={point} chosen={finance.mainPlace} places={finance.places} version={state.version} onChoose={mainPlace => props.onKeep({ mainPlace })}
+        onOpen={target => { setWay('transit'); openDirections([{ name: '', lng: point[0], lat: point[1] }, target]); }} />}
       {!place && !error && <><p className="note">{t('Click a colored place to see its land value and what a house there would cost you.')}</p>
         {inArea.map(s => <p key={s.key} className="note"><b>{t(s.title)}</b><br />{s.status === 'running' ? t('Collecting now ...') : s.status === 'failed' ? t('Collecting failed: {message}', { message: serverText(s.message) }) : s.zones ? t('{n} saved', { n: num(s.zones) }) : t('No data yet')}</p>)}
         {state.missingStates.length > 0 && <p className="note"><b>{t('No data source yet:')}</b> <bdi>{state.missingStates.join(', ')}</bdi></p>}</>}

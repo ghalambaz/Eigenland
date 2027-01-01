@@ -692,4 +692,5 @@ export const FA: Record<string, string> = {
   'Asking price compared with land value': 'قیمت درخواستی نسبت به ارزش زمین', 'Your total': 'هزینه کل شما', 'best': 'بهترین', 'Votes': 'رأی‌ها', 'No votes yet': 'هنوز رأیی نیست',
   'Official flood area': 'محدوده رسمی سیل', 'Planned flood area': 'محدوده سیلِ در برنامه', 'Flood risk area': 'محدوده در خطر سیل', 'No flood shape here': 'اینجا محدوده سیل ثبت نشده',
   'Flood data is not a promise: ask the city before you buy.': 'داده‌های سیل تضمین نیست: پیش از خرید از شهرداری بپرسید.',
+  'To {destination}': 'تا {destination}', 'Destination': 'مقصد',
 };
