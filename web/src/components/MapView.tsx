@@ -20,6 +20,13 @@ function scoreColor(finance: Finance, values: Values): ExpressionSpecification {
 }
 const NO_DATA = '#aab2ad';
 
+// Markers are made again after many changes. Only a marker at a new point fades in.
+function fadeNew(seen: { current: string[] }, made: maplibregl.Marker[]) {
+  const now = made.map(m => String(m.getLngLat().toArray()));
+  made.forEach((m, i) => { if (!seen.current.includes(now[i])) m.addClassName('fresh'); });
+  seen.current = now;
+}
+
 const tilesOf = (version: string) => [`${location.origin}/api/tiles/{z}/{x}/{y}?v=${encodeURIComponent(version)}`];
 
 export default function MapView({ state, districts, finance, values, color, plots, point, center, selected, onPick, tool, line, onLine, markers, onMarker, fit, lines, hidden, route, ends, area, focus }: {
@@ -111,6 +118,7 @@ export default function MapView({ state, districts, finance, values, color, plot
   useEffect(() => { if (map) map.getCanvas().style.cursor = tool === 'none' ? 'pointer' : 'crosshair'; }, [map, tool]);
   const mark = useRef(onMarker);
   mark.current = onMarker;
+  const seenNumbers = useRef<string[]>([]), seenOwn = useRef<string[]>([]), seenEnds = useRef<string[]>([]);
   useEffect(() => {
     if (!map) return;
     const made = markers.map(({ lng, lat, text, plain, active }) => {
@@ -119,11 +127,12 @@ export default function MapView({ state, districts, finance, values, color, plot
       element.onclick = e => { e.stopPropagation(); mark.current(text); };
       return new maplibregl.Marker({ element }).setLngLat([lng, lat]).addTo(map);
     });
+    fadeNew(seenNumbers, made);
     return () => made.forEach(m => m.remove());
   }, [map, markers, language()]); // eslint-disable-line react-hooks/exhaustive-deps
   // The user's own prices as small labels above their points, in the view "Price score".
   useEffect(() => {
-    if (!map || color !== 'price') return;
+    if (!map || color !== 'price') { seenOwn.current = []; return; }
     const made = finance.landPrices.map(({ lng, lat, value }) => {
       const element = document.createElement('button');
       const state = districts?.features.find(f => insideShape([lng, lat], f.geometry.coordinates))?.properties.state;
@@ -133,6 +142,7 @@ export default function MapView({ state, districts, finance, values, color, plot
       element.onclick = e => { e.stopPropagation(); pick.current(lng, lat); };
       return new maplibregl.Marker({ element, anchor: 'bottom', offset: [0, -9] }).setLngLat([lng, lat]).addTo(map);
     });
+    fadeNew(seenOwn, made);
     const zoomed = () => made.forEach(m => { m.getElement().style.display = map.getZoom() >= 9 ? '' : 'none'; });
     zoomed(); map.on('zoom', zoomed);
     return () => { map.off('zoom', zoomed); made.forEach(m => m.remove()); };
@@ -157,6 +167,7 @@ export default function MapView({ state, districts, finance, values, color, plot
       element.className = 'map-number end'; element.textContent = 'AB'[i];
       return [new maplibregl.Marker({ element }).setLngLat(at).addTo(map)];
     });
+    fadeNew(seenEnds, made);
     return () => made.forEach(m => m.remove());
   }, [map, ends]);
   // Show the whole way. With only A or only B: move there if it is not on the screen.

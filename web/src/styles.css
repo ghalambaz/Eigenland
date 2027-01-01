@@ -167,3 +167,96 @@ html[lang=fa] :is(.diy,.work-body) ol,.book article[lang=fa] .story-text ol{list
 .own-price{margin:12px 0}.own-price .field{margin:0 0 8px}.own-price .tiny{margin-top:8px}
 .own-label{border:2px solid #fff;border-radius:8px;padding:3px 7px;font:700 12px/1.4 'DM Sans',sans-serif;color:#111a15;box-shadow:0 2px 8px #24302c66;white-space:nowrap}.own-label:focus-visible{outline:3px solid #24302c;outline-offset:2px}
 .sources{max-width:860px;display:grid;gap:12px}.sources summary{cursor:pointer}.sources ul{list-style:none;margin:8px 0 0;padding:0}.sources li{padding:9px 0;border-top:1px solid #edf0ed;font-size:14px;overflow-wrap:anywhere}.sources a{color:#27745b;font-weight:600;text-decoration:underline}.sources h4{margin:16px 0 0;font-size:14px}
+
+/* Motion: short and calm. Nothing is longer than 300ms. */
+:root {
+  --ease: cubic-bezier(.2, 0, 0, 1);
+  --fast: 140ms; /* small things */
+  --slow: 240ms; /* panels and pages */
+  --forward: 1; /* -1 in right to left */
+}
+html[dir=rtl] {
+  --forward: -1;
+}
+
+/* All keyframes have only "from": they end at the normal style and leave nothing behind. */
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+/* The same as rise-in. A change of the name starts the animation again. */
+@keyframes rise-in-again {
+  from { opacity: 0; transform: translateY(6px); }
+}
+@keyframes step-next {
+  from { opacity: 0; transform: translateX(calc(14px * var(--forward))); }
+}
+@keyframes step-back {
+  from { opacity: 0; transform: translateX(calc(-14px * var(--forward))); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page {
+    animation: rise-in var(--slow) var(--ease);
+  }
+  /* No transform here: it would move the position:fixed bottom sheet of the phone. */
+  .page.page-map {
+    animation-name: fade-in;
+  }
+
+  /* The content of the side panel enters, not the panel: its transform opens the phone sheet. */
+  .map-layout > .panel > :not(.panel-pull) {
+    animation: rise-in var(--slow) var(--ease);
+  }
+  .map-layout > .panel[data-turn="1"] > :not(.panel-pull) {
+    animation-name: rise-in-again;
+  }
+  .map-panel {
+    transition: transform var(--slow) var(--ease);
+  }
+
+  .plot-card {
+    animation: rise-in var(--fast) var(--ease) backwards;
+  }
+  .plot-card:nth-child(2) { animation-delay: 40ms; }
+  .plot-card:nth-child(3) { animation-delay: 80ms; }
+  .plot-card:nth-child(4) { animation-delay: 120ms; }
+  .plot-card:nth-child(n+5) { animation-delay: 160ms; }
+
+  .progress span {
+    transition: width var(--slow) var(--ease);
+  }
+  .step-next {
+    animation: step-next var(--slow) var(--ease);
+  }
+  .step-back {
+    animation: step-back var(--slow) var(--ease);
+  }
+
+  /* Small feedback. Not for the map markers: MapLibre moves them with transform. */
+  :is(.btn, .nav button, .mobile-bottom button, .tabs button, .map-toolbar button, .map-advisor,
+    .choice, .way-card, .way-row, .story-card, .book-part li button) {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: var(--fast);
+    transition-timing-function: var(--ease);
+  }
+  :is(.btn, .nav button, .mobile-bottom button, .tabs button, .map-toolbar button, .map-advisor,
+    .choice, .way-card):active:not(:disabled) {
+    transform: scale(.97);
+  }
+
+  /* Opacity only, for the same reason. */
+  .maplibregl-marker.fresh {
+    animation: fade-in var(--slow) var(--ease);
+  }
+}
+
+/* The older transitions above are switched off too. */
+@media (prefers-reduced-motion: reduce) {
+  .map-panel,
+  .progress span {
+    transition: none;
+  }
+}

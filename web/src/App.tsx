@@ -108,6 +108,8 @@ function Home({ login, me, onLogin, onLogout }: { login: Login; me: NonNullable<
     <main className="main">
       <div className="topbar"><div><div className="eyebrow">{state ? areaName(state.area.label) : '...'}{running && t(' · collecting data ...')}</div><h1>{t(page)}</h1></div><button className="btn" onClick={onLogout}><LogOut size={15} className="mirror" />{t('Switch user')}</button></div>
       {error && <p className="tag warn" style={{ margin: '14px 30px 0' }}>{error}</p>}
+      {/* A new key for each page: the page enters softly. The map only fades, its bottom sheet is position:fixed. */}
+      <div key={page} className={page === 'Map' ? 'page page-map' : 'page'}>
       {page === 'Settings' ? <div className="content" style={{ maxWidth: 650 }}><LanguageChoice onChange={changeLanguage} /><SettingsPanel {...settings} /><button className="btn" style={{ marginTop: 14 }} onClick={() => setWizard(true)}>{t('Start the setup again')}</button></div>
         : page === 'Plots' ? <PlotsPage user={user} finance={finance} values={values} start={chosen} onStartUsed={() => setChosen(null)} onShow={(point, plotId) => { setView({ point, plotId }); setPage('Map'); }} /> : page === 'Companies' ? <CompaniesPage /> : page === 'Notes' ? <NotesPage /> : reads ? !library ? <div className="empty">{t('Loading ...')}</div>
           : page === 'Book' ? <BookPage book={library.book} changedAt={library.changedAt} admin={me.admin} onChanged={() => getBook().then(setLibrary)} open={chapter} onOpen={setChapter} onAsk={text => { setQuestion(text); setPage('Ask AI'); }} />
@@ -116,6 +118,7 @@ function Home({ login, me, onLogin, onLogout }: { login: Login; me: NonNullable<
         : page === 'Sources' ? <SourcesPage state={state} book={library?.book ?? null} />
         : page === 'Admin' && me.admin ? !districts ? <div className="empty">{t('Loading ...')}</div> : <AdminPage login={login} onLogin={onLogin} state={state} districts={districts} values={values} onState={load} />
         : <MapPage state={state} districts={districts} {...settings} view={view} onKeep={keep} onPlot={(point, id) => { setChosen({ point, id }); setPage('Plots'); }} />}
+      </div>
     </main>
     <div className="mobile-bottom">{buttons}</div>
   </div>;

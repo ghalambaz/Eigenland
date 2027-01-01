@@ -77,10 +77,16 @@ export default function MapPage(props: {
   }, [reporting, reported, point]);
   useEffect(() => setFocus(null), [point, panel]);
   const latest = useRef(0);
+  // turn changes when the answer for a new point arrives: the panel content enters again, without a remount.
+  const [turn, setTurn] = useState(0), answered = useRef<[number, number] | null>(null);
   useEffect(() => {
     if (!point) return;
     const mine = ++latest.current; // ignore the answer of an older click
-    getPlace(...point, finance.nearCount).then(p => { if (mine === latest.current) { setPlace(p); setError(''); } })
+    getPlace(...point, finance.nearCount).then(p => {
+      if (mine !== latest.current) return;
+      setPlace(p); setError('');
+      if (answered.current !== point) { answered.current = point; setTurn(n => 1 - n); }
+    })
       .catch(e => { if (mine === latest.current) { setPlace(null); setError((e as Error).message); } });
   }, [point, state.version, finance.nearCount]);
 
@@ -132,7 +138,7 @@ export default function MapPage(props: {
       <Report point={point} saved={finance.reportMinutes} state={state} onSave={reportMinutes => props.onKeep({ reportMinutes })} onShown={setReported}
         onFocus={at => { setFocus(at); if (innerWidth <= 720) setOpen(false); }} onBack={() => setPanel('area')}
         onDirections={(name, p) => { setWay('transit'); openDirections([{ name: '', lng: point[0], lat: point[1] }, { name, lng: p.lng, lat: p.lat }]); }} /></div>}
-    {panel === 'advisor' || directing || reporting ? null : panel === 'settings' ? <SettingsPanel {...props} onClose={() => setPanel('area')} /> : <div className={`panel map-panel ${open ? 'open' : ''}`}>
+    {panel === 'advisor' || directing || reporting ? null : panel === 'settings' ? <SettingsPanel {...props} onClose={() => setPanel('area')} /> : <div className={`panel map-panel ${open ? 'open' : ''}`} data-turn={turn}>
       <div className="panel-head" onClick={() => setOpen(!open)}><div><div className="eyebrow"><bdi>{zone ? zone.municipality && zone.name ? `${zone.municipality} · ${zone.state}` : zone.state : place?.district ? `${place.district.name} · ${place.district.state}` : areaName(state.area.label)}</bdi></div>
         <h2><bdi>{zone ? zone.name ?? zone.municipality ?? t('Selected zone') : place ? t('This place') : t('Click the map')}</bdi></h2></div>
         <button className="btn" onClick={e => { e.stopPropagation(); setPanel('settings'); }}><SlidersHorizontal size={14} />{t('Settings')}</button></div>

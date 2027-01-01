@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check, MapPin, Minus, PenLine, Search, X } from 'lucide-react';
 import { getAdvice, getPlace, type AppState } from '../api/client';
 import { maxValues, nameOf, option, reasons, whyFirst, type Option } from '../lib/advice';
 import { budgetOf, money, type Finance, type Values } from '../lib/calc';
 import { PARTS, scoreText } from '../lib/score';
 import { num, raw, t } from '../lib/i18n';
+import { enterInTurn } from '../lib/motion';
 import { crossesItself, type Point } from '../lib/shape';
 import { Weights } from './AreaScore';
 
@@ -58,6 +59,12 @@ export default function Advisor({ hidden, state, finance, values, testing, line,
   useEffect(() => { onMarkers(JSON.parse(markers)); }, [markers]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (picked) setActive(picked.text); }, [picked]);
   useEffect(() => { if (active && !hidden) list.current?.querySelector(`[data-place="${active}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [active, hidden]);
+
+  // The cards enter one after the other, only for a new search or a new point to compare.
+  const enter = () => enterInTurn(list.current?.querySelectorAll('.advice-card'));
+  useLayoutEffect(enter, [found]); // eslint-disable-line react-hooks/exhaustive-deps
+  const count = useRef(0);
+  useLayoutEffect(() => { if (compared.length > count.current) enter(); count.current = compared.length; }, [compared]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const change = (next: 'find' | 'compare') => { setMode(next); setActive(''); setError(''); onTool(next === 'compare' ? 'points' : inside && line.length < 3 ? 'line' : 'none'); };
   const used = mode === 'find' && found ? found.weights : weights;

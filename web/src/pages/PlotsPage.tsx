@@ -52,7 +52,7 @@ export default function PlotsPage({ user, finance, values, start, onStartUsed, o
       const total = fee === null ? null : p.price * finance.loanFamilies / finance.houses * (1 + fee / 100) + building;
       const score = areaScore(p.score, finance.weights), worst = (['legal', 'planned', 'risk'] as const).find(kind => p.flood.includes(kind));
       const point: [number, number] | null = p.lng !== null && p.lat !== null ? [p.lng, p.lat] : null;
-      return <div className="tile" key={p.id}><h3 dir="auto">{p.address}</h3>
+      return <div className="tile plot-card" key={p.id}><h3 dir="auto">{p.address}</h3>
         {worst && <p className="tag warn" style={{ display: 'block', color: '#b74e45', lineHeight: 1.5 }}>{t(FLOOD[worst])}</p>}
         <div className="stat-grid"><div className="stat"><small>{t('Asking price')}</small><strong>{money(p.price)}</strong></div><div className="stat"><small>{t('Size')}</small><strong>{num(p.size)} m²</strong></div>
           <div className="stat"><small>{t('Price per m²')}</small><strong>{money(perMetre)}</strong></div><div className="stat"><small>{t('Area score')}</small><strong className={score === null ? 'muted' : ''} style={score === null ? undefined : { color: scoreText(score, 20, 80) }}>{score === null ? t('No data') : raw(score)}</strong></div></div>
