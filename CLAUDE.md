@@ -66,6 +66,13 @@ Ask AI (`internal/web/ask.go`): sends the whole English book and the question to
 Never send salary, savings or plots. The key is in `.env`; never read or print it.
 Not tested with the real Claude API yet, only with a test server.
 
+AI (1 Jan 2027): `ai.go` (who may use which AI, web search), `wish.go` (description -> checked filters), `find.go` (search with hard
+limits, no AI), UI in `web/src/components/ai/`. Local = Ollama in Docker (`make ai-local`, qwen3.5:4b). Claude = `internal/agent` and
+`cmd/claude-helper`, a user service on this computer that runs `claude -p` with no tools or only WebSearch (`make ai-claude`, socket in `run/`).
+The login of Claude Code is only for the admin; other users need the admin switch and an API key (rule of Anthropic). The AI never gives
+places or prices: it fills the form, and a value that is not in the text is marked "please check". Web results are shown only if the
+search really returned their address. After a change of `wishRules` test with the real local model, it is easy to confuse.
+
 Tested on this computer: Docker build and start, street map.
 
 Hamburg collector: works with the real service. The list `lgv_brw_zoniert_alle` holds all

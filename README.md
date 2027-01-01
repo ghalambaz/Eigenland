@@ -104,11 +104,27 @@ Delete everything, also the data: `docker compose down -v`.
   Farsi with the German terms, with search, letters and a dictionary. Important words have a line under them: put the
   mouse on a word (or tap it) and you see the translation
 - The book as a zip: every user can download it, an admin can change the texts and upload it
-- Ask AI: answers questions from the book (needs a key, see below)
+- Describe a place in your own words (Map > Advisor > Describe): an AI turns the text into filters, and the app searches
+  its own data with them. With Claude it can also look for building areas on the web
+- Ask AI: answers questions from the book (needs Claude, see below)
 - Sources: every address the app takes data from, in groups with the date of the last check, and pages where towns
   offer building plots (the app does not read these pages)
 
-### Ask AI
+### AI
+
+The app works without any AI. There are two, and you can use both:
+
+| | Local | Claude |
+| --- | --- | --- |
+| Install | `make ai-local` (about 12 GB on the disk, 3 GB memory while it works) | `make ai-claude` (needs Go and a login in Claude Code) |
+| Describe a place | yes, about 20-60 seconds without a graphics card | yes, about 5 seconds |
+| Web search, questions about the book | no | yes |
+| Your text goes to | nobody, it stays on this computer | Anthropic |
+| Who can use it | every user | the admin; other users only with an API key and the switch in Settings |
+
+`make ai-claude` starts a small helper on your computer. It runs Claude Code with your login, without files and commands.
+Anthropic does not allow that your login answers other people, so their questions need an API key, which costs money.
+The AI can be wrong: the app shows what it understood, and marks what you should check. Salary, savings and plots are never sent.
 
 Create a key on https://platform.claude.com and write it into the file `.env` in this folder:
 
@@ -116,7 +132,7 @@ Create a key on https://platform.claude.com and write it into the file `.env` in
 ANTHROPIC_API_KEY=your-key
 ```
 
-Then run `make restart`. Without a key everything else works. Git ignores `.env`. Another
+Then run `make restart`. Git ignores `.env`. Another
 model: `AI_MODEL=claude-opus-5-6` in the same file. Only the questions and the book are sent.
 
 ## How it works
