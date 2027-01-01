@@ -12,6 +12,8 @@ import SettingsPanel from '../components/SettingsPanel';
 import OwnPrice from '../components/OwnPrice';
 import PriceResult from '../components/PriceResult';
 import Term from '../components/Term';
+import Sliding from '../components/Sliding';
+import { usePanelDrag } from '../lib/motion';
 import { AVERAGES, AVERAGES_SOURCE } from '../lib/averages';
 import { getPlace, getPlots, type AppState, type Districts, type Place } from '../api/client';
 import { calculate, money, type Finance, type Values, ownPrice } from '../lib/calc';
@@ -42,6 +44,7 @@ export default function MapPage(props: {
   const [point, setPoint] = useState<[number, number] | null>(props.view.point), [place, setPlace] = useState<Place | null>(null);
   const [panel, setPanel] = useState<'area' | 'settings' | 'advisor' | 'directions' | 'report'>('area'), [open, setOpen] = useState(false), [error, setError] = useState('');
   const [color, setColor] = useState<'price' | 'area'>('price');
+  const drag = usePanelDrag(setOpen);
   const [plots, setPlots] = useState<[number, number][]>([]);
   useEffect(() => { getPlots().then(all => setPlots(all.flatMap(p => p.lng !== null && p.lat !== null ? [[p.lng, p.lat] as [number, number]] : []))).catch(e => setError((e as Error).message)); }, []);
   // The advisor stays in memory while you look at the details of a place.
@@ -107,12 +110,12 @@ export default function MapPage(props: {
     {place && !zone && place.zones.map(z => <p className="note" key={z.id}><bdi>{z.use ?? t(z.kind)}</bdi>: <b>{t('{value}/m²', { value: money(z.value) })}</b></p>)}
   </>;
 
-  return <div className="content full"><div className="map-layout">
+  return <div className="content full"><div className="map-layout" ref={drag}>
     <div className="map-card">
       <MapView state={state} districts={districts} finance={finance} values={values} color={color} plots={plots} point={point} center={props.view.point} selected={zone?.id ?? null} onPick={(lng, lat) => { setKinds(false); if (directing) clickDirections(lng, lat); else if (panel === 'report') { setPoint([lng, lat]); setOpen(true); } else if (tool !== 'points') showPlace(lng, lat); else if (panel === 'advisor' && points.length < 5) setPoints([...points, [lng, lat]]); else if (panel !== 'advisor') showPlace(lng, lat); }}
         tool={panel === 'advisor' ? tool : 'none'} line={line} onLine={setLine} markers={markers} onMarker={text => { setPicked({ text }); setPanel('advisor'); setOpen(true); }} fit={fit} lines={lines} hidden={hidden} route={shownRoute} ends={marks} area={area} focus={area ? focus : null} />
       <div className="map-tools">
-        <div className="map-toolbar">{(['price', 'area'] as const).map(c => <button key={c} className={color === c ? 'active' : ''} aria-pressed={color === c} onClick={() => setColor(c)}>{c === 'price' ? t('Price score') : t('Area score')}</button>)}</div>
+        <Sliding className="map-toolbar">{(['price', 'area'] as const).map(c => <button key={c} className={color === c ? 'active' : ''} aria-pressed={color === c} onClick={() => setColor(c)}>{c === 'price' ? t('Price score') : t('Area score')}</button>)}</Sliding>
         <div className="map-toolbar"><button className={lines ? 'active' : ''} aria-pressed={lines} onClick={toggleLines}>{t('Lines')}</button>
           <button className={kinds ? 'active' : ''} aria-expanded={kinds} onClick={() => setKinds(!kinds)}>{t('Places')}</button></div>
         {kinds && <div className="map-kinds">{KINDS.map(([kind]) => <label key={kind}><input type="checkbox" checked={!hidden.includes(kind)} onChange={() => toggleKind(kind)} /><img src={ICONS[kind].toDataURL()} alt="" />{t(KIND_NAMES[kind])}</label>)}

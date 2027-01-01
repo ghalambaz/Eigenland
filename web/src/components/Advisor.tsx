@@ -5,7 +5,7 @@ import { maxValues, nameOf, option, reasons, whyFirst, type Option } from '../li
 import { budgetOf, money, type Finance, type Values } from '../lib/calc';
 import { PARTS, scoreText } from '../lib/score';
 import { num, raw, t } from '../lib/i18n';
-import { enterInTurn } from '../lib/motion';
+import { enterInTurn, reduced } from '../lib/motion';
 import { crossesItself, type Point } from '../lib/shape';
 import { Weights } from './AreaScore';
 
@@ -58,7 +58,7 @@ export default function Advisor({ hidden, state, finance, values, testing, line,
   const markers = JSON.stringify(shown.map(({ text, plain, option: { lng, lat } }) => ({ text, plain, lng, lat, active: text === active })));
   useEffect(() => { onMarkers(JSON.parse(markers)); }, [markers]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (picked) setActive(picked.text); }, [picked]);
-  useEffect(() => { if (active && !hidden) list.current?.querySelector(`[data-place="${active}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [active, hidden]);
+  useEffect(() => { if (active && !hidden) list.current?.querySelector(`[data-place="${active}"]`)?.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' }); }, [active, hidden]);
 
   // The cards enter one after the other, only for a new search or a new point to compare.
   const enter = () => enterInTurn(list.current?.querySelectorAll('.advice-card'));
@@ -70,8 +70,10 @@ export default function Advisor({ hidden, state, finance, values, testing, line,
   const used = mode === 'find' && found ? found.weights : weights;
   const card = ({ text, plain, option: o }: typeof shown[number]) => {
     const { good, bad } = reasons(o, used, finance, values, mode === 'find' ? found?.median ?? null : null), name = nameOf(o);
-    return <div key={text} data-place={text} className={`advice-card ${text === active ? 'active' : ''}`}>
-      <button className="advice-head" onClick={() => { setActive(text); onFit([[o.lng, o.lat]]); }}><span className={`advice-number ${plain ? 'plain' : ''}`}>{raw(text)}</span><span><b><bdi>{name.title}</bdi></b><small><bdi>{name.near}</bdi></small></span>
+    const choose = () => { setActive(text); onFit([[o.lng, o.lat]]); };
+    // A click anywhere on the card chooses it. The keyboard uses the button at the top.
+    return <div key={text} data-place={text} className={`advice-card ${text === active ? 'active' : ''}`} onClick={e => { if (!(e.target as Element).closest('button')) choose(); }}>
+      <button className="advice-head" onClick={choose}><span className={`advice-number ${plain ? 'plain' : ''}`}>{raw(text)}</span><span><b><bdi>{name.title}</bdi></b><small><bdi>{name.near}</bdi></small></span>
         <strong style={{ color: o.score === null ? undefined : scoreText(o.score, 20, 80) }}>{o.score === null ? '–' : raw(o.score)}</strong></button>
       <ul>{good.map(line => <li key={line}><Check size={14} className="good" aria-label={t('Good:')} /><span>{line}</span></li>)}{bad.map(line => <li key={line}><Minus size={14} className="bad" aria-label={t('Not so good:')} /><span>{line}</span></li>)}</ul>
       <div className="row"><button className="btn" onClick={() => { setActive(text); onDetails([o.lng, o.lat]); }}>{t('All details')}</button>

@@ -3,6 +3,8 @@ import { getCompanies, getDirectory, saveCompany, type Company, type Directory, 
 import Finder from '../components/companies/Finder';
 import OurList from '../components/companies/OurList';
 import WorkGuide from '../components/companies/WorkGuide';
+import Skeleton from '../components/Skeleton';
+import Sliding from '../components/Sliding';
 import { t } from '../lib/i18n';
 
 const TABS = [['find', 'Find companies'], ['diy', 'Do it yourself'], ['list', 'Our list']] as const;
@@ -19,12 +21,12 @@ export default function CompaniesPage() {
   const show = (next: Tab) => { setTab(next); scrollTo(0, 0); };
 
   return <div className="content">
-    <div className="tabs" role="tablist" aria-label={t('Companies')}>{TABS.map(([id, name]) =>
-      <button key={id} id={`tab-${id}`} role="tab" aria-selected={tab === id} aria-controls="companies-panel" onClick={() => setTab(id)}>{t(name)}</button>)}</div>
+    <Sliding className="tabs" role="tablist" aria-label={t('Companies')}>{TABS.map(([id, name]) =>
+      <button key={id} id={`tab-${id}`} role="tab" aria-selected={tab === id} aria-controls="companies-panel" onClick={() => setTab(id)}>{t(name)}</button>)}</Sliding>
     {error && <p className="tag warn" role="alert">{error}</p>}
     <div id="companies-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
       {tab === 'list' ? <OurList all={all} sections={directory?.sections ?? []} run={run} onError={setError} />
-        : !directory ? !error && <div className="empty">{t('Loading ...')}</div>
+        : !directory ? !error && <Skeleton cards={3} lines={6} />
           : tab === 'find' ? <Finder directory={directory} sectionId={section} onSection={setSection} own={all ?? []} onAdd={add} onShowList={() => show('list')}
             onWork={id => { setOpen(list => list.includes(id) ? list : [...list, id]); setJump(id); setTab('diy'); }} />
             : <WorkGuide directory={directory} open={open} onToggle={id => setOpen(list => list.includes(id) ? list.filter(x => x !== id) : [...list, id])}

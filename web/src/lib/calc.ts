@@ -173,6 +173,13 @@ export function calculate(f: Finance, v: Values, landValue: number, state: strin
   };
 }
 
+// A plot that is for sale: its asking price, shared by all houses, plus fees and
+// the building of the houses in your loan. null = the state is not known.
+export function plotTotal(price: number, state: string | null, f: Finance, v: Values): number | null {
+  if (!state || !(state in PURCHASE_TAX)) return null;
+  return price * f.loanFamilies / f.houses * (1 + feePercent(state) / 100) + buildingCost(f, v).sum;
+}
+
 // Change one weight and spread the rest, so the sum stays 100.
 export function changeWeight(weights: number[], index: number, value: number) {
   const rest = weights.reduce((sum, n, i) => (i === index ? sum : sum + n), 0);

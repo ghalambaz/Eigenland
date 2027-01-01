@@ -673,4 +673,23 @@ export const FA: Record<string, string> = {
   'Only to look: the app may not copy these values.': 'فقط برای دیدن: برنامه اجازه کپی این قیمت‌ها را ندارد.',
   'Building plans of Schleswig-Holstein': 'طرح‌های ساخت‌وساز شلسویگ-هولشتاین',
   'Only to look.': 'فقط برای دیدن.',
+
+  // Plots: tabs, status, search list and comparison
+  'Our plots': 'زمین‌های ما', 'Search list': 'فهرست جست‌وجو', 'Compare': 'مقایسه',
+  'Found': 'پیدا شد', 'Called': 'تماس گرفتیم', 'Visited': 'بازدید کردیم', 'Offer made': 'پیشنهاد دادیم', 'Rejected': 'رد شد',
+  'Next step': 'قدم بعدی', 'Date': 'تاریخ', 'Save next step': 'ذخیره قدم بعدی', 'Overdue since {date}': 'از {date} عقب افتاده است',
+  'Show by status': 'نمایش بر اساس وضعیت', 'No plot with this status.': 'هیچ زمینی با این وضعیت نیست.',
+  'unknown status': 'وضعیت ناشناخته', 'this is not a date': 'این تاریخ نیست',
+  'Where to search': 'کجا جست‌وجو کنیم', 'The best areas for your priorities, without official flood areas. These are areas, not plots for sale.': 'بهترین محدوده‌ها برای اولویت‌های شما، بدون محدوده‌های رسمی سیل. این‌ها محدوده هستند، نه زمین‌های فروشی.',
+  'Show on the map': 'نمایش روی نقشه', 'Pages to check': 'صفحه‌هایی که باید دید', 'The app only links to these pages. It never reads them.': 'برنامه فقط به این صفحه‌ها لینک می‌دهد و هرگز آن‌ها را نمی‌خواند.',
+  '{n} of {total} checked this week': '{n} از {total} صفحه این هفته دیده شد', 'Pages checked this week': 'صفحه‌های دیده‌شده در این هفته',
+  'Look again': 'دوباره ببینید', 'Not checked yet': 'هنوز دیده نشده', 'Last look: {date} by {name}': 'آخرین بازدید: {date}، {name}',
+  'New offers: {n}': 'آگهی‌های تازه: {n}', 'New offers': 'آگهی‌های تازه', 'Short note': 'یادداشت کوتاه', 'I looked today': 'امروز دیدم', 'Add a new plot': 'افزودن زمین تازه',
+  'Add your own page': 'صفحه خودتان را اضافه کنید', 'For example the address of a saved search.': 'برای مثال نشانی یک جست‌وجوی ذخیره‌شده.', 'Add page': 'افزودن صفحه',
+  'the page needs a name (up to 100 characters)': 'صفحه نام می‌خواهد (حداکثر ۱۰۰ حرف)', 'this page is already in the list': 'این صفحه از قبل در فهرست است', 'the number of offers must be between 0 and 999': 'تعداد آگهی‌ها باید بین ۰ و ۹۹۹ باشد',
+  'Add at least 2 plots. Then you can compare them here.': 'دست‌کم ۲ زمین اضافه کنید. سپس می‌توانید اینجا آن‌ها را مقایسه کنید.',
+  'Choose 2 to 4 plots': '۲ تا ۴ زمین انتخاب کنید', 'Choose one more plot to see the table.': 'برای دیدن جدول یک زمین دیگر انتخاب کنید.',
+  'Asking price compared with land value': 'قیمت درخواستی نسبت به ارزش زمین', 'Your total': 'هزینه کل شما', 'best': 'بهترین', 'Votes': 'رأی‌ها', 'No votes yet': 'هنوز رأیی نیست',
+  'Official flood area': 'محدوده رسمی سیل', 'Planned flood area': 'محدوده سیلِ در برنامه', 'Flood risk area': 'محدوده در خطر سیل', 'No flood shape here': 'اینجا محدوده سیل ثبت نشده',
+  'Flood data is not a promise: ask the city before you buy.': 'داده‌های سیل تضمین نیست: پیش از خرید از شهرداری بپرسید.',
 };

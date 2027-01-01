@@ -134,6 +134,11 @@ Sources page (31 Dec 2026): `SourcesPage.tsx` takes the collectors (`Source.Link
 31 Dec 2026) and Baupilot's terms forbid robots, so do not read it. Only Hamburg, Niedersachsen and
 Schleswig-Holstein touch Hamburg; all six districts at the border are collected.
 
+Plots page (1 Jan 2027): tabs in `web/src/components/plots/` (our plots, search list, compare). Status and next step: `stepPlot`
+in `plots.go`. Search list: table `search_page`, `searches.go`; a row with an empty name is a page of `LAND` in `sources.ts`.
+Motion: last part of `styles.css`, `lib/motion.ts` (`useMoveList`, `usePanelDrag`), `Sliding.tsx`. No transform on a parent of
+`.map-panel` (fixed on phones) and none on map markers; never count numbers up; reduced motion switches all of it off.
+
 Private branch (31 Dec 2026): `private` is only for this computer and is never pushed. The hook
 `.git/hooks/pre-push` (not in the repository, make it again on a new computer) blocks every push that contains its
 first commit "PRIVATE: never push". Put private changes only there; bring changes of `main` in with `git merge main`,

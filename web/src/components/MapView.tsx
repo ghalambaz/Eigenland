@@ -152,7 +152,8 @@ export default function MapView({ state, districts, finance, values, color, plot
     if (!map || !fit?.length) return;
     // On a phone, the open panel covers the lower part of the map.
     const covered = innerWidth <= 720 ? map.getContainer().clientHeight * .6 : 0;
-    if (fit.length === 1) map.easeTo({ center: fit[0], zoom: Math.max(map.getZoom(), 13), offset: [0, -covered / 2] });
+    // One place: fly there. MapLibre jumps when the user wants no motion.
+    if (fit.length === 1) map.flyTo({ center: fit[0], zoom: Math.max(map.getZoom(), 13), offset: [0, -covered / 2], duration: 1100 });
     else map.fitBounds(fit.reduce((b, p) => b.extend(p), new maplibregl.LngLatBounds()), { padding: { top: 70, left: 45, right: 60, bottom: covered || 70 }, maxZoom: 14 }); // b = bounds
   }, [map, fit]);
   useEffect(() => { if (map) filterPlaces(map, hidden); }, [map, hidden]);

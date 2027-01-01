@@ -90,6 +90,8 @@ Delete everything, also the data: `docker compose down -v`.
   pros and cons, each with its source and date. "Do it yourself" shows which work you can do, what it saves and how.
   "Our list" is your own list with the status of each company
 - Plots for sale with votes, price check, flood warning and own total cost
+- Each plot has a status (found, called, visited, offer made, rejected) and a next step with a date. 2 to 4 plots can be compared
+- Search list: the best areas for you, and pages with land offers to look at every week (the app does not read these pages)
 - Companies (builders and banks) and notes, shared by all users
 - Users: everybody can add a name and a password (4 to 6 characters) on the first page. The
   first user is the admin. Forgotten? `make reset-password NAME=Mohammad`

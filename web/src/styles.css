@@ -168,11 +168,12 @@ html[lang=fa] :is(.diy,.work-body) ol,.book article[lang=fa] .story-text ol{list
 .own-label{border:2px solid #fff;border-radius:8px;padding:3px 7px;font:700 12px/1.4 'DM Sans',sans-serif;color:#111a15;box-shadow:0 2px 8px #24302c66;white-space:nowrap}.own-label:focus-visible{outline:3px solid #24302c;outline-offset:2px}
 .sources{max-width:860px;display:grid;gap:12px}.sources summary{cursor:pointer}.sources ul{list-style:none;margin:8px 0 0;padding:0}.sources li{padding:9px 0;border-top:1px solid #edf0ed;font-size:14px;overflow-wrap:anywhere}.sources a{color:#27745b;font-weight:600;text-decoration:underline}.sources h4{margin:16px 0 0;font-size:14px}
 
-/* Motion: short and calm. Nothing is longer than 300ms. */
+/* Motion: calm, but you can see it. Nothing on the screen is longer than 350ms; only the map flies longer. */
 :root {
   --ease: cubic-bezier(.2, 0, 0, 1);
   --fast: 140ms; /* small things */
-  --slow: 240ms; /* panels and pages */
+  --slow: 300ms; /* panels and pages */
+  --big: 340ms; /* things that move far */
   --forward: 1; /* -1 in right to left */
 }
 html[dir=rtl] {
@@ -184,17 +185,17 @@ html[dir=rtl] {
   from { opacity: 0; }
 }
 @keyframes rise-in {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(14px); }
 }
 /* The same as rise-in. A change of the name starts the animation again. */
 @keyframes rise-in-again {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(14px); }
 }
 @keyframes step-next {
-  from { opacity: 0; transform: translateX(calc(14px * var(--forward))); }
+  from { opacity: 0; transform: translateX(calc(32px * var(--forward))); }
 }
 @keyframes step-back {
-  from { opacity: 0; transform: translateX(calc(-14px * var(--forward))); }
+  from { opacity: 0; transform: translateX(calc(-32px * var(--forward))); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -214,16 +215,8 @@ html[dir=rtl] {
     animation-name: rise-in-again;
   }
   .map-panel {
-    transition: transform var(--slow) var(--ease);
+    transition: transform var(--big) var(--ease);
   }
-
-  .plot-card {
-    animation: rise-in var(--fast) var(--ease) backwards;
-  }
-  .plot-card:nth-child(2) { animation-delay: 40ms; }
-  .plot-card:nth-child(3) { animation-delay: 80ms; }
-  .plot-card:nth-child(4) { animation-delay: 120ms; }
-  .plot-card:nth-child(n+5) { animation-delay: 160ms; }
 
   .progress span {
     transition: width var(--slow) var(--ease);
@@ -258,5 +251,122 @@ html[dir=rtl] {
   .map-panel,
   .progress span {
     transition: none;
+  }
+}
+
+
+/* The chosen button of a group (Sliding.tsx). left and top are physical on purpose:
+   the numbers come from offsetLeft and offsetTop. */
+:where(.sliding){position:relative}.sliding>button{position:relative;z-index:1}
+.sliding[data-slid]::before{content:'';position:absolute;left:0;top:0;width:var(--w);height:var(--h);transform:translate(var(--x),var(--y));background:#e8f1eb;border-radius:10px;pointer-events:none}
+.nav[data-slid]>button.active,.nav[data-slid]>button.active:hover{background:transparent}.nav[data-slid]>button:not(.active):hover{background:#f3f7f4}
+.map-toolbar[data-slid]::before{border-radius:8px}.map-toolbar[data-slid]>button.active{background:transparent}
+.tabs[data-slid]::before{top:calc(var(--h) - 3px);height:3px;background:#27745b;border-radius:3px;z-index:2}.tabs[data-slid]>button[aria-selected=true]{border-bottom-color:transparent}
+/* Phone bar: room around icon and word for the shape. */
+@media(max-width:720px){.mobile-bottom>button{padding:6px 3px;border-radius:10px}}
+
+/* Plots: status, search list and comparison. */
+.move-list{position:relative}.move-list>*{min-width:0;overflow-wrap:anywhere}
+.filter{gap:6px;margin-bottom:14px}.filter span{opacity:.65}
+.plot-card.rejected{background:#f1f2f1}.plot-card.rejected>:is(h3,p,.stat-grid){opacity:.7;filter:grayscale(1)}
+.plot-step{border-block:1px solid #edf0ed;padding:12px 0;margin:12px 0}
+.steps{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.steps button{position:relative;z-index:1;display:grid;justify-items:center;align-content:start;gap:5px;border:0;background:none;padding:2px 1px;font-size:11.5px;line-height:1.35;color:#718078;border-radius:8px}
+.steps button i{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #d5ddd7}.steps button.done i{background:#27745b;border-color:#27745b}.steps button.done{color:#24302c}.steps button[aria-pressed=true]{font-weight:700;color:#27745b}.steps button[aria-pressed=true] i{box-shadow:0 0 0 4px #27745b33}.steps button:disabled{cursor:progress;opacity:1}
+.steps-line{position:absolute;inset-inline:12.5%;top:8px;height:4px;border-radius:4px;background:#e4e9e4}.steps-line>span{display:block;height:100%;border-radius:4px;background:#27745b}
+.steps button:focus-visible{outline:3px solid #9bc9ad}
+.reject{margin-top:10px}.reject[aria-pressed=true]{background:#fff0eb;border-color:#b74e45;color:#b74e45}.plot-step>.tag{display:flex;width:max-content;max-width:100%;margin:10px 0 0}
+.next-step,.look-form{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:10px}
+.next-step label,.look-form label{display:grid;gap:4px;font-size:12px;font-weight:700;color:#59665f;min-width:0}.next-step .grow,.look-form .grow{flex:1 1 150px}
+.next-step input,.look-form input{width:100%;min-width:0;border:1px solid #dfe5df;border-radius:8px;padding:7px 9px;background:#fff;color:#24302c;font-weight:400}.look-form input[type=number]{width:110px}
+.plot-step.overdue input[type=date]{border-color:#b74e45;background:#fff0eb}.look-form .tag{flex-basis:100%}
+.search-part{margin-bottom:30px}
+.area-card ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px;font-size:13px;line-height:1.45}.area-card li{display:flex;gap:7px}.area-card li svg{flex:none;margin-top:2px}
+.area-head{display:flex;gap:10px;align-items:center}.area-head>span:last-child{display:grid;min-width:0;overflow-wrap:anywhere}.area-head small{color:#718078;font-size:12px}
+.week{max-width:420px;font-size:13px}.week .progress{height:9px;margin:8px 0 14px}
+.search-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px}
+.search-row{padding:14px 16px;align-self:stretch}.search-row.due{border-inline-start:4px solid #d9963f}.search-head{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}.search-head a{color:#27745b;font-weight:700;text-decoration:underline;min-width:0}.search-head .tag{flex:none}.search-row>p{margin:6px 0 10px}
+.own-page{margin-top:16px}
+.pick{min-width:0;margin:0 0 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:0 16px}.pick legend{font-weight:700;font-size:13px;padding:0 6px}.pick .check{min-width:0;overflow-wrap:anywhere}.pick input{flex:none}
+.compare-wrap{overflow-x:auto;padding:0}.compare{width:100%;border-collapse:collapse;font-size:13px}.compare :is(th,td){text-align:start;vertical-align:top;padding:10px 12px;border-bottom:1px solid #edf0ed;min-width:140px;overflow-wrap:anywhere}
+.compare thead th{font-size:14px}.compare tr>:first-child{position:sticky;inset-inline-start:0;background:#fff;min-width:105px;max-width:180px;color:#66736b;font-weight:600;z-index:1}
+.compare td.best{background:#edf6ef;font-weight:700;color:#1d5c46}.compare td small{display:block;font-size:10.5px;text-transform:uppercase;color:#27745b}
+
+/* Loading shapes. */
+.skeleton i{display:block;height:13px;margin:11px 0;border-radius:7px;background:#e4e9e5}.skeleton i:first-child{width:55%;height:18px}.skeleton i:nth-child(3n){width:80%}.skeleton .page-grid>.tile{margin:0}
+
+/* The number of the chosen place sends a ring. The ring is a child: MapLibre moves the marker itself. */
+.map-number.active::after{content:'';position:absolute;inset:-8px;border-radius:50%;border:3px solid #27745b;opacity:0;pointer-events:none}
+.advice-card{cursor:pointer}
+
+/* Phone: the finger drags the panel by its handle and head. */
+@media(max-width:720px){.map-panel :is(.panel-pull,.panel-head){touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}}
+
+@keyframes ring {
+  from { opacity: .9; transform: scale(.6); }
+  to { opacity: 0; transform: scale(1.7); }
+}
+@keyframes pulse {
+  50% { opacity: .45; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sliding[data-slid]::before {
+    transition: transform var(--big) var(--ease), width var(--big) var(--ease), height var(--big) var(--ease);
+  }
+  .tab-panel, .enter-list > * {
+    animation: rise-in var(--slow) var(--ease) backwards;
+  }
+  .enter-list > :nth-child(2) { animation-delay: 50ms; }
+  .enter-list > :nth-child(3) { animation-delay: 100ms; }
+  .enter-list > :nth-child(4) { animation-delay: 150ms; }
+  .enter-list > :nth-child(n+5) { animation-delay: 200ms; }
+  .steps-line > span {
+    transition: width var(--big) var(--ease);
+  }
+  .steps button i {
+    transition: background-color var(--big) var(--ease), border-color var(--big) var(--ease), box-shadow var(--big) var(--ease);
+  }
+  .plot-card.rejected > :is(h3, p, .stat-grid) {
+    transition: opacity var(--slow) var(--ease), filter var(--slow) var(--ease);
+  }
+  .skeleton i {
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  .map-number.active::after {
+    animation: ring 1s var(--ease) 2;
+  }
+}
+
+/* Cards lift a little under the mouse. "translate" does not disturb the moving lists (transform). */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.plot-card, .dir-card, .search-row, .area-card, .advice-card, .book-part li button, .way-card) {
+    transition: translate var(--fast) var(--ease), box-shadow var(--fast) var(--ease), border-color var(--fast) var(--ease), background-color var(--fast) var(--ease), transform var(--fast) var(--ease);
+  }
+  :is(.plot-card, .dir-card, .search-row, .area-card, .advice-card, .book-part li button, .way-card):hover {
+    translate: 0 -3px;
+    box-shadow: 0 10px 24px #24302c1c;
+  }
+  :is(.advice-card, .way-card).active:hover {
+    box-shadow: 0 0 0 1px #27745b, 0 10px 24px #24302c1c;
+  }
+}
+
+/* <details> opens softly, where the browser knows how. */
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: block-size var(--slow) var(--ease), opacity var(--slow) var(--ease), content-visibility var(--slow) allow-discrete, overflow 0s allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+    overflow: visible; /* small cards with explanations may be larger than the group */
+    opacity: 1;
+    transition: block-size var(--slow) var(--ease), opacity var(--slow) var(--ease), content-visibility var(--slow) allow-discrete, overflow 0s var(--slow) allow-discrete;
   }
 }
