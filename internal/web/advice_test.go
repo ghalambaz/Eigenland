@@ -8,7 +8,7 @@ import (
 )
 
 func TestSpread(t *testing.T) {
-	spots := []spot{{10, 53.5, 90}, {10.001, 53.5, 89}, {10.05, 53.5, 80}, {10.1, 53.5, 70}} // 66 m, then about 3 km steps
+	spots := []spot{{10, 53.5, 90, 0}, {10.001, 53.5, 89, 0}, {10.05, 53.5, 80, 0}, {10.1, 53.5, 70, 0}} // 66 m, then about 3 km steps
 	got := spread(spots, 500, 2)
 	if len(got) != 2 || got[0].score != 90 || got[1].score != 80 {
 		t.Fatal(got)
@@ -50,7 +50,7 @@ func testAdvice(t *testing.T, conn *sql.DB) {
 	s := &Server{db: conn, collector: collect.New(conn, []collect.Source{{Key: "hamburg", Kind: "land", State: "Hamburg"}})} // s = server
 	ask := func(in adviceInput, line any) (names []string, noPrice int) {
 		t.Helper()
-		out, err := s.advise(t.Context(), in, line)
+		out, err := s.advise(t.Context(), in, line, nil)
 		if err != nil {
 			t.Fatal(err)
 		}

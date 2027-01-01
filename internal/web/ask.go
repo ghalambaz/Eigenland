@@ -13,11 +13,12 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"eigenland/internal/agent"
 	"eigenland/internal/book"
 )
 
-// Assistant is the connection to the Claude API. Without a key the app works,
-// only "Ask AI" is off.
+// Assistant is the connection to the Claude API. Without a key only the admin can
+// ask, with Claude Code on this computer (see ai.go).
 type Assistant struct {
 	URL   string
 	Key   string
@@ -45,9 +46,9 @@ type message struct {
 
 // ask sends the question and the last messages of this talk to the AI. Name,
 // salary, savings and plots of the user are not sent.
-func (s *Server) ask(w http.ResponseWriter, r *http.Request, _ *user) {
-	if s.assistant.Key == "" {
-		fail(w, http.StatusServiceUnavailable, "no AI key is set", nil)
+func (s *Server) ask(w http.ResponseWriter, r *http.Request, u *user) {
+	if !s.canAsk(r.Context(), u) {
+		fail(w, http.StatusServiceUnavailable, "no AI is connected", nil)
 		return
 	}
 	var in struct {
@@ -61,12 +62,43 @@ func (s *Server) ask(w http.ResponseWriter, r *http.Request, _ *user) {
 		fail(w, http.StatusBadRequest, err.Error(), nil)
 		return
 	}
+	// The admin asks with the login on this computer if the helper runs, everybody else with the key.
+	if u.Admin && s.helper.Ready(r.Context()) {
+		free, err := wait(r.Context(), s.claudeSlots)
+		if err == nil {
+			defer free()
+			var got agent.Answer
+			if got, err = s.helper.Ask(r.Context(), agent.Request{System: s.library.ask(), Prompt: talk(in.Messages), Model: "sonnet"}); err == nil {
+				send(w, http.StatusOK, map[string]string{"answer": got.Text})
+				return
+			}
+		}
+		aiFail(w, r, err)
+		return
+	}
 	answer, err := s.assistant.answer(r.Context(), s.library.ask(), in.Messages)
 	if err != nil {
 		fail(w, http.StatusBadGateway, err.Error(), nil)
 		return
 	}
 	send(w, http.StatusOK, map[string]string{"answer": answer})
+}
+
+// talk writes the messages as one text, because Claude Code takes one question.
+func talk(messages []message) string {
+	if len(messages) == 1 {
+		return messages[0].Content
+	}
+	var b strings.Builder // b = builder
+	b.WriteString("This is our talk so far. Answer only the last question.\n")
+	for _, m := range messages { // m = message
+		name := "Question"
+		if m.Role == "assistant" {
+			name = "Your answer"
+		}
+		fmt.Fprintf(&b, "\n%s:\n%s\n", name, m.Content)
+	}
+	return b.String()
 }
 
 func checkMessages(messages []message) error {

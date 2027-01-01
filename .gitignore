@@ -4,3 +4,4 @@ dist/
 /eigenland
 .env
 backups/
+run/

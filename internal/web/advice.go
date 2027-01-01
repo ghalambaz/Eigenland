@@ -42,6 +42,7 @@ func (in adviceInput) problem() string {
 type spot struct {
 	lng, lat float64
 	score    float64
+	minutes  int // travel time, only for a wish with a destination
 }
 
 // metres between two spots. Good enough for some kilometres.
@@ -73,6 +74,8 @@ type advicePlace struct {
 	Lat   float64         `json:"lat"`
 	Score int             `json:"score"`
 	Place json.RawMessage `json:"place"` // the same as /api/at
+	// Minutes is the travel time by public transport, only for a wish with a destination.
+	Minutes int `json:"minutes,omitempty"`
 }
 
 // searchArea is the drawn line inside the collection area, or all of it.
@@ -99,7 +102,7 @@ func (s *Server) advice(w http.ResponseWriter, r *http.Request, _ *user) {
 		}
 		line = string(text)
 	}
-	out, err := s.advise(r.Context(), in, line)
+	out, err := s.advise(r.Context(), in, line, nil)
 	if err != nil {
 		if r.Context().Err() == nil {
 			fail(w, http.StatusInternalServerError, "database error", err)
@@ -109,7 +112,8 @@ func (s *Server) advice(w http.ResponseWriter, r *http.Request, _ *user) {
 	send(w, http.StatusOK, out)
 }
 
-func (s *Server) advise(ctx context.Context, in adviceInput, line any) (map[string]any, error) {
+// advise ranks the places. f = the hard limits of a wish (find.go), nil = none.
+func (s *Server) advise(ctx context.Context, in adviceInput, line any, f *filter) (map[string]any, error) {
 	// A small area needs answers that are closer together: 150 m to 1.5 km.
 	var gap float64
 	err := s.db.QueryRowContext(ctx, `WITH `+searchArea+`
@@ -117,6 +121,7 @@ func (s *Server) advise(ctx context.Context, in adviceInput, line any) (map[stri
 	if err != nil {
 		return nil, err
 	}
+	gap = f.gap(gap)
 	var median sql.NullFloat64
 	var checked int
 	err = s.db.QueryRowContext(ctx, `WITH `+searchArea+`
@@ -138,6 +143,7 @@ func (s *Server) advise(ctx context.Context, in adviceInput, line any) (map[stri
 	// data is left out. We keep the best 10 of each small square, so good places
 	// from the whole area stay in the list. Where zones overlap, only the zone
 	// that a click on the map shows can win (the smallest one, see placeSQL).
+	limit, args := f.conditions("ST_PointOnSurface(z.geom)", true, []any{line, gap, w[0], w[1], w[2], w[3], limits, in.AvoidFlood, w[4]})
 	spots, err := s.spots(ctx, `WITH `+searchArea+`,
 		scored AS (
 			SELECT ST_PointOnSurface(z.geom) AS pt, z.value, z.ext_id, ST_Area(z.geom) AS size,
@@ -146,7 +152,7 @@ func (s *Server) advise(ctx context.Context, in adviceInput, line any) (map[stri
 			              + CASE WHEN s_shops IS NULL THEN 0 ELSE $5 END + CASE WHEN s_culture IS NULL THEN 0 ELSE $6 END + CASE WHEN s_noise IS NULL THEN 0 ELSE $9 END, 0) AS score
 			FROM zone z, area
 			WHERE z.kind = 'house' AND ST_Intersects(area.g, ST_PointOnSurface(z.geom))
-			  AND ($7::jsonb IS NULL OR z.value <= ($7::jsonb ->> z.state)::float8)),
+			  AND ($7::jsonb IS NULL OR z.value <= ($7::jsonb ->> z.state)::float8)`+limit+`),
 		best AS (
 			SELECT *, row_number() OVER (PARTITION BY ST_SnapToGrid(pt, $2::float8 / 66000, $2::float8 / 111000) ORDER BY score DESC, value) AS place
 			FROM scored WHERE score IS NOT NULL)
@@ -154,11 +160,15 @@ func (s *Server) advise(ctx context.Context, in adviceInput, line any) (map[stri
 		WHERE place <= 10 AND NOT EXISTS (SELECT 1 FROM zone o WHERE o.kind = 'house' AND ST_Intersects(o.geom, pt)
 		                                  AND (ST_Area(o.geom), o.ext_id) < (size, best.ext_id))
 		  AND NOT ($8 AND EXISTS (SELECT 1 FROM flood f WHERE ST_Intersects(f.geom, pt)))
-		ORDER BY score DESC, value LIMIT 2000`, line, gap, w[0], w[1], w[2], w[3], limits, in.AvoidFlood, w[4])
+		ORDER BY score DESC, value LIMIT 2000`, args...)
 	if err != nil {
 		return nil, err
 	}
-	places, err := s.describe(ctx, spread(spots, gap, bestPlaces))
+	best, err := s.choose(ctx, f, spots, gap, bestPlaces)
+	if err != nil {
+		return nil, err
+	}
+	places, err := s.describe(ctx, best)
 	if err != nil {
 		return nil, err
 	}
@@ -178,12 +188,13 @@ func (s *Server) advise(ctx context.Context, in adviceInput, line any) (map[stri
 	}
 	noPrice := []advicePlace{}
 	if w[1]+w[2]+w[3]+w[4] > 0 {
+		limit, args := f.conditions("p.geom", false, []any{line, string(states), w[1], w[2], w[3], in.AvoidFlood, w[4]})
 		spots, err = s.spots(ctx, `WITH `+searchArea+`,
 			points AS (
 				SELECT DISTINCT ON (ST_SnapToGrid(p.geom, 0.003, 0.0018)) p.geom AS pt FROM place p, area
 				WHERE p.kind IN ('bus', 'kindergarten') AND ST_Intersects(area.g, p.geom)
 				  AND EXISTS (SELECT 1 FROM district d WHERE ST_Intersects(d.geom, p.geom) AND NOT $2::jsonb ? d.state)
-				  AND NOT EXISTS (SELECT 1 FROM zone z WHERE z.kind = 'house' AND ST_Intersects(z.geom, p.geom))
+				  AND NOT EXISTS (SELECT 1 FROM zone z WHERE z.kind = 'house' AND ST_Intersects(z.geom, p.geom))`+limit+`
 				ORDER BY ST_SnapToGrid(p.geom, 0.003, 0.0018), p.ext_id LIMIT 3000)
 			SELECT ST_X(pt), ST_Y(pt), score FROM (
 				SELECT pt, (coalesce(s.transport * $3::float8, 0) + coalesce(s.shops * $4::float8, 0) + coalesce(s.culture * $5::float8, 0) + coalesce(s.noise * $7::float8, 0))
@@ -191,11 +202,15 @@ func (s *Server) advise(ctx context.Context, in adviceInput, line any) (map[stri
 				              + CASE WHEN s.culture IS NULL THEN 0 ELSE $5 END + CASE WHEN s.noise IS NULL THEN 0 ELSE $7 END, 0) AS score
 				FROM points, area_score(pt) s) x
 			WHERE score IS NOT NULL AND NOT ($6 AND EXISTS (SELECT 1 FROM flood f WHERE ST_Intersects(f.geom, pt)))
-			ORDER BY score DESC, pt`, line, string(states), w[1], w[2], w[3], in.AvoidFlood, w[4])
+			ORDER BY score DESC, pt`, args...)
 		if err != nil {
 			return nil, err
 		}
-		if noPrice, err = s.describe(ctx, spread(spots, gap, noPricePlace)); err != nil {
+		best, err := s.choose(ctx, f, spots, gap, noPricePlace)
+		if err != nil {
+			return nil, err
+		}
+		if noPrice, err = s.describe(ctx, best); err != nil {
 			return nil, err
 		}
 	}
@@ -226,7 +241,7 @@ func (s *Server) spots(ctx context.Context, query string, args ...any) ([]spot, 
 func (s *Server) describe(ctx context.Context, spots []spot) ([]advicePlace, error) {
 	places := []advicePlace{}
 	for _, one := range spots {
-		place := advicePlace{Lng: one.lng, Lat: one.lat, Score: int(math.Round(one.score))}
+		place := advicePlace{Lng: one.lng, Lat: one.lat, Score: int(math.Round(one.score)), Minutes: one.minutes}
 		if err := s.db.QueryRowContext(ctx, placeSQL, one.lng, one.lat, defaultNear).Scan(&place.Place); err != nil {
 			return nil, err
 		}

@@ -15,6 +15,7 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"eigenland/internal/agent"
 	"eigenland/internal/book"
 	"eigenland/internal/collect"
 	"eigenland/internal/db"
@@ -56,7 +57,8 @@ func TestAPI(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	handler := New(t.Context(), conn, collector, fstest.MapFS{"index.html": {Data: []byte("ui")}}, text, companies, Assistant{})
+	ollama, socket := newOllama(t), t.TempDir()+"/none"
+	handler := New(t.Context(), conn, collector, fstest.MapFS{"index.html": {Data: []byte("ui")}}, text, companies, Assistant{}, LocalModel{URL: ollama.URL, Model: "small"}, agent.NewClient(socket))
 
 	var cookie *http.Cookie
 	call := func(method, path, body string, wantCode int) map[string]any {
@@ -168,6 +170,7 @@ func TestAPI(t *testing.T) {
 	testShared(t, conn, call, &cookie)
 	cookie = admin
 	testPlots(t, conn, handler, call, admin)
+	testAI(t, conn, call, ollama)
 	cookie = admin
 
 	testTravel(t, conn, call)
@@ -293,6 +296,13 @@ func testShared(t *testing.T, conn *sql.DB, call func(method, path, body string,
 	call("DELETE", "/api/companies/"+companyID, "", 404)
 	call("PUT", "/api/notes/"+noteID, `{"title":"hacked","body":"","published":true}`, 404)
 	call("PUT", "/api/admin/users", `{"name":"Third","admin":true}`, 403)
+	// The switch is on, but without an API key the login of the admin stays closed for others.
+	call("PUT", "/api/admin/ai", `{"friends":true}`, 403)
+	call("POST", "/api/ai/wish", `{"text":"x","ai":"claude"}`, 403)
+	call("POST", "/api/ai/web", `{"places":["Winsen"],"language":"en"}`, 403)
+	if state := call("GET", "/api/ai", "", 200); state["local"] != true || state["claude"] != false || state["key"] != nil {
+		t.Fatal(state)
+	}
 
 	*cookie = admin
 	call("PUT", "/api/companies/"+companyID, strings.Replace(good, "Contacted", "Chosen", 1), 204) // the admin may

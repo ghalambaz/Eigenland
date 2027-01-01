@@ -78,9 +78,9 @@ func (s *Server) loadBook(ctx context.Context) {
 	s.library.set(b, saved)
 }
 
-func (s *Server) readBook(w http.ResponseWriter, r *http.Request, _ *user) {
+func (s *Server) readBook(w http.ResponseWriter, r *http.Request, u *user) {
 	b, changed := s.library.get()
-	send(w, http.StatusOK, map[string]any{"book": b, "ai": s.assistant.Key != "", "changedAt": changed})
+	send(w, http.StatusOK, map[string]any{"book": b, "ai": s.canAsk(r.Context(), u), "changedAt": changed})
 }
 
 // bookZip sends the text files of the current book.

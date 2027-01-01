@@ -11,6 +11,7 @@ import (
 	"syscall"
 	"time"
 
+	"eigenland/internal/agent"
 	"eigenland/internal/book"
 	"eigenland/internal/collect"
 	"eigenland/internal/db"
@@ -65,6 +66,9 @@ func run() error {
 		URL: "https://api.anthropic.com", Key: os.Getenv("ANTHROPIC_API_KEY"), Model: env("AI_MODEL", "claude-sonnet-5-6"),
 	}
 
+	local := web.LocalModel{URL: os.Getenv("OLLAMA_URL"), Model: env("LOCAL_MODEL", "qwen3.5:4b")}
+	helper := agent.NewClient(env("CLAUDE_SOCKET", "run/claude.sock"))
+
 	collector := collect.New(conn, collect.Sources)
 	go func() {
 		// A new computer starts with the map data from the folder "data". The collectors wait for it.
@@ -79,7 +83,7 @@ func run() error {
 
 	server := &http.Server{
 		Addr:              env("LISTEN", "127.0.0.1:9090"),
-		Handler:           web.New(ctx, conn, collector, os.DirFS(env("UI_DIR", "web/dist")), text, companies, ai),
+		Handler:           web.New(ctx, conn, collector, os.DirFS(env("UI_DIR", "web/dist")), text, companies, ai, local, helper),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 	go func() {

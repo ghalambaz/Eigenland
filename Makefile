@@ -4,12 +4,16 @@ export PORT
 URL := http://localhost:$(PORT)
 
 .DEFAULT_GOAL := help
-.PHONY: help start build restart wait collect status logs stop backup restore save-map push reset-password
+.PHONY: help start build restart wait collect status logs stop backup restore save-map push ai-local ai-claude folders reset-password
 
 help: ## Show this list
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  make %-15s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-start: ## Build and start the app (also after a code change)
+# Docker would make this folder as root, and then the Claude helper cannot write into it.
+folders:
+	@mkdir -p -m 700 run
+
+start: folders ## Build and start the app (also after a code change)
 	docker compose up --build -d
 	@$(MAKE) --no-print-directory wait
 
@@ -17,7 +21,7 @@ build: ## Only build the new version, the app keeps running
 	docker compose build app
 	@echo "Built. Use it with: make restart"
 
-restart: ## Restart the app without a build (after make build or a change in .env)
+restart: folders ## Restart the app without a build (after make build or a change in .env)
 	docker compose up -d --no-build --force-recreate app
 	@$(MAKE) --no-print-directory wait
 
@@ -29,6 +33,27 @@ wait:
 	@if docker compose port app 9090 | grep -q '^0\.0\.0\.0'; then \
 		ip=$$(ip route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p'); \
 		if [ -n "$$ip" ]; then echo "On another device in your home network: http://$$ip:$(PORT)"; fi; fi
+
+LOCAL_MODEL ?= qwen3.5:4b
+ai-local: ## Install the free AI on this computer (3.3 GB, and 8.5 GB for the program)
+	@touch .env; grep -q '^COMPOSE_PROFILES=' .env || echo 'COMPOSE_PROFILES=local-ai' >> .env
+	docker compose --profile local-ai up -d ollama
+	@docker compose exec -T ollama sh -c 'until ollama list >/dev/null 2>&1; do sleep 1; done'
+	docker compose exec -T ollama ollama pull $(LOCAL_MODEL)
+
+# The helper is a service of your user. It starts Claude Code with your login, without files and commands.
+ai-claude: folders ## Connect Claude Code on this computer (needs Go and a login in Claude Code)
+	@command -v go >/dev/null || { echo "Please install Go first."; exit 1; }
+	@claude=$$(command -v claude) || { echo "Please install Claude Code first and log in."; exit 1; }; \
+	mkdir -p "$$HOME/.local/bin" "$$HOME/.config/systemd/user" && \
+	go build -o "$$HOME/.local/bin/eigenland-claude-helper" ./cmd/claude-helper && \
+	printf '%s\n' '[Unit]' 'Description=Eigenland: lets the app ask Claude Code' '[Service]' \
+		"ExecStart=\"$$HOME/.local/bin/eigenland-claude-helper\" \"$(CURDIR)/run/claude.sock\" \"$$claude\"" \
+		'Restart=on-failure' 'NoNewPrivileges=yes' '[Install]' 'WantedBy=default.target' \
+		> "$$HOME/.config/systemd/user/eigenland-claude.service" && \
+	systemctl --user daemon-reload && systemctl --user enable eigenland-claude.service && systemctl --user restart eigenland-claude.service
+	@sleep 1; systemctl --user is-active eigenland-claude.service
+	@echo "Ready. Turn it off: systemctl --user disable --now eigenland-claude.service"
 
 collect: ## Collect the land values of Hamburg now
 	@curl -fsS -X POST $(URL)/api/admin/collect/hamburg

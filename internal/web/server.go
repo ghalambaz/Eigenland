@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"eigenland/internal/agent"
 	"eigenland/internal/book"
 	"eigenland/internal/collect"
 	"eigenland/internal/directory"
@@ -30,10 +31,15 @@ type Server struct {
 	library   library
 	directory *directory.Directory
 	assistant Assistant
+	local     LocalModel
+	helper    *agent.Client
+	// One question at a time for the local model, two for Claude.
+	localSlots, claudeSlots chan struct{}
 }
 
-func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.FS, text *book.Book, companies *directory.Directory, ai Assistant) http.Handler {
-	s := &Server{db: db, collector: collector, lookup: collect.NewLookup(db), ui: ui, jobs: jobs, logins: newLogins(), directory: companies, assistant: ai}
+func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.FS, text *book.Book, companies *directory.Directory, ai Assistant, local LocalModel, helper *agent.Client) http.Handler {
+	s := &Server{db: db, collector: collector, lookup: collect.NewLookup(db), ui: ui, jobs: jobs, logins: newLogins(), directory: companies, assistant: ai,
+		local: local, helper: helper, localSlots: make(chan struct{}, 1), claudeSlots: make(chan struct{}, 2)}
 	s.library.set(text, nil)
 	s.loadBook(jobs)
 	mux := http.NewServeMux() // mux = multiplexer, the router
@@ -81,6 +87,11 @@ func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.F
 	mux.HandleFunc("GET /api/book/zip", s.needs(false, s.bookZip))
 	mux.HandleFunc("PUT /api/admin/book", s.needs(true, s.saveBook))
 	mux.HandleFunc("DELETE /api/admin/book", s.needs(true, s.originalBook))
+	mux.HandleFunc("GET /api/ai", s.needs(false, s.aiState))
+	mux.HandleFunc("PUT /api/admin/ai", s.needs(true, s.saveAI))
+	mux.HandleFunc("POST /api/ai/wish", s.needs(false, s.readWish))
+	mux.HandleFunc("POST /api/ai/web", s.needs(false, s.searchWeb))
+	mux.HandleFunc("POST /api/find", s.needs(false, s.find))
 	mux.HandleFunc("POST /api/ask", s.needs(false, s.ask))
 	// No login here: "make collect" uses it, and it only starts a download.
 	mux.HandleFunc("POST /api/admin/collect/{source}", s.collect)
