@@ -3,6 +3,7 @@ import { BookOpen, Building2, Link2, LogOut, NotebookPen, Map as MapIcon, MapPin
 import { getBook, getDistricts, getLogin, getState, logout, saveSettings, type AppState, type Book, type Districts, type Login, type Message } from './api/client';
 import LoginPage from './components/LoginPage';
 import LanguageChoice from './components/LanguageChoice';
+import AiSettings from './components/ai/AiSettings';
 import Skeleton from './components/Skeleton';
 import Sliding from './components/Sliding';
 import SettingsPanel from './components/SettingsPanel';
@@ -112,10 +113,10 @@ function Home({ login, me, onLogin, onLogout }: { login: Login; me: NonNullable<
       {error && <p className="tag warn" style={{ margin: '14px 30px 0' }}>{error}</p>}
       {/* A new key for each page: the page enters softly. The map only fades, its bottom sheet is position:fixed. */}
       <div key={page} className={page === 'Map' ? 'page page-map' : 'page'}>
-      {page === 'Settings' ? <div className="content" style={{ maxWidth: 650 }}><LanguageChoice onChange={changeLanguage} /><SettingsPanel {...settings} /><button className="btn" style={{ marginTop: 14 }} onClick={() => setWizard(true)}>{t('Start the setup again')}</button></div>
+      {page === 'Settings' ? <div className="content" style={{ maxWidth: 650 }}><LanguageChoice onChange={changeLanguage} /><SettingsPanel {...settings} /><AiSettings admin={me.admin} /><button className="btn" style={{ marginTop: 14 }} onClick={() => setWizard(true)}>{t('Start the setup again')}</button></div>
         : page === 'Plots' ? <PlotsPage user={user} finance={finance} values={values} sources={state?.sources ?? []} start={chosen} onStartUsed={() => setChosen(null)} onShow={(point, plotId) => { setView({ point, plotId }); setPage('Map'); }} /> : page === 'Companies' ? <CompaniesPage /> : page === 'Notes' ? <NotesPage /> : reads ? !library ? <div className="content"><Skeleton cards={3} /></div>
           : page === 'Book' ? <BookPage book={library.book} changedAt={library.changedAt} admin={me.admin} onChanged={() => getBook().then(setLibrary)} open={chapter} onOpen={setChapter} onAsk={text => { setQuestion(text); setPage('Ask AI'); }} />
-          : <AskPage {...library} talk={talk} onTalk={setTalk} draft={question} onDraft={setQuestion} onOpen={id => { setChapter(id); setPage('Book'); }} />
+          : <AskPage {...library} admin={me.admin} talk={talk} onTalk={setTalk} draft={question} onDraft={setQuestion} onOpen={id => { setChapter(id); setPage('Book'); }} />
         : !state ? <div className="content"><Skeleton cards={3} /></div>
         : page === 'Sources' ? <SourcesPage state={state} book={library?.book ?? null} />
         : page === 'Admin' && me.admin ? !districts ? <div className="content"><Skeleton cards={3} /></div> : <AdminPage login={login} onLogin={onLogin} state={state} districts={districts} values={values} onState={load} />

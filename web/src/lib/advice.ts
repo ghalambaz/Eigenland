@@ -1,16 +1,23 @@
-import type { Place } from '../api/client';
+import type { Advice, Place } from '../api/client';
 import { raw, t } from './i18n';
 import { budgetOf, buildingCost, calculate, landFactor, money, PURCHASE_TAX, type Finance, type Values } from './calc';
 import { far, modeText, noiseText } from '../components/NearBy';
 import { areaScore, PARTS, type Parts } from './score';
 
 // One place in the ranking, with everything the app knows about it.
-export interface Option { lng: number; lat: number; place: Place; parts: Parts; score: number | null }
+export interface Option { lng: number; lat: number; place: Place; parts: Parts; score: number | null; minutes?: number }
 
 export const houseZone = (place: Place) => place.zones.find(z => z.kind === 'house');
 export function option(lng: number, lat: number, place: Place, weights: number[]): Option {
   const parts: Parts = { ...place.score, price: houseZone(place)?.priceScore ?? null };
   return { lng, lat, place, parts, score: areaScore(parts, weights) };
+}
+
+// A ranking as the advisor shows it.
+export interface Found { places: Option[]; noPrice: Option[]; checked: number; median: number | null; weights: number[] }
+export function ranking(a: Advice, weights: number[]): Found { // a = answer of the server
+  const all = (places: Advice['places']) => places.map(p => ({ ...option(p.lng, p.lat, p.place, weights), minutes: p.minutes }));
+  return { places: all(a.places), noPrice: all(a.noPrice), checked: a.checked, median: a.median, weights };
 }
 
 export function nameOf({ place }: Option) {

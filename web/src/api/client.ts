@@ -151,6 +151,27 @@ export const originalBook = () => call<void>('/api/admin/book', 'DELETE');
 export interface Message { role: 'user' | 'assistant'; content: string }
 export const ask = (messages: Message[]) => call<{ answer: string }>('/api/ask', 'POST', { messages }).then(r => r.answer);
 
-export interface AdvicePlace { lng: number; lat: number; score: number; place: Place }
+// minutes = public transport to the destination, only after a wish with a destination.
+export interface AdvicePlace { lng: number; lat: number; score: number; place: Place; minutes?: number }
 export interface Advice { checked: number; median: number | null; places: AdvicePlace[]; noPrice: AdvicePlace[] }
 export const getAdvice = (question: { line: [number, number][]; weights: number[]; maxValues: Record<string, number>; avoidFlood: boolean }) => call<Advice>('/api/advice', 'POST', question);
+
+// Describe a place: the AI only makes filters (Wish), the search itself uses no AI.
+// The server accepts no other fields than these.
+export type AiName = 'local' | 'claude';
+// local and claude = this user can use it now. helper, key and friends only for the admin.
+export interface Ai { local: boolean; localName: string; claude: boolean; helper?: boolean; key?: boolean; friends?: boolean }
+export type NearKind = 'station' | 'supermarket' | 'school' | 'kindergarten' | 'culture';
+export interface Region { kind: 'district' | 'town' | 'part' | 'around'; name: string; town: string; lng: number; lat: number }
+export interface Wish {
+  maxValue: number | null; minValue: number | null; importance: number[]; avoidFlood: boolean; // importance 0-3, in the order of the weights
+  near: { kind: NearKind; minutes: number }[]; travel: { name: string; lng: number; lat: number; minutes: number } | null; region: Region | null;
+}
+export interface Reading { wish: Wish; regions: Region[]; unsure: string[]; left: string[] }
+export interface WebItem { title: string; url: string; place: string; summary: string; date: string | null }
+export interface WebFound { items: WebItem[]; searchedAt: string }
+export const getAi = () => call<Ai>('/api/ai');
+export const saveAi = (friends: boolean) => call<void>('/api/admin/ai', 'PUT', { friends });
+export const readWish = (text: string, ai: AiName, signal: AbortSignal) => call<Reading>('/api/ai/wish', 'POST', { text, ai }, signal);
+export const findPlaces = (wish: Wish, weights: number[], signal: AbortSignal) => call<Advice & { weights: number[] }>('/api/find', 'POST', { wish, weights }, signal);
+export const searchWeb = (places: string[], language: 'en' | 'fa', signal: AbortSignal) => call<WebFound>('/api/ai/web', 'POST', { places, language }, signal);
