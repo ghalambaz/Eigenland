@@ -30,9 +30,9 @@ export interface Finance {
   language: Language; // the language of the screens, saved for each user
   places: SavedPlace[]; // "How do I get there?": the own places of the user, at most 10
   mainPlace: SavedPlace | null; // destination at the top of a place, null = Hauptbahnhof
-  nearCount: number; // how many near places of each kind the panel shows, 1 to 10
-  reportMinutes: number; // "What is within n minutes on foot?", 1 to 30
+  walkMinutes: number; // the window "Within n min on foot", 1 to 30
   landPrices: LandPrice[]; // own prices for places without an official land value, at most 100
+  savedPoints: SavedPlace[]; // places the user keeps (stars on the map), private, at most 100
 }
 
 // value = € per m², date = ISO day on which it was typed.
@@ -46,6 +46,9 @@ export function ownPrice(prices: LandPrice[], lng: number, lat: number) {
 }
 
 export interface SavedPlace { name: string; lng: number; lat: number } // name '' = a point on the map
+export const MAX_SAVED = 100;
+// The saved place at this point (up to 30 m away).
+export const savedAt = (saved: SavedPlace[], lng: number, lat: number) => saved.find(p => metres([lng, lat], [p.lng, p.lat]) <= 30);
 // Unchanged names of these places are translated on the screen.
 export const DEFAULT_PLACES: SavedPlace[] = [
   { name: 'City center (Rathaus)', lat: 53.55049, lng: 9.99472 },
@@ -84,7 +87,7 @@ export const DEFAULT_FINANCE: Finance = {
   ],
   loanFamilies: 1, estimated: false,
   houses: 2, attached: true, houseSize: 130, plotSize: 350, basement: false, garage: false, flatRoof: false,
-  language: 'en', places: DEFAULT_PLACES, mainPlace: null, nearCount: 5, reportMinutes: 5, landPrices: [],
+  language: 'en', places: DEFAULT_PLACES, mainPlace: null, walkMinutes: 10, landPrices: [], savedPoints: [],
   heatPump: false, solar: false, workshop: false, workshopTools: 0, weights: [30, 30, 15, 10, 15],
   offer: { on: false, total: 0, old: false, government: null, interest: null, governmentInterest: null, repayment: null, freeMonths: null },
 };

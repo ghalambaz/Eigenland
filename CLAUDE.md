@@ -113,7 +113,6 @@ do not have them. Volunteers collect them, so some are missing.
 The field names and file formats were read from the real files on 29 Dec 2026.
 flood-schleswig-holstein: from `WFS_UWAT` (legal areas and the storm surge area without dikes). "ok" on
 30 Dec 2026 (3,467). Its pages need `SORTBY`, without it shapes come twice and others are missing.
-On "Near this place" the distances are straight lines. 
 
 Noise (`noise.go`): Umweltbundesamt (roads) and Eisenbahn-Bundesamt (railways), maps 2022, table
 `noise`. Only main roads and main lines. Quiet is the 5th priority; saved settings with 4 weights are
@@ -134,10 +133,14 @@ On 30 Dec 2026 the same method gave good times with the real timetable, for exam
 `/api/road`: car, bicycle and walking on real roads, asked live from routing.openstreetmap.de (FOSSGIS). Its
 rules: one request per second (`turn` in `roads.go`), show the source and a link to "fix the map". No traffic jams.
 `/api/search`: places by name. `cell`: squares with an area score for states without land values.
-UI: `mapLayers.ts` (lines, places, chosen way), `Directions.tsx`, `GetThere.tsx` (own places, `places` and
-`nearCount` in the user settings), `SearchBox.tsx`,
-`Ways.tsx` (several ways, `Router.Ways`), `LineBadge.tsx`, `Report.tsx` (`/api/around`). Not tested yet with the real collectors and the real route service
+UI: `mapLayers.ts` (lines, places, chosen way), `Directions.tsx`, `GetThere.tsx` (own places, `places`
+in the user settings), `SearchBox.tsx`,
+`Ways.tsx` (several ways, `Router.Ways`), `LineBadge.tsx`, `NearbyWindow.tsx` (`/api/around`). Not tested yet with the real collectors and the real route service
 in the running app.
+
+Window "nearby" (2 Jan 2027, Mohammad's wish: less text): a click on the map opens `NearbyWindow.tsx`, tiles for each kind within `walkMinutes`
+(default 10). A tile shows only this kind on the map. On a phone it is the bottom sheet, never two sheets. Google Maps is only a link (`lib/maps.ts`):
+no key, no script, no ratings in our app. `savedPoints` (user settings, private) are the stars on the map; plots are seen by all users.
 
 Languages: every UI text goes through `t('English text', {vars})` in `web/src/lib/i18n.ts`; the English text is
 the key in `fa.ts`. A new text needs a Farsi line there. Numbers: `num`, `raw`, `money`; dates: `date`. Saved

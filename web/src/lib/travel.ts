@@ -16,6 +16,11 @@ export const departures = (perHour: number) => perHour < 1 ? t('less than 1 depa
 export const changes = (n: number) => n === 0 ? t('no change') : n === 1 ? t('1 change') : t('{n} changes', { n });
 export const perHour = (n: number) => n === 1 ? t('about 1 trip per hour') : t('about {n} trips per hour', { n });
 export const clock = (time: string) => raw(time);
+// No connection. walk = minutes on foot for the whole way: above one hour it is not a choice.
+export const noWay = (walk: number, text: string) => walk > 60 ? t('No public transport way found for a start between 7:30 and 8:30.') : t(text, { n: walk });
+// Far from the towns a trip can begin with a long walk to the first stop.
+export const longWalk = (legs: { line: string; minutes: number }[]) => legs[0] && !legs[0].line && legs[0].minutes > 20
+  ? t('includes {n} min on foot to the first stop', { n: legs[0].minutes }) : '';
 
 // Ask the server once for each question (key). A new key or closing the box stops the old
 // request. Good answers are kept, so the same question is not sent twice.

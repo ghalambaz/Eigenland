@@ -6,8 +6,9 @@ import { firstLabel, loadBasemap, mapLabels } from '../lib/basemap';
 import { areaName, language, num, raw, t } from '../lib/i18n';
 import { areaColor, priceColor } from '../lib/score';
 import { addDrawing, showDrawing } from '../lib/draw';
-import { addTravelLayers, filterPlaces, linesOf, PLACE_LAYERS, circle, showArea, showLines, showRoute, type Area, type Part } from '../lib/mapLayers';
+import { addTravelLayers, filterPlaces, linesOf, PLACE_LAYERS, circle, showArea, showCard, showLines, showRoute, type Area, type Part } from '../lib/mapLayers';
 import { insideShape, type Point } from '../lib/shape';
+import { reduced } from '../lib/motion';
 import type { Marker, Tool } from './Advisor';
 
 // The same formula as calculate(), but as a map expression: budget / total × 100.
@@ -20,6 +21,22 @@ function scoreColor(finance: Finance, values: Values): ExpressionSpecification {
 }
 const NO_DATA = '#aab2ad';
 
+// The parts of the map that something covers: the window "nearby" at one side, on a phone the bottom sheet.
+function freePart(map: MLMap) {
+  const card = map.getContainer().parentElement!, window = card.querySelector<HTMLElement>('.nearby');
+  const pad = { top: 40, bottom: 40, left: 40, right: 40 };
+  if (innerWidth <= 720) { // the sheet stands above the bottom bar (65 px) and covers the lower part of the map
+    const sheet = document.querySelector<HTMLElement>('.nearby-sheet');
+    const covered = sheet ? card.getBoundingClientRect().bottom - (innerHeight - 65 - sheet.offsetHeight) : 0;
+    return { top: 60, left: 30, right: 30, bottom: Math.max(40, Math.min(covered + 10, card.clientHeight - 140)) };
+  }
+  if (!window) return pad;
+  const side = window.offsetLeft + window.offsetWidth / 2 > card.clientWidth / 2 ? 'right' : 'left';
+  const width = side === 'right' ? card.clientWidth - window.offsetLeft : window.offsetLeft + window.offsetWidth;
+  if (card.clientWidth - width > 180) pad[side] = width + 20; // a very narrow map has no free side
+  return pad;
+}
+
 // Markers are made again after many changes. Only a marker at a new point fades in.
 function fadeNew(seen: { current: string[] }, made: maplibregl.Marker[]) {
   const now = made.map(m => String(m.getLngLat().toArray()));
@@ -30,7 +47,7 @@ function fadeNew(seen: { current: string[] }, made: maplibregl.Marker[]) {
 const tilesOf = (version: string) => [`${location.origin}/api/tiles/{z}/{x}/{y}?v=${encodeURIComponent(version)}`];
 
 export default function MapView({ state, districts, finance, values, color, plots, point, center, selected, onPick, tool, line, onLine, markers, onMarker, fit, lines, hidden, route, ends, area, focus }: {
-  area: Area | null; focus: [number, number] | null; // the report: circle, places and the chosen place
+  area: Area | null; focus: [number, number] | null; // the window "nearby": circle, places and the chosen place
   lines: boolean; hidden: string[]; route: Part[]; ends: ([number, number] | null)[]; // ends = A and B of the directions
   tool: Tool; line: Point[]; onLine: (line: Point[]) => void; markers: Marker[]; onMarker: (text: string) => void; fit: Point[] | null; // for the advisor
   color: 'price' | 'area'; plots: [number, number][]; point: [number, number] | null; center: [number, number] | null; // center = show this place at the start
@@ -79,6 +96,8 @@ export default function MapView({ state, districts, finance, values, color, plot
         addDrawing(m, '#24302c', { active: () => draw.current.tool === 'line', get: () => draw.current.line, set: next => { draw.current.line = next; draw.current.onLine(next); } });
         m.on('click', e => {
           if (draw.current.tool === 'line') return;
+          const own = m.queryRenderedFeatures(e.point, { layers: ['report-places'] })[0];
+          if (own) { showCard(m, own); return; }
           // A click on a place takes exactly the point of this place.
           const place = m.queryRenderedFeatures(e.point, { layers: PLACE_LAYERS })[0]?.geometry;
           const [lng, lat] = place?.type === 'Point' ? place.coordinates : [e.lngLat.lng, e.lngLat.lat];
@@ -130,6 +149,19 @@ export default function MapView({ state, districts, finance, values, color, plot
     fadeNew(seenNumbers, made);
     return () => made.forEach(m => m.remove());
   }, [map, markers, language()]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The saved places of the user: stars, always on the map.
+  const seenStars = useRef<string[]>([]);
+  useEffect(() => {
+    if (!map) return;
+    const made = finance.savedPoints.map(({ name, lng, lat }) => {
+      const element = document.createElement('button');
+      element.className = 'map-star'; element.textContent = '★'; element.title = name; element.ariaLabel = t('Saved place: {name}', { name });
+      element.onclick = e => { e.stopPropagation(); pick.current(lng, lat); };
+      return new maplibregl.Marker({ element }).setLngLat([lng, lat]).addTo(map);
+    });
+    fadeNew(seenStars, made);
+    return () => made.forEach(m => m.remove());
+  }, [map, finance.savedPoints, language()]); // eslint-disable-line react-hooks/exhaustive-deps
   // The user's own prices as small labels above their points, in the view "Price score".
   useEffect(() => {
     if (!map || color !== 'price') { seenOwn.current = []; return; }
@@ -180,15 +212,16 @@ export default function MapView({ state, districts, finance, values, color, plot
     else if (points.length && !map.getBounds().contains(points[0])) map.easeTo({ center: points[0], offset: [0, -covered / 2] });
   }, [map, ends, route]);
   useEffect(() => { if (map) showArea(map, area, focus); }, [map, area, focus]);
-  // The report opens or changes: show the whole circle.
+  // The window "nearby" opens or changes: show the whole circle in the free part of the map.
   const around = area ? `${area.center} ${area.metres}` : '';
   useEffect(() => {
     if (!map || !area) return;
-    const covered = innerWidth <= 720 ? map.getContainer().clientHeight * .6 : 0;
-    map.fitBounds(circle(area).reduce((b, p) => b.extend(p), new maplibregl.LngLatBounds()), { padding: covered ? { top: 50, left: 55, right: 55, bottom: covered * .95 } : 60, maxZoom: 16 });
+    map.fitBounds(circle(area).reduce((b, p) => b.extend(p), new maplibregl.LngLatBounds()), { padding: freePart(map), maxZoom: 16, ...(reduced() ? { duration: 0 } : {}) }); // b = bounds
   }, [map, around]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (map && focus) map.easeTo({ center: focus, offset: [0, innerWidth <= 720 ? -20 : 0] });
+    if (!map || !focus) return;
+    const { top, bottom, left, right } = freePart(map);
+    map.easeTo({ center: focus, offset: [(left - right) / 2, (top - bottom) / 2] });
   }, [map, focus]);
   useEffect(() => { map?.setFilter('zone-selected', ['==', ['get', 'id'], selected ?? '']); }, [map, selected]);
 

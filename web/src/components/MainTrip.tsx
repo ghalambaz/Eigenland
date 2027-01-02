@@ -2,7 +2,7 @@ import type { MouseEvent } from 'react';
 import { getRoad, getTravel } from '../api/client';
 import { DEFAULT_PLACES, type SavedPlace } from '../lib/calc';
 import { rich, t } from '../lib/i18n';
-import { changes, minutes, placeName, useAsk } from '../lib/travel';
+import { changes, longWalk, minutes, noWay, placeName, useAsk } from '../lib/travel';
 import { Chain } from './LineBadge';
 import { Failed, RoadNote, TimetableNote } from './RoadNotes';
 
@@ -39,8 +39,8 @@ export default function MainTrip({ point, chosen, places, version, onChoose, onO
     <button type="button" className="main-trip-open" title={t('Directions')} onClick={() => onOpen(target)}>
       <span className="main-trip-times">
         <span className="main-trip-transit"><small>{t('Public transport')}</small>
-          {travel.busy ? <Wait /> : trip ? <b className="value">{minutes(trip.minutes)}</b>
-            : <span className="value">{answer && travel.value?.day ? t('No way found, or walking is faster (≈ {n} min).', { n: answer.walk }) : t('No data')}</span>}</span>
+          {travel.busy ? <Wait /> : trip ? <><b className="value">{minutes(trip.minutes)}</b>{longWalk(trip.legs) && <small>{longWalk(trip.legs)}</small>}</>
+            : <span className="value">{answer && travel.value?.day ? noWay(answer.walk, 'No way found, or walking is faster (≈ {n} min).') : t('No data')}</span>}</span>
         <span className="main-trip-car"><small>{t('Car')}</small>
           {car.busy ? <Wait /> : road?.status === 'ok' ? <b className="value">{minutes(road.minutes)}</b>
             : <span className="value">{road?.status === 'none' ? t('No way found') : t('No data')}</span>}</span>

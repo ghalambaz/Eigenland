@@ -87,7 +87,8 @@ Delete everything, also the data: `docker compose down -v`.
   offices and parcel lockers. On the big map these are off at first, because there are thousands
 - Directions between two places by public transport (hvv timetable, up to 5 ways), car, bicycle or on foot, and
   travel times from any point to your own places
-- Report for a place: lines, stops, supermarkets, schools ... within 1 to 30 minutes on foot
+- Click a place: a window shows what is within 1 to 30 minutes on foot, in tiles (trains, shops, doctors ...). Choose one to see only
+  this kind on the map, with a link to Google Maps for ratings and photos. Save good places as stars, only for you
 - Companies: 114 house builders, checkers, loan partners, craftsmen, kitchens and shops with rating, reviews, guide prices,
   pros and cons, each with its source and date. "Do it yourself" shows which work you can do, what it saves and how.
   "Our list" is your own list with the status of each company

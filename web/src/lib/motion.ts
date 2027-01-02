@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 // Motion that CSS cannot do alone. The same tokens as in styles.css (:root).
@@ -9,6 +9,17 @@ function token(name: '--fast' | '--slow' | '--big') {
   return parseFloat(text) * (text.endsWith('ms') ? 1 : 1000); // the build writes 140ms as .14s
 }
 const easing = () => getComputedStyle(document.documentElement).getPropertyValue('--ease').trim();
+
+// Follows a CSS media query, for example the width of a phone.
+export function useMedia(query: string) {
+  const [matches, setMatches] = useState(() => matchMedia(query).matches);
+  useEffect(() => {
+    const media = matchMedia(query), change = () => setMatches(media.matches);
+    change(); media.addEventListener('change', change);
+    return () => media.removeEventListener('change', change);
+  }, [query]);
+  return matches;
+}
 
 export const toTop = () => scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' });
 

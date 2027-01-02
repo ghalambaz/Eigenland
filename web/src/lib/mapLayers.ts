@@ -1,7 +1,9 @@
 // The transport lines, the places and the chosen way on the main map.
-import maplibregl, { type ExpressionSpecification, type GeoJSONSource, type Map as MLMap } from 'maplibre-gl';
+import maplibregl, { type ExpressionSpecification, type GeoJSONSource, type Map as MLMap, type MapGeoJSONFeature } from 'maplibre-gl';
 import type { PlaceKind } from '../api/client';
 import { t } from './i18n';
+import { GOOGLE_MAPS, googleMaps, walkClass } from './maps';
+import { KIND_NAMES, minutes } from './travel';
 
 export const KINDS: [PlaceKind, string][] = [
   ['station', '#1d4e89'], ['bus', '#4a82b8'], ['supermarket', '#b5540f'], ['shopping', '#00796b'], ['restaurant', '#b3261e'],
@@ -85,7 +87,7 @@ export function addTravelLayers(m: MLMap, version: string, below: string | undef
   for (const layer of PLACE_LAYERS) {
     m.on('mousemove', layer, e => {
       const place = e.features?.[0];
-      if (!place || place.geometry.type !== 'Point') return;
+      if (!place || place.geometry.type !== 'Point' || m.getContainer().querySelector('.place-card')) return;
       const body = document.createElement('div');
       body.dir = 'auto';
       const name = document.createElement('b');
@@ -95,6 +97,7 @@ export function addTravelLayers(m: MLMap, version: string, below: string | undef
       tip.setLngLat(place.geometry.coordinates as [number, number]).setDOMContent(body).addTo(m);
     });
     m.on('mouseleave', layer, () => { tip.remove(); });
+    m.on('click', layer, () => { tip.remove(); });
   }
 }
 
@@ -119,16 +122,38 @@ export function showRoute(m: MLMap, route: Part[]) {
   })) });
 }
 
-// What the report shows: the circle around the point, its places and the chosen one.
-export interface Area { center: [number, number]; metres: number; places: { kind: PlaceKind; name: string; lines: string; at: [number, number] }[] }
+// A click on a place of the window: a small card. The chosen point does not move.
+const cards = new WeakMap<MLMap, maplibregl.Popup>();
+export function showCard(m: MLMap, { geometry, properties }: MapGeoJSONFeature) {
+  if (geometry.type !== 'Point') return;
+  const [lng, lat] = geometry.coordinates, body = document.createElement('div'), name: string = properties.name;
+  body.dir = 'auto';
+  const add = <K extends keyof HTMLElementTagNameMap>(tag: K, text: string, className = '') => {
+    const element = document.createElement(tag); // textContent: a name from the data is never read as HTML
+    element.textContent = text; element.className = className; body.append(element); return element;
+  };
+  add('b', name || t('without name'));
+  add('div', t(KIND_NAMES[properties.kind as PlaceKind]));
+  if (properties.lines) add('div', properties.lines).dir = 'ltr';
+  add('span', minutes(properties.walk), walkClass(properties.walk));
+  const link = add('a', t(GOOGLE_MAPS), 'card-link');
+  link.href = googleMaps(name || null, lng, lat); link.target = '_blank'; link.rel = 'noreferrer';
+  cards.get(m)?.remove();
+  cards.set(m, new maplibregl.Popup({ offset: 14, className: 'place-tip place-card', focusAfterOpen: false }).setLngLat([lng, lat]).setDOMContent(body).addTo(m));
+  m.getContainer().querySelector('.place-card .maplibregl-popup-close-button')?.setAttribute('aria-label', t('Close'));
+}
+
+// What the window "nearby" shows: the circle around the point, its places and the chosen one.
+export interface Area { center: [number, number]; metres: number; places: { kind: PlaceKind; name: string; lines: string; walk: number; at: [number, number] }[] }
 export function circle({ center: [lng, lat], metres }: Area): [number, number][] {
   return Array.from({ length: 65 }, (_, i) => [lng + Math.cos(i / 32 * Math.PI) * metres / (111_320 * Math.cos(lat * Math.PI / 180)), lat + Math.sin(i / 32 * Math.PI) * metres / 111_320]);
 }
 export function showArea(m: MLMap, area: Area | null, focus: [number, number] | null) {
+  cards.get(m)?.remove();
   const point = (coordinates: [number, number], properties: object) => ({ type: 'Feature' as const, properties, geometry: { type: 'Point' as const, coordinates } });
   (m.getSource('report') as GeoJSONSource).setData({ type: 'FeatureCollection', features: area ? [
     { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [circle(area)] } },
-    ...area.places.map(p => point(p.at, { kind: p.kind, name: p.name, lines: p.lines })),
+    ...area.places.map(p => point(p.at, { kind: p.kind, name: p.name, lines: p.lines, walk: p.walk })),
     ...(focus ? [point(focus, { focus: true })] : []),
   ] : [] });
 }

@@ -4,7 +4,7 @@ import { getRoad, getTravel, type Road, type RoadMode } from '../api/client';
 import type { SavedPlace } from '../lib/calc';
 import type { Part } from '../lib/mapLayers';
 import { raw, t } from '../lib/i18n';
-import { minutes, placeName, useAsk } from '../lib/travel';
+import { minutes, placeName, useAsk, noWay } from '../lib/travel';
 import { far } from './NearBy';
 import { Failed, RoadNote, TimetableNote } from './RoadNotes';
 import SearchBox from './SearchBox';
@@ -93,7 +93,7 @@ export default function Directions({ ends, aim, changing, onChanging, places, ve
       {chosen.error && <Failed message={chosen.error} onRetry={chosen.retry} />}
       {way === 'transit' ? answer && (!travel.value!.day ? null : ways.length ? <><Ways ways={ways} selected={selected} open={picked.question === question && picked.open}
           onSelect={i => setPicked({ question: question!, i, open: !(picked.question === question && picked.open && selected === i) })} />
-          <p className="tiny">{t('{distance} in a straight line', { distance: far(answer.metres) })} · {t('On the map the line goes straight from stop to stop.')}</p></> : <p className="note">{t('No public transport way found, or walking is faster (≈ {n} min).', { n: answer.walk })}</p>)
+          <p className="tiny">{t('{distance} in a straight line', { distance: far(answer.metres) })} · {t('On the map the line goes straight from stop to stop.')}</p></> : <p className="note">{noWay(answer.walk, 'No public transport way found, or walking is faster (≈ {n} min).')}</p>)
         : road?.status === 'failed' ? <Failed message={t('The route service does not answer now')} onRetry={roads[way].retry} />
           : road?.status === 'none' && <p className="note">{t('No way found between A and B.')}</p>}
     </div>
