@@ -30,7 +30,7 @@ input[type=range]{accent-color:#27745b}.tile>p,.note{margin:6px 0 14px}.panel .t
 .guide li::before{position:absolute;inset-inline-start:0;font-weight:700}.pros li::before{content:'+';color:#27745b}.cons li::before{content:'\2212';color:#b74e45}.guide-tips li::before{content:'\2192';color:#8a6417}
 .guide-tips{background:#fff6e4;padding:10px 14px;border-radius:0 0 11px 11px}.settings-panel .guide{margin:0}
 @media(prefers-reduced-motion:reduce){.guide summary svg{transition:none}}
-.near td{vertical-align:top}.near td:first-child{width:34%;color:#718078}.near td:last-child{font-weight:600}.near small{display:block;font-weight:400;color:#87918b}.near td div+div{margin-top:5px}
+.near td{vertical-align:top}.near td:first-child{width:34%;color:#718078}.near td:last-child{font-weight:600}.near small{display:block;font-weight:400;color:#87918b}.near td div+div{margin-top:5px}.near th{text-align:start;padding:14px 0 2px;font-size:11px;font-weight:700;color:#27745b;border-bottom:1px solid #eff1ef}
 .story{max-width:740px;width:100%;margin:0 auto;padding:30px 24px 80px}.story h1{font:800 36px/1.2 Manrope,sans-serif;letter-spacing:-1px;margin:26px 0 14px;overflow-wrap:anywhere}.byline{display:flex;align-items:center;gap:9px;font-size:13px;color:#76827a}.byline .avatar{width:26px;height:26px;font-size:12px}
 .story-text{font:18px/1.75 Georgia,'Times New Roman',serif;margin:28px 0;overflow-wrap:anywhere}.story-text h2{font:700 23px Manrope,sans-serif;margin:34px 0 8px}.story-text p{margin:0 0 20px}.story-text li{margin:6px 0}.story-text blockquote{border-inline-start:3px solid #27745b;margin:24px 0;padding-inline-start:18px;font-style:italic;color:#53625b}.story-text a{color:#27745b}
 .story-card{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid #e5e9e5;padding:24px 0;color:inherit}.story-card h3{font:700 21px Manrope,sans-serif;margin:11px 0 6px;overflow-wrap:anywhere}.story-card p{font:16px/1.6 Georgia,serif;color:#66736b;margin:0}.story-card:hover h3{color:#27745b}
@@ -91,7 +91,7 @@ html[dir=rtl] .map-card .maplibregl-ctrl-attrib{max-width:calc(100% - 245px)}
 /* The opened list of sources is above the buttons, so you can close it again. */
 .map-card .maplibregl-ctrl-bottom-right{z-index:4}
 .map-advisor.second{background:#fff;color:#27745b}.map-advisor.second:hover{background:#e8f1eb}
-.map-kinds{background:#fff;border:1px solid #e4e9e4;border-radius:12px;padding:9px 12px;box-shadow:0 5px 20px #24302c12;font-size:12.5px;display:grid;gap:6px;max-width:230px}.map-kinds label{display:flex;align-items:center;gap:7px}.map-kinds input{accent-color:#27745b}.map-kinds img{width:18px;height:18px}.map-kinds p{margin:0}
+.map-kinds{background:#fff;border:1px solid #e4e9e4;border-radius:12px;padding:9px 12px;box-shadow:0 5px 20px #24302c12;font-size:12.5px;display:grid;gap:6px;max-width:230px;max-height:min(55dvh,420px);overflow:auto}.map-kinds label{display:flex;align-items:center;gap:7px}.map-kinds input{accent-color:#27745b}.map-kinds img{width:18px;height:18px}.map-kinds p{margin:0}
 .map-number.end{display:grid;place-items:center;background:#24302c}
 .place-tip{z-index:4}.place-tip .maplibregl-popup-content{font-size:12px;padding:8px 10px;max-width:230px;color:#24302c}
 .btn.small{padding:6px 10px;font-size:12px;border-radius:8px}select.btn{cursor:pointer}

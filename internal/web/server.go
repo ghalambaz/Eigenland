@@ -202,10 +202,10 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 			SELECT coalesce(j.status, 'none'), coalesce(j.message, ''), j.finished_at,
 			       (SELECT count(*) FROM zone WHERE source = $1) + (SELECT count(*) FROM place WHERE source = $1)
 			       + (SELECT count(*) FROM flood WHERE source = $1) + (SELECT count(*) FROM noise WHERE source = $1),
-			       (SELECT max(finished_at) FROM job WHERE source = $1 AND status = 'ok')
+			       (SELECT max(finished_at) FROM job WHERE source = $1 AND status = 'ok' AND started_at > $2)
 			FROM (SELECT 1) one LEFT JOIN LATERAL
 			     (SELECT * FROM job WHERE source = $1 ORDER BY id DESC LIMIT 1) j ON true`,
-			src.Key).Scan(&item.Status, &item.Message, &item.Finished, &item.Zones, &item.LastOK)
+			src.Key, src.Since).Scan(&item.Status, &item.Message, &item.Finished, &item.Zones, &item.LastOK)
 		if err != nil {
 			fail(w, http.StatusInternalServerError, "database error", err)
 			return

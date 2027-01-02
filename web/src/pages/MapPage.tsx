@@ -36,6 +36,17 @@ export const SH_MAP = 'https://danord.gdi-sh.de/viewer/resources/apps/VBORIS/ind
 const read = <T,>(key: string, other: T): T => { try { return JSON.parse(localStorage.getItem(key) ?? '') as T; } catch { return other; } };
 const write = (key: string, value: unknown) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ } };
 
+// Restaurants, doctors and so on are so many that they would cover the general map. They start
+// hidden, also for a list that was saved before they existed (once: the second key marks it).
+const CROWDED = ['shopping', 'restaurant', 'fastfood', 'doctor', 'pharmacy', 'service'];
+function startHidden() {
+  const saved = read<string[]>('eigenland.map.hidden', []), list = Array.isArray(saved) ? saved : [];
+  if (read<unknown>('eigenland.map.hidden.crowded', false) === true) return list;
+  const next = [...new Set([...list, ...CROWDED])];
+  write('eigenland.map.hidden', next); write('eigenland.map.hidden.crowded', true);
+  return next;
+}
+
 export default function MapPage(props: {
   state: AppState; districts: Districts | null; finance: Finance; values: Values; testing: boolean;
   onChange: (f: Finance) => void; onSave: () => void; onReset: () => void;
@@ -56,7 +67,7 @@ export default function MapPage(props: {
   const closeAdvisor = () => { setAdvisor(false); setTool('none'); setLine([]); setPoints([]); setMarkers([]); setPanel('area'); };
   const showPlace = (lng: number, lat: number) => { setPoint([lng, lat]); setPanel('area'); setOpen(true); };
   const [lines, setLines] = useState(() => read<unknown>('eigenland.map.lines', false) === true);
-  const [hidden, setHidden] = useState<string[]>(() => { const list = read<string[]>('eigenland.map.hidden', []); return Array.isArray(list) ? list : []; });
+  const [hidden, setHidden] = useState<string[]>(startHidden);
   const [kinds, setKinds] = useState(false); // kinds = is the list "Places" open?
   const toggleLines = () => { write('eigenland.map.lines', !lines); setLines(!lines); };
   const toggleKind = (kind: string) => { const next = hidden.includes(kind) ? hidden.filter(k => k !== kind) : [...hidden, kind]; write('eigenland.map.hidden', next); setHidden(next); };

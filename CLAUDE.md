@@ -105,6 +105,9 @@ one state does not collect Hamburg again (`StartDue`, `part_in` in `schema.sql`)
 Collectors that ran "ok" with the real services on 30 Dec 2026 (hvv 3,697, osm 3,463,
 flood-hamburg 24,198). Values not yet compared with the official maps. flood-niedersachsen: check.
 hvv timetable (`transport.go`), OpenStreetMap places (`places.go`), flood (`flood.go`).
+New kinds (2 Jan 2027, `placeKinds`): restaurant, fastfood, shopping (malls, markets), doctor, pharmacy, service (bank, post). They do not count
+in the area score. `Source.Since`: a run before this moment does not count as complete, so the app shows "No data" and collects again; set it
+when a source gets new kinds.
 The field names and file formats were read from the real files on 29 Dec 2026.
 flood-schleswig-holstein: from `WFS_UWAT` (legal areas and the storm surge area without dikes). "ok" on
 30 Dec 2026 (3,467). Its pages need `SORTBY`, without it shapes come twice and others are missing.

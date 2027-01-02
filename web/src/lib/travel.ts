@@ -5,7 +5,8 @@ import { raw, t } from './i18n';
 
 export const KIND_NAMES: Record<Result['kind'], string> = {
   area: 'Part of town', station: 'Train station', bus: 'Bus or ferry stop', supermarket: 'Supermarket',
-  kindergarten: 'Kindergarten', school: 'School', culture: 'Culture', fuel: 'Gas station',
+  shopping: 'Shopping center, market', restaurant: 'Restaurant', fastfood: 'Fast food', doctor: 'Doctor, hospital', pharmacy: 'Pharmacy', service: 'Bank, post office',
+  fuel: 'Gas station', kindergarten: 'Kindergarten', school: 'School', culture: 'Culture',
 };
 
 export const placeName = ({ name }: SavedPlace) => !name ? t('Point on the map') : DEFAULT_PLACES.some(p => p.name === name) ? t(name) : name;

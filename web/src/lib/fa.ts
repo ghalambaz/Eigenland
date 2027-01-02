@@ -346,7 +346,7 @@ export const FA: Record<string, string> = {
 
   // Data sources and their messages
   'Land values Hamburg (BORIS.HH)': 'قیمت‌های مرجع زمین هامبورگ (BORIS.HH)', 'Land values Niedersachsen (BORIS.NI)': 'قیمت‌های مرجع زمین Niedersachsen (BORIS.NI)', 'Public transport (hvv timetable)': 'حمل‌ونقل عمومی (برنامه حرکت hvv)',
-  'Supermarkets, culture, schools, gas stations (OpenStreetMap)': 'سوپرمارکت، فرهنگ، مدرسه، پمپ بنزین (OpenStreetMap)', 'Flood risk Hamburg': 'خطر سیل هامبورگ', 'Flood risk Niedersachsen': 'خطر سیل Niedersachsen', 'Flood risk Schleswig-Holstein': 'خطر سیل Schleswig-Holstein', 'Road noise (noise maps 2022)': 'سروصدای جاده (نقشه‌های صدا ۲۰۲۲)', 'Railway noise (noise maps 2022)': 'سروصدای راه‌آهن (نقشه‌های صدا ۲۰۲۲)',
+  'Shops, restaurants, doctors, schools, culture, gas stations (OpenStreetMap)': 'فروشگاه، رستوران، پزشک، مدرسه، فرهنگ، پمپ بنزین (OpenStreetMap)', 'Flood risk Hamburg': 'خطر سیل هامبورگ', 'Flood risk Niedersachsen': 'خطر سیل Niedersachsen', 'Flood risk Schleswig-Holstein': 'خطر سیل Schleswig-Holstein', 'Road noise (noise maps 2022)': 'سروصدای جاده (نقشه‌های صدا ۲۰۲۲)', 'Railway noise (noise maps 2022)': 'سروصدای راه‌آهن (نقشه‌های صدا ۲۰۲۲)',
   'outside the collection area': 'بیرون از محدوده جمع‌آوری', 'app was stopped': 'برنامه متوقف شد', '{n} objects without value or shape were skipped': '{n} مورد بدون قیمت یا شکل کنار گذاشته شد',
 
   // Server messages
@@ -811,4 +811,34 @@ export const FA: Record<string, string> = {
   'your API key does not work any more, please add a new one: Settings, part "AI"': 'کلید API شما دیگر کار نمی‌کند. کلید تازه‌ای وارد کنید: «تنظیمات»، بخش «هوش مصنوعی»',
   'your account at Anthropic has no credit, or the limit of the month is reached': 'حساب شما در Anthropic اعتبار ندارد، یا به سقف ماهانه رسیده‌اید',
   'the AI service is busy or your limit is reached, please try again in a minute': 'سرویس هوش مصنوعی شلوغ است یا به سقف مجاز رسیده‌اید، یک دقیقه دیگر دوباره تلاش کنید',
+
+  // Places near a point: shops, food, health, services
+  'Shopping center, market': 'مرکز خرید، بازار',
+  'Restaurant': 'رستوران',
+  'Fast food': 'فست‌فود',
+  'Doctor, hospital': 'پزشک، بیمارستان',
+  'Pharmacy': 'داروخانه',
+  'Bank, post office': 'بانک، پست',
+  'Shopping and food': 'خرید و غذا',
+  'Health': 'سلامت',
+  'Services': 'خدمات',
+  'Children and culture': 'کودکان و فرهنگ',
+  '1 shopping center or market': '۱ مرکز خرید یا بازار',
+  '{n} shopping centers and markets': '{n} مرکز خرید و بازار',
+  'No shopping center or market within {n} min': 'تا {n} دقیقه هیچ مرکز خرید یا بازاری نیست',
+  '1 restaurant': '۱ رستوران',
+  '{n} restaurants': '{n} رستوران',
+  'No restaurant within {n} min': 'تا {n} دقیقه هیچ رستورانی نیست',
+  '1 fast food place': '۱ فست‌فود',
+  '{n} fast food places': '{n} فست‌فود',
+  'No fast food within {n} min': 'تا {n} دقیقه هیچ فست‌فودی نیست',
+  '1 doctor or hospital': '۱ پزشک یا بیمارستان',
+  '{n} doctors and hospitals': '{n} پزشک و بیمارستان',
+  'No doctor or hospital within {n} min': 'تا {n} دقیقه هیچ پزشک یا بیمارستانی نیست',
+  '1 pharmacy': '۱ داروخانه',
+  '{n} pharmacies': '{n} داروخانه',
+  'No pharmacy within {n} min': 'تا {n} دقیقه هیچ داروخانه‌ای نیست',
+  '1 bank or post office': '۱ بانک یا پست',
+  '{n} banks and post offices': '{n} بانک و پست',
+  'No bank or post office within {n} min': 'تا {n} دقیقه هیچ بانک یا پستی نیست',
 };

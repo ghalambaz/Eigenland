@@ -20,7 +20,7 @@ export interface Zone {
   id: string; source: string; state: string; name: string | null; municipality: string | null; value: number;
   kind: 'house' | 'flat' | 'other'; use: string | null; plotSize: number | null; refDate: string | null; priceScore: number | null;
 }
-export type PlaceKind = 'station' | 'bus' | 'supermarket' | 'kindergarten' | 'school' | 'culture' | 'fuel';
+export type PlaceKind = 'station' | 'bus' | 'supermarket' | 'shopping' | 'restaurant' | 'fastfood' | 'doctor' | 'pharmacy' | 'service' | 'fuel' | 'kindergarten' | 'school' | 'culture';
 export interface Near { name: string | null; distance: number; walk: number; // walk = minutes, an estimate
   modes: string | null; lines: string | null; perHour: number | null }
 export interface Place {

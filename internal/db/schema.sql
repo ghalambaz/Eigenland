@@ -62,11 +62,11 @@ CREATE TABLE IF NOT EXISTS setting (
     value jsonb NOT NULL
 );
 
--- One row per stop, supermarket, school, kindergarten, gas station or culture place.
+-- One row per stop, supermarket, school, kindergarten, restaurant, doctor and so on.
 CREATE TABLE IF NOT EXISTS place (
     source   text NOT NULL,
     ext_id   text NOT NULL,                 -- id given by the source
-    kind     text NOT NULL,                 -- station, bus, supermarket, school, kindergarten, culture, fuel
+    kind     text NOT NULL,                 -- station, bus, or one of placeKinds in collect/places.go
     name     text,
     modes    text,                          -- only stops: "U-Bahn, Bus"
     lines    text,                          -- only stops: "U1, 26, 167", the busiest first

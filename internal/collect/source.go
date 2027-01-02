@@ -23,16 +23,17 @@ const userAgent = "Eigenland/0.1 (private land finder)"
 //
 // To add land values of a state: add one Source here. The core does not change.
 type Source struct {
-	Key         string   `json:"key"`
-	Kind        string   `json:"kind"`   // land, transport, places, flood or noise
-	State       string   `json:"state"`  // empty = more than one state, see States
-	States      []string `json:"states"` // where it has data; empty = all of Germany
-	Title       string   `json:"title"`
-	Attribution string   `json:"attribution"` // the licence says we must show this
-	URL         string   `json:"-"`
-	Type        string   `json:"-"` // name of the list to read; empty = find it, see findTypes
-	Layers      []Layer  `json:"-"` // only for flood
-	YearField   string   `json:"-"` // a field with a number. Set it if one list holds all years: we then ask only for the newest year
+	Key         string    `json:"key"`
+	Kind        string    `json:"kind"`   // land, transport, places, flood or noise
+	State       string    `json:"state"`  // empty = more than one state, see States
+	States      []string  `json:"states"` // where it has data; empty = all of Germany
+	Title       string    `json:"title"`
+	Attribution string    `json:"attribution"` // the licence says we must show this
+	URL         string    `json:"-"`
+	Type        string    `json:"-"` // name of the list to read; empty = find it, see findTypes
+	Layers      []Layer   `json:"-"` // only for flood
+	Since       time.Time `json:"-"` // a run before this moment misses something new, so it does not count
+	YearField   string    `json:"-"` // a field with a number. Set it if one list holds all years: we then ask only for the newest year
 }
 
 // Layer is one list of flood shapes.
@@ -91,7 +92,8 @@ var Sources = []Source{
 		URL:         "https://suche.transparenz.hamburg.de/api/3/action/package_search",
 	},
 	{
-		Key: "osm", Kind: "places", Title: "Supermarkets, culture, schools, gas stations (OpenStreetMap)",
+		Key: "osm", Kind: "places", Title: "Shops, restaurants, doctors, schools, culture, gas stations (OpenStreetMap)",
+		Since:       time.Date(2027, 1, 2, 0, 0, 0, 0, time.UTC), // restaurants, doctors and more are new
 		Attribution: "© OpenStreetMap contributors (ODbL), files from Geofabrik",
 		URL:         geofabrik,
 	},

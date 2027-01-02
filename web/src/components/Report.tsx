@@ -12,12 +12,18 @@ const SUMMARY: Record<PlaceKind, [string, string, string]> = {
   station: ['1 train/S-Bahn/U-Bahn station', '{n} train/S-Bahn/U-Bahn stations', 'No train/S-Bahn/U-Bahn station within {n} min'],
   bus: ['1 bus or ferry stop', '{n} bus or ferry stops', 'No bus or ferry stop within {n} min'],
   supermarket: ['1 supermarket', '{n} supermarkets', 'No supermarket within {n} min'],
+  shopping: ['1 shopping center or market', '{n} shopping centers and markets', 'No shopping center or market within {n} min'],
+  restaurant: ['1 restaurant', '{n} restaurants', 'No restaurant within {n} min'],
+  fastfood: ['1 fast food place', '{n} fast food places', 'No fast food within {n} min'],
+  doctor: ['1 doctor or hospital', '{n} doctors and hospitals', 'No doctor or hospital within {n} min'],
+  pharmacy: ['1 pharmacy', '{n} pharmacies', 'No pharmacy within {n} min'],
+  service: ['1 bank or post office', '{n} banks and post offices', 'No bank or post office within {n} min'],
+  fuel: ['1 gas station', '{n} gas stations', 'No gas station within {n} min'],
   kindergarten: ['1 kindergarten', '{n} kindergartens', 'No kindergarten within {n} min'],
   school: ['1 school', '{n} schools', 'No school within {n} min'],
   culture: ['1 culture place', '{n} culture places', 'No culture place within {n} min'],
-  fuel: ['1 gas station', '{n} gas stations', 'No gas station within {n} min'],
 };
-const SECTIONS: PlaceKind[] = ['supermarket', 'kindergarten', 'school', 'culture', 'fuel'];
+const SECTIONS: PlaceKind[] = ['supermarket', 'shopping', 'restaurant', 'fastfood', 'doctor', 'pharmacy', 'service', 'fuel', 'kindergarten', 'school', 'culture'];
 export const knownLines = (around: Around | undefined): Known => new Map(around?.lines.map(l => [l.line, l]));
 // The around answer of one point, kept like all other answers.
 export const useAround = (point: [number, number], count: number, version: string) =>

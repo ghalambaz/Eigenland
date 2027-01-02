@@ -83,6 +83,8 @@ Delete everything, also the data: `docker compose down -v`.
   own line, or compares up to 5 points, and says why
 - Map: public transport lines, and when you zoom in stations, stops, supermarkets, schools,
   kindergartens, culture and gas stations
+- Near a clicked point: also restaurants, fast food, shopping centers and markets, doctors, pharmacies, banks and post
+  offices. On the big map these are off at first, because there are thousands
 - Directions between two places by public transport (hvv timetable, up to 5 ways), car, bicycle or on foot, and
   travel times from any point to your own places
 - Report for a place: lines, stops, supermarkets, schools ... within 1 to 30 minutes on foot

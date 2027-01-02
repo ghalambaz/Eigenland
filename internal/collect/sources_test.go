@@ -98,8 +98,8 @@ func serveFile(body []byte) *httptest.Server {
 func TestPlaces(t *testing.T) {
 	conn := testDB(t)
 	columns := []string{"osm_id", "fclass", "name"}
-	shp, dbf := shapefile(columns, [][]string{{"1", "supermarket", "Edeka Müller"}, {"2", "bench", ""}, {"3", "cinema", "Kino"}, {"4", "school", "Munich"}},
-		[][]byte{pointShape(10.0, 53.55), pointShape(10.0, 53.55), pointShape(10.01, 53.56), pointShape(11.5, 48.1)})
+	shp, dbf := shapefile(columns, [][]string{{"1", "supermarket", "Edeka Müller"}, {"2", "bench", ""}, {"3", "cinema", "Kino"}, {"4", "school", "Munich"}, {"5", "dentist", "Dr. Zahn"}, {"6", "marketplace", "Isemarkt"}},
+		[][]byte{pointShape(10.0, 53.55), pointShape(10.0, 53.55), pointShape(10.01, 53.56), pointShape(11.5, 48.1), pointShape(10.0, 53.55), pointShape(10.0, 53.55)})
 	shpA, dbfA := shapefile(columns, [][]string{{"9", "school", "Big school"}}, [][]byte{areaShape(square(10.0, 53.5, 0.01))})
 	shpT, dbfT := shapefile(columns, [][]string{{"7", "fuel", "Shell"}, {"8", "parking", "P"}}, [][]byte{pointShape(10.02, 53.55), pointShape(10.02, 53.55)})
 	service := serveFile(zipOf(t, map[string][]byte{"gis_osm_traffic_free_1.shp": shpT, "gis_osm_traffic_free_1.dbf": dbfT,
@@ -118,8 +118,22 @@ func TestPlaces(t *testing.T) {
 		t.Fatal(err, status, message)
 	}
 	_ = conn.QueryRow(`SELECT string_agg(kind || ':' || name || ':' || round(ST_X(geom)::numeric, 3), ',' ORDER BY kind) FROM place`).Scan(&saved)
-	if saved != "culture:Kino:10.010,fuel:Shell:10.020,school:Big school:10.005,supermarket:Edeka Müller:10.000" {
+	if saved != "culture:Kino:10.010,doctor:Dr. Zahn:10.000,fuel:Shell:10.020,school:Big school:10.005,shopping:Isemarkt:10.000,supermarket:Edeka Müller:10.000" {
 		t.Fatal(saved)
+	}
+	// A good run is enough, but not if the source has learned something new after it.
+	jobs := func() (n int) { // n = number
+		if err := c.StartDue(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		c.Wait()
+		_ = conn.QueryRow(`SELECT count(*) FROM job`).Scan(&n)
+		return n
+	}
+	before := jobs()
+	c.sources[0].Since = time.Now()
+	if after := jobs(); after != before+1 || jobs() != after {
+		t.Fatal("an old run must count as not complete, once", before, after)
 	}
 	// A broken service keeps the old data.
 	service.Close()
@@ -127,7 +141,7 @@ func TestPlaces(t *testing.T) {
 	c.Wait()
 	var left int
 	_ = conn.QueryRow(`SELECT status, zones FROM job ORDER BY id DESC LIMIT 1`).Scan(&status, &left)
-	if status != "failed" || left != 4 {
+	if status != "failed" || left != 6 {
 		t.Fatal(status, left)
 	}
 }

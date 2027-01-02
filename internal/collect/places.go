@@ -20,7 +20,10 @@ type place struct {
 var placeKinds = map[string]string{
 	"supermarket": "supermarket", "school": "school", "kindergarten": "kindergarten",
 	"theatre": "culture", "cinema": "culture", "museum": "culture", "library": "culture", "arts_centre": "culture",
-	"fuel": "fuel",
+	"fuel": "fuel", "restaurant": "restaurant", "fast_food": "fastfood", "food_court": "fastfood",
+	"mall": "shopping", "department_store": "shopping", "marketplace": "shopping",
+	"doctors": "doctor", "dentist": "doctor", "clinic": "doctor", "hospital": "doctor",
+	"pharmacy": "pharmacy", "bank": "service", "post_office": "service",
 }
 
 const geofabrik = "https://download.geofabrik.de/europe/germany"

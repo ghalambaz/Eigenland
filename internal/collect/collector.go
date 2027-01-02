@@ -80,12 +80,12 @@ func (c *Collector) StartDue(ctx context.Context) error {
 			) AND NOT EXISTS (
 				SELECT 1 FROM job j, collection_area a
 				WHERE j.source = $2
-				  AND (j.status = 'ok' AND j.started_at > now() - make_interval(secs => $3)
+				  AND (j.status = 'ok' AND j.started_at > now() - make_interval(secs => $3) AND j.started_at > $5
 				       AND (j.started_at > a.updated_at
 				            OR $4 <> '' AND ST_Area(ST_Difference(part_in($4), j.area)::geography) < 10000)
 				       OR j.status = 'failed' AND j.started_at > now() - interval '6 hours'
 				          AND j.message <> 'app was stopped' AND j.started_at > a.updated_at)
-			)`, pq.Array(states), src.Key, c.refresh.Seconds(), src.State).Scan(&due)
+			)`, pq.Array(states), src.Key, c.refresh.Seconds(), src.State, src.Since).Scan(&due)
 		if err != nil {
 			return err
 		}

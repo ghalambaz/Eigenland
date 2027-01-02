@@ -4,8 +4,9 @@ import type { PlaceKind } from '../api/client';
 import { t } from './i18n';
 
 export const KINDS: [PlaceKind, string][] = [
-  ['station', '#1d4e89'], ['bus', '#4a82b8'], ['supermarket', '#b5540f'], ['kindergarten', '#b0368a'],
-  ['school', '#6b4fbb'], ['culture', '#7a6a3a'], ['fuel', '#444b52'],
+  ['station', '#1d4e89'], ['bus', '#4a82b8'], ['supermarket', '#b5540f'], ['shopping', '#00796b'], ['restaurant', '#b3261e'],
+  ['fastfood', '#c77700'], ['doctor', '#d6336c'], ['pharmacy', '#2e7d32'], ['service', '#0e7490'], ['fuel', '#444b52'],
+  ['kindergarten', '#b0368a'], ['school', '#6b4fbb'], ['culture', '#7a6a3a'],
 ];
 // For a line without an official color.
 export const MODE_COLOR: Record<string, string> = { 'U-Bahn': '#0b5fa5', 'S-Bahn': '#1f8a4c', Train: '#8a1f2d', Tram: '#c2410c', Ferry: '#0e7490', Bus: '#7c3aed' };
@@ -25,6 +26,12 @@ function drawIcon(kind: PlaceKind, color: string) {
   if (kind === 'station') { c.beginPath(); c.roundRect(11, 8, 14, 17, 4); c.fill(); box(color, 13, 11, 10, 6); c.fillStyle = color; dot(14.5, 21, 1.5); dot(21.5, 21, 1.5); shape([13, 25, 11, 29]); c.stroke(); shape([23, 25, 25, 29]); c.stroke(); }
   else if (kind === 'bus') { c.font = 'bold 20px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('H', 18, 19); }
   else if (kind === 'supermarket') { shape([8, 10, 12, 10, 15, 22, 25, 22]); c.stroke(); shape([13, 13, 28, 13, 25, 19, 15, 19]); c.fill(); dot(16, 26, 2); dot(24, 26, 2); }
+  else if (kind === 'shopping') { c.beginPath(); c.arc(18, 14, 4.5, Math.PI, 0); c.stroke(); shape([11, 14, 25, 14, 27, 28, 9, 28]); c.fill(); }
+  else if (kind === 'restaurant') { for (const x of [10, 13.5, 17]) box('#fff', x, 8, 2, 7); box('#fff', 10, 14, 9, 3); box('#fff', 13, 16, 3, 12); c.beginPath(); c.ellipse(24, 14, 3, 7, 0, 0, 7); c.fill(); box('#fff', 22.5, 18, 3, 10); }
+  else if (kind === 'fastfood') { c.beginPath(); c.arc(18, 16, 10, Math.PI, 0); c.fill(); box('#fff', 8, 19, 20, 3); c.beginPath(); c.roundRect(8, 24, 20, 4, 2); c.fill(); }
+  else if (kind === 'doctor') { box('#fff', 14.5, 8, 7, 20); box('#fff', 8, 14.5, 20, 7); }
+  else if (kind === 'pharmacy') { c.translate(18, 18); c.rotate(-Math.PI / 4); c.beginPath(); c.roundRect(-11, -5.5, 22, 11, 5.5); c.fill(); box(color, -1, -5.5, 2, 11); }
+  else if (kind === 'service') { c.font = 'bold 22px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('€', 18, 19); }
   else if (kind === 'kindergarten') { dot(18, 11.5, 4.5); shape([18, 16, 26, 28, 10, 28]); c.fill(); }
   else if (kind === 'school') { shape([6, 15, 18, 9, 30, 15, 18, 21]); c.fill(); box('#fff', 12, 20, 12, 6); box('#fff', 27, 15, 2, 9); }
   else if (kind === 'culture') { shape([8, 15, 18, 8, 28, 15]); c.fill(); for (const x of [11, 16.5, 22]) box('#fff', x, 17, 3, 8); box('#fff', 8, 26, 20, 3); }
