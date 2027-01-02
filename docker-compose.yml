@@ -12,7 +12,10 @@ services:
     restart: unless-stopped
 
   app:
-    build: .
+    build:
+      context: .
+      args:
+        VERSION: ${VERSION:-dev} # from the Makefile
     environment:
       DATABASE_URL: postgres://eigenland:eigenland@db:5432/eigenland?sslmode=disable
       # The Claude model for the book and the web search. Each user adds an own API key in the app.

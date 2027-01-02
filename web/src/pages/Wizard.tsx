@@ -6,6 +6,7 @@ import LanguageChoice from '../components/LanguageChoice';
 import { houseCount, LoanChoice, MoneyFields, OfferFields } from '../components/LoanFields';
 import { budgetOf, buildingCost, money, type Finance, type Values } from '../lib/calc';
 import { t, type Language } from '../lib/i18n';
+import { Brand } from '../components/Brand';
 
 const TITLES = ['How many houses are you planning?', 'Who applies for the loan?', 'Income and savings', 'Your house', 'Your estimate'];
 
@@ -16,7 +17,7 @@ export default function Wizard({ initial, values, error, onDone, onLanguage }: {
   const go = (next: number) => { setSlide(next > step ? 'step-next' : 'step-back'); setStep(next); };
   const budget = budgetOf(f, values), building = buildingCost(f, values), left = budget.budget - building.sum;
   return <div className="wizard-wrap"><div className="wizard">
-    <div className="row" style={{ justifyContent: 'space-between' }}><div className="brand" dir="ltr" style={{ padding: 0 }}><span className="brand-mark">e</span><span>eigenland</span></div><span className="tiny">{t('SETUP · {n} OF 5', { n: step + 1 })}</span></div>
+    <div className="row" style={{ justifyContent: 'space-between' }}><Brand style={{ padding: 0 }} /><span className="tiny">{t('SETUP · {n} OF 5', { n: step + 1 })}</span></div>
     <div className="progress"><span style={{ width: `${(step + 1) * 20}%` }} /></div>
     <div key={step} className={slide}>
     <h1>{t(TITLES[step])}</h1><p className="intro">{t('You can change everything later in My settings.')}</p>

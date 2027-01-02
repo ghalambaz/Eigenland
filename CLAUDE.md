@@ -15,6 +15,8 @@ The full plan (phases P0-P9) is in Notion: "Grund — Land Finder by Building" (
   `v0.2` = second ...): `make push` makes the missing tags and pushes to https://github.com/ghalambaz/Eigenland.
   The repository is public: never commit users, salary, savings, notes, plots, `.env` or `backups/`, and no
   personal numbers as default values. The history before GitHub is in `backups/history-before-github.bundle`.
+- The number next to the app name (`VERSION` in the Makefile, `Brand.tsx`) is the last commit of `main` in the build, "+" = built with
+  changes that are not committed. So build again after the commit; build only with `make`, else it shows "dev".
 - Never run `docker compose down -v`
   without asking: it deletes the collected data.
 

@@ -886,4 +886,6 @@ export const FA: Record<string, string> = {
   'Change priorities': 'تغییر اولویت‌ها',
   'House and money': 'خانه و پول',
   'Points for each priority': 'امتیاز هر اولویت',
+  'Version {version}': 'نسخه {version}',
+  'with changes that are not committed yet': 'همراه با تغییرهایی که هنوز commit نشده‌اند',
 };

@@ -3,7 +3,9 @@ WORKDIR /ui
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
 COPY web ./
-RUN npm run build
+# The number next to the app name, see Makefile.
+ARG VERSION=dev
+RUN VITE_VERSION=$VERSION npm run build
 
 FROM golang:1.27-alpine AS app
 WORKDIR /src

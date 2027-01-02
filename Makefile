@@ -1,6 +1,10 @@
 # Eigenland: short commands. Write "make" to see the list.
 PORT ?= 9090
 export PORT
+# The version in the app: every commit on main is one number, like the tags of "make push".
+# "+" = built with changes that are not committed yet. Without git: dev.
+VERSION = $(shell n=$$(git rev-list --count "$$(git merge-base HEAD main)" 2>/dev/null) && echo "v0.$$n$$(git status --porcelain -- web internal cmd | grep -q . && echo +)" || echo dev)
+export VERSION
 URL := http://localhost:$(PORT)
 
 .DEFAULT_GOAL := help

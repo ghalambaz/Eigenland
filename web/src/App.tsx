@@ -19,6 +19,7 @@ import PlotsPage from './pages/PlotsPage';
 import SourcesPage from './pages/SourcesPage';
 import Wizard from './pages/Wizard';
 import { prioritiesOf } from './lib/score';
+import { Brand, Version } from './components/Brand';
 
 const PAGES = [['Map', MapIcon], ['Plots', MapPin], ['Companies', Building2], ['Notes', NotebookPen], ['Book', BookOpen], ['Ask AI', MessageCircle], ['Sources', Link2], ['Settings', Settings], ['Admin', Shield]] as const;
 type Page = typeof PAGES[number][0];
@@ -29,8 +30,6 @@ function upgradeFinance(old: Record<string, unknown>) {
   const { applicants, netPerPerson, savings, otherLoans, ...rest } = old as unknown as Family & Record<string, unknown>;
   return { ...rest, families: [{ applicants, netPerPerson, savings, otherLoans }, ...DEFAULT_FINANCE.families.slice(1)] };
 }
-
-const Brand = () => <div className="brand" dir="ltr"><span className="brand-mark">e</span><span>eigenland</span></div>;
 
 const merged = (settings: Record<string, unknown>) => {
   // weights = saved before the priority list existed: turned into a list.
@@ -110,7 +109,7 @@ function Home({ login, me, onLogin, onLogout }: { login: Login; me: NonNullable<
   return <div className="app-shell">
     <aside className="sidebar"><Brand /><Sliding className="nav">{buttons}</Sliding><div className="sidebar-bottom"><div className="user-mini"><div className="avatar">{user[0]}</div><div className="user-copy"><b style={{ fontSize: 13 }}><bdi>{user}</bdi></b><small>{me.admin ? t('Admin') : t('User')}</small></div></div></div></aside>
     <main className="main">
-      <div className="topbar"><div><div className="eyebrow">{state ? areaName(state.area.label) : '...'}{running && t(' · collecting data ...')}</div><h1>{t(page)}</h1></div><button className="btn" onClick={onLogout}><LogOut size={15} className="mirror" />{t('Switch user')}</button></div>
+      <div className="topbar"><div><div className="eyebrow">{state ? areaName(state.area.label) : '...'}{running && t(' · collecting data ...')}</div><h1>{t(page)}<Version /></h1></div><button className="btn" onClick={onLogout}><LogOut size={15} className="mirror" />{t('Switch user')}</button></div>
       {error && <p className="tag warn" style={{ margin: '14px 30px 0' }}>{error}</p>}
       {/* A new key for each page: the page enters softly. The map only fades, its bottom sheet is position:fixed. */}
       <div key={page} className={page === 'Map' ? 'page page-map' : 'page'}>
