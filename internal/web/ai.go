@@ -19,9 +19,9 @@ import (
 // Two AIs can help: a free model on this computer (Ollama) and Claude.
 //
 //	local   every user; nothing leaves this computer
-//	claude  the admin uses the login of Claude Code on this computer. Other users need
-//	        the switch of the admin and an API key: Anthropic does not allow that the
-//	        login of one person answers the questions of other people.
+//	claude  every user with an own API key (claude.go, key.go). Only the admin can also
+//	        use the login of Claude Code on this computer: Anthropic does not allow that
+//	        the login of one person answers the questions of other people.
 
 // LocalModel is the connection to Ollama. URL "" = not installed.
 type LocalModel struct {
@@ -83,52 +83,56 @@ func (l LocalModel) fill(ctx context.Context, rules, text string, schema json.Ra
 	return []byte(out.Message.Content), nil
 }
 
-// friendsMayAsk is the switch of the admin.
-func (s *Server) friendsMayAsk(ctx context.Context) bool {
-	var on bool
-	err := s.db.QueryRowContext(ctx, `SELECT coalesce((SELECT (value ->> 'friends')::boolean FROM setting WHERE key = 'ai'), false)`).Scan(&on)
+const errNoKey = userError("add your API key first: Settings, part \"AI\"")
+
+// askClaude takes the own API key of the user. Without a key, only the admin can ask,
+// with the login on this computer.
+func (s *Server) askClaude(ctx context.Context, u *user, q question) (agent.Answer, error) {
+	key, err := s.aiKey(ctx, u)
+	if err != nil { // never use the login when we do not know if there is a key
+		return agent.Answer{}, err
+	}
+	if key != "" {
+		return s.assistant.ask(ctx, key, q)
+	}
+	if !u.Admin {
+		return agent.Answer{}, errNoKey
+	}
+	free, err := wait(ctx, s.claudeSlots)
 	if err != nil {
-		log.Printf("AI switch: %v", err)
+		return agent.Answer{}, err
 	}
-	return on
+	defer free()
+	model := "sonnet"
+	if q.small {
+		model = "haiku"
+	}
+	return s.helper.Ask(ctx, agent.Request{System: q.rules, Prompt: talk(q.messages), Model: model, Schema: q.schema, Web: q.web})
 }
 
-// claude tells how this user may ask Claude: with which key (empty = the login on
-// this computer), and if at all. The login is only for the admin.
-func (s *Server) claude(ctx context.Context, u *user) (key string, ok bool) {
-	if u.Admin {
-		return "", true
-	}
-	return s.assistant.Key, s.assistant.Key != "" && s.friendsMayAsk(ctx)
-}
-
-// canAsk tells if questions about the book work for this user.
+// canAsk tells if Claude works for this user.
 func (s *Server) canAsk(ctx context.Context, u *user) bool {
-	_, ok := s.claude(ctx, u)
-	return ok && (s.assistant.Key != "" || s.helper.Ready(ctx))
+	key, err := s.aiKey(ctx, u)
+	if err != nil {
+		log.Printf("AI key: %v", err)
+		return false
+	}
+	return key != "" || u.Admin && s.helper.Ready(ctx)
 }
 
-// aiState tells the UI what this user can choose.
+// aiState tells the UI what this user can choose. keyEnd = the last letters of the own key.
 func (s *Server) aiState(w http.ResponseWriter, r *http.Request, u *user) {
-	_, ok := s.claude(r.Context(), u)
-	helper := s.helper.Ready(r.Context())
-	out := map[string]any{"local": s.local.ready(r.Context()), "localName": s.local.Model, "claude": ok && helper}
-	if u.Admin {
-		out["helper"], out["key"], out["friends"] = helper, s.assistant.Key != "", s.friendsMayAsk(r.Context())
-	}
-	send(w, http.StatusOK, out)
-}
-
-func (s *Server) saveAI(w http.ResponseWriter, r *http.Request, _ *user) {
-	var in struct { // in = input
-		Friends bool `json:"friends"`
-	}
-	if !readJSON(w, r, &in) {
+	key, err := s.aiKey(r.Context(), u)
+	if err != nil {
+		fail(w, http.StatusInternalServerError, "database error", err)
 		return
 	}
-	_, err := s.db.ExecContext(r.Context(), `INSERT INTO setting (key, value) VALUES ('ai', jsonb_build_object('friends', $1::boolean))
-		ON CONFLICT (key) DO UPDATE SET value = excluded.value`, in.Friends)
-	s.finish(w, nil, err)
+	out := map[string]any{"local": s.local.ready(r.Context()), "localName": s.local.Model, "claude": key != "", "keyEnd": key[max(0, len(key)-4):]}
+	if u.Admin {
+		helper := s.helper.Ready(r.Context())
+		out["helper"], out["claude"] = helper, key != "" || helper
+	}
+	send(w, http.StatusOK, out)
 }
 
 // wait takes a free place for one AI question, or gives up after some seconds.
@@ -152,6 +156,15 @@ func aiFail(w http.ResponseWriter, r *http.Request, err error) {
 	}
 	if errors.Is(err, errBusy) {
 		fail(w, http.StatusTooManyRequests, errBusy.Error(), nil)
+		return
+	}
+	if errors.Is(err, errNoKey) {
+		fail(w, http.StatusForbidden, errNoKey.Error(), nil)
+		return
+	}
+	var known userError
+	if errors.As(err, &known) {
+		fail(w, http.StatusBadGateway, known.Error(), nil)
 		return
 	}
 	fail(w, http.StatusBadGateway, "the AI gave no good answer, please try again", err)
@@ -194,7 +207,7 @@ func reallyFound(items []webItem, links []string) []webItem {
 	}
 	good := []webItem{}
 	for _, item := range items {
-		if goodLink(item.URL) && known[samePage(item.URL)] && strings.TrimSpace(item.Title) != "" {
+		if len(good) < 8 && goodLink(item.URL) && known[samePage(item.URL)] && strings.TrimSpace(item.Title) != "" {
 			good = append(good, item)
 		}
 	}
@@ -214,24 +227,13 @@ func (s *Server) searchWeb(w http.ResponseWriter, r *http.Request, u *user) {
 		fail(w, http.StatusBadRequest, "send 1 to 5 places", nil)
 		return
 	}
-	key, ok := s.claude(r.Context(), u)
-	if !ok {
-		fail(w, http.StatusForbidden, "the admin has not opened Claude for other users", nil)
-		return
-	}
 	language := "English"
 	if in.Language == "fa" {
 		language = "Farsi"
 	}
-	free, err := wait(r.Context(), s.claudeSlots)
-	if err != nil {
-		aiFail(w, r, err)
-		return
-	}
-	defer free()
 	now := time.Now()
-	answer, err := s.helper.Ask(r.Context(), agent.Request{System: fmt.Sprintf(webRules, now.Format(time.DateOnly), language),
-		Prompt: "Places: " + strings.Join(in.Places, "; "), Model: "sonnet", Schema: webSchema, Web: true, Key: key})
+	answer, err := s.askClaude(r.Context(), u, question{rules: fmt.Sprintf(webRules, now.Format(time.DateOnly), language),
+		messages: []message{{"user", "Places: " + strings.Join(in.Places, "; ")}}, schema: webSchema, web: true})
 	var out struct {
 		Items []webItem `json:"items"`
 	}

@@ -66,11 +66,7 @@ func TestReallyFound(t *testing.T) {
 func testAI(t *testing.T, conn *sql.DB, call func(method, path, body string, wantCode int) map[string]any, ollama *fakeOllama) {
 	t.Helper()
 	state := call("GET", "/api/ai", "", 200)
-	if state["local"] != true || state["claude"] != false || state["helper"] != false || state["friends"] != false {
-		t.Fatal(state)
-	}
-	call("PUT", "/api/admin/ai", `{"friends":true}`, 204)
-	if state = call("GET", "/api/ai", "", 200); state["friends"] != true {
+	if state["local"] != true || state["claude"] != false || state["helper"] != false || state["keyEnd"] != "" {
 		t.Fatal(state)
 	}
 	ollama.answer = `{"maxLandValue":500,"avoidFlood":false,"near":[{"kind":"station","maxWalkMinutes":5}],"region":"Hamburg","transport":2,"notSupported":["a lake"]}`
@@ -127,6 +123,74 @@ func newOllama(t *testing.T) *fakeOllama {
 			return
 		}
 		_ = json.NewEncoder(w).Encode(map[string]any{"message": message{"assistant", f.answer}})
+	}))
+	t.Cleanup(f.Close)
+	return f
+}
+
+// testKey checks that every user has an own key, and that only this key pays for the questions.
+func testKey(t *testing.T, call func(method, path, body string, wantCode int) map[string]any, api *fakeClaude) {
+	t.Helper()
+	call("POST", "/api/ai/wish", `{"text":"x","ai":"claude"}`, 403) // no key: the login of the admin stays closed
+	call("POST", "/api/ai/web", `{"places":["Winsen"],"language":"en"}`, 403)
+	call("POST", "/api/ask", `{"messages":[{"role":"user","content":"Hi"}]}`, 403)
+	if api.calls != 0 {
+		t.Fatal("a question without a key left the app")
+	}
+	for _, bad := range []string{"", "hello", "sk-ant-admin01-aaaaaaaaaaaaaaaaaaaaaaaa", "sk-ant-oat01-aaaaaaaaaaaaaaaaaaaaaaaa", "sk-ant-api03-wrongwrongwrongwrongwrong"} {
+		call("PUT", "/api/ai/key", `{"key":"`+bad+`"}`, 400)
+	}
+	if state := call("GET", "/api/ai", "", 200); state["claude"] != false || state["keyEnd"] != "" || state["helper"] != nil {
+		t.Fatal(state)
+	}
+	call("PUT", "/api/ai/key", `{"key":" `+goodTestKey+` "}`, 204)
+	if state := call("GET", "/api/ai", "", 200); state["claude"] != true || state["keyEnd"] != "WXYZ" {
+		t.Fatal(state)
+	}
+	for _, path := range []string{"/api/ai", "/api/login"} {
+		if strings.Contains(fmt.Sprint(call("GET", path, "", 200)), "sk-ant") {
+			t.Fatal(path, "shows the key")
+		}
+	}
+	if call("GET", "/api/book", "", 200)["ai"] != true {
+		t.Fatal("the book must be open for questions")
+	}
+	api.answer = `{"maxLandValue":500,"region":"Hamburg"}`
+	if got := call("POST", "/api/ai/wish", `{"text":"up to 500, Hamburg","ai":"claude"}`, 200); got["wish"].(map[string]any)["maxValue"] != 500.0 {
+		t.Fatal(got)
+	}
+	api.answer = `{"items":[{"title":"A","url":"https://a.example/1","place":"W","summary":"s","date":null},{"title":"B","url":"https://made.up","place":"W","summary":"s","date":null}]}`
+	if got := call("POST", "/api/ai/web", `{"places":["Winsen"],"language":"en"}`, 200); len(got["items"].([]any)) != 1 {
+		t.Fatal(got)
+	}
+	api.answer = "Hello"
+	if got := call("POST", "/api/ask", `{"messages":[{"role":"user","content":"Hi"}]}`, 200); got["answer"] != "Hello" {
+		t.Fatal(got)
+	}
+	call("DELETE", "/api/ai/key", "", 204)
+	call("POST", "/api/ai/wish", `{"text":"x","ai":"claude"}`, 403)
+	call("PUT", "/api/ai/key", `{"key":"`+goodTestKey+`"}`, 204)
+}
+
+const goodTestKey = "sk-ant-api03-abcdefghijklmnopqrstuvWXYZ"
+
+type fakeClaude struct {
+	*httptest.Server
+	answer string
+	calls  int
+}
+
+func newClaude(t *testing.T) *fakeClaude {
+	f := &fakeClaude{}
+	f.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		f.calls++
+		if r.Header.Get("x-api-key") != goodTestKey {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"stop_reason": "end_turn", "content": []any{
+			map[string]any{"type": "web_search_tool_result", "content": []any{map[string]string{"url": "https://a.example/1"}}},
+			map[string]string{"type": "text", "text": f.answer}}})
 	}))
 	t.Cleanup(f.Close)
 	return f

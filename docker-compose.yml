@@ -15,8 +15,7 @@ services:
     build: .
     environment:
       DATABASE_URL: postgres://eigenland:eigenland@db:5432/eigenland?sslmode=disable
-      # For "Ask AI". Write the key into the file .env, never into this file.
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # The Claude model for the book and the web search. Each user adds an own API key in the app.
       AI_MODEL: ${AI_MODEL:-claude-sonnet-5-6}
       DATA_DIR: /data
       # The free AI on this computer, see "make ai-local".

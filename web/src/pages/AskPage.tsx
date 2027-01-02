@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { RotateCcw, Send } from 'lucide-react';
+import { RotateCcw, Send, Settings } from 'lucide-react';
 import { ask, type Book, type Message } from '../api/client';
 import RichText, { type ChapterLinks } from '../lib/richText';
 import { rich, t } from '../lib/i18n';
+import KeyHelp from '../components/ai/KeyHelp';
 
 const IDEAS = ['How can I pay less purchase tax?', 'What does "Bereitstellungszinsen" mean?', 'با واحد دوم چقدر مالیات کم می‌شود؟', 'Which house type is cheapest for two families?'];
 const farsi = (text: string) => /[\u0600-\u06ff]/.test(text);
 
 // The talk lives in App, so it stays when you open a chapter and come back.
-export default function AskPage({ book, ai, admin, talk, onTalk, draft, onDraft, onOpen }: { book: Book; ai: boolean; admin: boolean; talk: Message[]; onTalk: (talk: Message[]) => void; draft: string; onDraft: (text: string) => void; onOpen: (id: string) => void }) {
+export default function AskPage({ book, ai, admin, talk, onTalk, draft, onDraft, onOpen, onSettings }: { book: Book; ai: boolean; admin: boolean; talk: Message[]; onTalk: (talk: Message[]) => void; draft: string; onDraft: (text: string) => void; onOpen: (id: string) => void; onSettings: () => void }) {
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
   const box = useRef<HTMLTextAreaElement>(null), end = useRef<HTMLDivElement>(null);
   useEffect(() => { const el = box.current; if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, []); // el = element
@@ -25,15 +26,11 @@ export default function AskPage({ book, ai, admin, talk, onTalk, draft, onDraft,
   };
 
   if (!ai) return <div className="content" style={{ maxWidth: 750 }}><div className="tile"><h2 className="section-title">{t('Connect the AI first')}</h2>
-    {!admin ? <p>{t('The book and its search work without AI. For questions, the admin must open the AI for other users (Settings, part "AI").')}</p> : <>
-      <p>{t('The book and its search work without AI. For questions, connect Claude in one of two ways.')}</p>
-      <h3>{t('With your Claude Code login on this computer')}</h3>
-      <p>{rich('In the project folder, run {command} and reload this page. This works only for you, the admin.', { command: <code dir="ltr">make ai-claude</code> })}</p>
-      <h3>{t('With an API key (you pay for each question, usually a few cents)')}</h3>
-      <ol className="ask-steps"><li>{rich('Open {link}, create a key and set a monthly limit.', { link: <a href="https://platform.claude.com" target="_blank" rel="noreferrer">platform.claude.com</a> })}</li>
-        <li>{rich('In the project folder, write this line into the file {file} (create the file if it is missing):', { file: <code dir="ltr">.env</code> })}<pre className="letter" dir="ltr">ANTHROPIC_API_KEY=your-key</pre></li>
-        <li>{rich('Run {command} and reload this page.', { command: <code dir="ltr">make restart</code> })}</li></ol>
-      <p className="tiny">{t('Never send the key to anybody, also not in a chat. Git ignores the file .env.')}</p></>}</div></div>;
+    <p>{t('The book and its search work without AI. Questions need your own API key. The local AI cannot answer them, because the book is too long for the small model.')}</p>
+    <button type="button" className="btn primary" onClick={onSettings}><Settings size={15} />{t('Open Settings')}</button>
+    <KeyHelp open />
+    {admin && <><h3>{t('With your Claude Code login on this computer')}</h3>
+      <p>{rich('In the project folder, run {command} and reload this page. This works only for you, the admin.', { command: <code dir="ltr">make ai-claude</code> })}</p></>}</div></div>;
 
   return <div className="content" style={{ maxWidth: 820 }}><div className="tile">
     <div className="row" style={{ justifyContent: 'space-between' }}><h2 className="section-title">{t('Ask the book')}</h2>{talk.length > 0 && <button className="btn" disabled={busy} onClick={() => { onTalk([]); setError(''); }}><RotateCcw size={14} />{t('New talk')}</button>}</div>

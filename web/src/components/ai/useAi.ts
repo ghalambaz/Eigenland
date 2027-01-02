@@ -7,7 +7,7 @@ export default function useAi(open: boolean) {
   useEffect(() => {
     if (!open) return;
     let old = false;
-    getAi().then(next => { if (!old) setAi(next); }).catch(() => { if (!old) setAi({ local: false, localName: '', claude: false }); });
+    getAi().then(next => { if (!old) setAi(next); }).catch(() => { if (!old) setAi({ local: false, localName: '', claude: false, keyEnd: '' }); });
     return () => { old = true; };
   }, [open]);
   return ai;

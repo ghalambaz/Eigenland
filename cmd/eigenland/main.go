@@ -62,9 +62,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	ai := web.Assistant{ // ai = artificial intelligence, for "Ask AI"
-		URL: "https://api.anthropic.com", Key: os.Getenv("ANTHROPIC_API_KEY"), Model: env("AI_MODEL", "claude-sonnet-5-6"),
-	}
+	ai := web.Assistant{URL: "https://api.anthropic.com", Model: env("AI_MODEL", "claude-sonnet-5-6")} // ai = artificial intelligence; the keys come from the users
 
 	local := web.LocalModel{URL: os.Getenv("OLLAMA_URL"), Model: env("LOCAL_MODEL", "qwen3.5:4b")}
 	helper := agent.NewClient(env("CLAUDE_SOCKET", "run/claude.sock"))

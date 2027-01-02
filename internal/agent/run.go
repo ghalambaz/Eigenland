@@ -43,7 +43,7 @@ func Handler(program string) http.Handler {
 		start := time.Now()
 		out, err := run(ctx, program, in)
 		// Never write the question into the log.
-		log.Printf("%s web=%v ownKey=%v %s error=%v", in.Model, in.Web, in.Key != "", time.Since(start).Round(time.Second), err)
+		log.Printf("%s web=%v %s error=%v", in.Model, in.Web, time.Since(start).Round(time.Second), err)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadGateway)
 			return
@@ -69,22 +69,16 @@ func arguments(in Request, systemFile string) []string {
 	if len(in.Schema) > 0 && string(in.Schema) != "null" {
 		args = append(args, "--json-schema", string(in.Schema))
 	}
-	if in.Key != "" {
-		args = append(args, "--bare") // bare = never uses the login of the owner
-	}
 	return args
 }
 
 // environment is a short list, so no secret of the owner goes to the program by accident.
-func environment(key string) []string {
+func environment() []string {
 	var list []string
 	for _, name := range []string{"HOME", "PATH", "USER", "LANG", "XDG_RUNTIME_DIR", "XDG_CONFIG_HOME", "DBUS_SESSION_BUS_ADDRESS"} {
 		if value, ok := os.LookupEnv(name); ok {
 			list = append(list, name+"="+value)
 		}
-	}
-	if key != "" {
-		list = append(list, "ANTHROPIC_API_KEY="+key)
 	}
 	return list
 }
@@ -101,7 +95,7 @@ func run(ctx context.Context, program string, in Request) (Answer, error) {
 		return Answer{}, err
 	}
 	cmd := exec.CommandContext(ctx, program, arguments(in, system)...) // cmd = command
-	cmd.Dir, cmd.Env, cmd.Stdin = dir, environment(in.Key), strings.NewReader(in.Prompt)
+	cmd.Dir, cmd.Env, cmd.Stdin = dir, environment(), strings.NewReader(in.Prompt)
 	cmd.WaitDelay = 5 * time.Second
 	var out, problem bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &problem

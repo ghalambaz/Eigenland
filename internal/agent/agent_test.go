@@ -52,18 +52,11 @@ echo '{"type":"result","is_error":false,"result":"hello","structured_output":{"n
 		t.Fatal(got, err)
 	}
 	args := file("args")
-	if !strings.Contains(args, "--tools\nWebSearch\n") || !strings.Contains(args, "--restricted") || strings.Contains(args, "Bash") || strings.Contains(args, "--bare") {
+	if !strings.Contains(args, "--tools\nWebSearch\n") || !strings.Contains(args, "--restricted") || strings.Contains(args, "Bash") {
 		t.Fatal("wrong rights:", args)
 	}
 	if strings.Contains(file("env"), "secret-of-the-owner") || file("prompt") != "question --tools Bash" {
 		t.Fatal("a secret went to the program")
-	}
-	// With a key the login of the owner is never used.
-	if _, err := client.Ask(t.Context(), Request{System: "rules", Prompt: "x", Model: "sonnet", Key: "friend-key"}); err != nil {
-		t.Fatal(err)
-	}
-	if args := file("args"); !strings.Contains(args, "--bare") || !strings.Contains(args, "--tools\n\n") || strings.Contains(args, "friend-key") || !strings.Contains(file("env"), "ANTHROPIC_API_KEY=friend-key") {
-		t.Fatal(args)
 	}
 	if _, err := client.Ask(t.Context(), Request{System: "rules", Prompt: "broken", Model: "sonnet"}); err == nil || !strings.Contains(err.Error(), "not logged in") {
 		t.Fatal(err)

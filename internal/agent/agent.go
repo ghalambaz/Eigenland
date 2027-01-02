@@ -15,16 +15,14 @@ import (
 	"time"
 )
 
-// Request is one question. Claude has no access to files or commands.
+// Request is one question. Claude has no access to files or commands. It uses the login of the
+// owner of this computer, and Anthropic allows that only for the questions of the owner.
 type Request struct {
 	System string          `json:"system"`
 	Prompt string          `json:"prompt"`
 	Model  string          `json:"model"`  // haiku or sonnet
 	Schema json.RawMessage `json:"schema"` // the form of the answer, null = normal text
 	Web    bool            `json:"web"`    // may search the web
-	// Key is the API key that pays for this question. Empty = the login of the owner
-	// of this computer. Anthropic allows that login only for the owner's own questions.
-	Key string `json:"key"`
 }
 
 type Answer struct {

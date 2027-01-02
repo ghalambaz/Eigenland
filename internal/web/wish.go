@@ -341,18 +341,9 @@ func (s *Server) readWish(w http.ResponseWriter, r *http.Request, u *user) {
 			answer, err = s.local.fill(ctx, wishRules, in.Text, wishSchema)
 		}
 	case "claude":
-		key, ok := s.claude(ctx, u)
-		if !ok {
-			fail(w, http.StatusForbidden, "the admin has not opened Claude for other users", nil)
-			return
-		}
-		var free func()
-		if free, err = wait(ctx, s.claudeSlots); err == nil {
-			defer free()
-			var got agent.Answer
-			got, err = s.helper.Ask(ctx, agent.Request{System: wishRules, Prompt: in.Text, Model: "haiku", Schema: wishSchema, Key: key})
-			answer = got.Data
-		}
+		var got agent.Answer
+		got, err = s.askClaude(ctx, u, question{rules: wishRules, messages: []message{{"user", in.Text}}, small: true, schema: wishSchema})
+		answer = got.Data
 	default:
 		fail(w, http.StatusBadRequest, "choose local or claude", nil)
 		return

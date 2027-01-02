@@ -1,29 +1,15 @@
 package web
 
 import (
-	"bytes"
-	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
-	"log"
 	"net/http"
 	"strings"
-	"time"
 	"unicode/utf8"
 
-	"eigenland/internal/agent"
 	"eigenland/internal/book"
 )
-
-// Assistant is the connection to the Claude API. Without a key only the admin can
-// ask, with Claude Code on this computer (see ai.go).
-type Assistant struct {
-	URL   string
-	Key   string
-	Model string
-}
 
 const askRules = `You are the assistant of "Eigenland", an app that helps people in Germany to find land and build a house.
 Answer from the book below. Rules:
@@ -47,10 +33,6 @@ type message struct {
 // ask sends the question and the last messages of this talk to the AI. Name,
 // salary, savings and plots of the user are not sent.
 func (s *Server) ask(w http.ResponseWriter, r *http.Request, u *user) {
-	if !s.canAsk(r.Context(), u) {
-		fail(w, http.StatusServiceUnavailable, "no AI is connected", nil)
-		return
-	}
 	var in struct {
 		Messages []message `json:"messages"`
 	}
@@ -62,26 +44,12 @@ func (s *Server) ask(w http.ResponseWriter, r *http.Request, u *user) {
 		fail(w, http.StatusBadRequest, err.Error(), nil)
 		return
 	}
-	// The admin asks with the login on this computer if the helper runs, everybody else with the key.
-	if u.Admin && s.helper.Ready(r.Context()) {
-		free, err := wait(r.Context(), s.claudeSlots)
-		if err == nil {
-			defer free()
-			var got agent.Answer
-			if got, err = s.helper.Ask(r.Context(), agent.Request{System: s.library.ask(), Prompt: talk(in.Messages), Model: "sonnet"}); err == nil {
-				send(w, http.StatusOK, map[string]string{"answer": got.Text})
-				return
-			}
-		}
+	answer, err := s.askClaude(r.Context(), u, question{rules: s.library.ask(), messages: in.Messages})
+	if err != nil {
 		aiFail(w, r, err)
 		return
 	}
-	answer, err := s.assistant.answer(r.Context(), s.library.ask(), in.Messages)
-	if err != nil {
-		fail(w, http.StatusBadGateway, err.Error(), nil)
-		return
-	}
-	send(w, http.StatusOK, map[string]string{"answer": answer})
+	send(w, http.StatusOK, map[string]string{"answer": answer.Text})
 }
 
 // talk writes the messages as one text, because Claude Code takes one question.
@@ -122,70 +90,4 @@ func checkMessages(messages []message) error {
 
 func askText(b *book.Book) string {
 	return fmt.Sprintf(askRules, b.Checked, b.English())
-}
-
-// answer calls the Messages API. The errors are written for the user, the
-// details go to the log.
-func (a Assistant) answer(ctx context.Context, rules string, messages []message) (string, error) {
-	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
-	defer cancel()
-	body, err := json.Marshal(map[string]any{
-		"model": a.Model, "max_tokens": 8000, "messages": messages,
-		// cache_control: the API remembers the book for some minutes, so the
-		// next questions cost much less.
-		"system": []any{map[string]any{"type": "text", "text": rules, "cache_control": map[string]string{"type": "ephemeral"}}},
-	})
-	if err != nil {
-		return "", err
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, a.URL+"/v1/messages", bytes.NewReader(body)) // req = request
-	if err != nil {
-		return "", err
-	}
-	req.Header.Set("content-type", "application/json")
-	req.Header.Set("x-api-key", a.Key)
-	req.Header.Set("anthropic-version", "2023-06-01")
-	res, err := http.DefaultClient.Do(req) // res = response
-	if err != nil {
-		log.Printf("AI: %v", err)
-		return "", errors.New("the AI service does not answer, please try again")
-	}
-	defer res.Body.Close()
-	text, err := io.ReadAll(io.LimitReader(res.Body, 2_000_000))
-	if err != nil {
-		log.Printf("AI: %v", err)
-		return "", errors.New("the AI service stopped in the middle, please try again")
-	}
-	if res.StatusCode != http.StatusOK {
-		log.Printf("AI: status %d: %.500s", res.StatusCode, text)
-		switch res.StatusCode {
-		case http.StatusUnauthorized, http.StatusForbidden:
-			return "", errors.New("the AI key is not valid, please check the file .env")
-		case http.StatusTooManyRequests, 529: // 529 = overloaded
-			return "", errors.New("the AI service is busy, please try again in a minute")
-		}
-		return "", errors.New("the AI service had an error, see: make logs")
-	}
-	var out struct {
-		Content []struct{ Type, Text string }
-		Stop    string `json:"stop_reason"`
-	}
-	if err := json.Unmarshal(text, &out); err != nil {
-		log.Printf("AI: %v", err)
-		return "", errors.New("the AI answer is not readable")
-	}
-	var answer strings.Builder
-	for _, block := range out.Content {
-		if block.Type == "text" {
-			answer.WriteString(block.Text)
-		}
-	}
-	if strings.TrimSpace(answer.String()) == "" {
-		log.Printf("AI: empty answer, stop reason %q", out.Stop)
-		return "", errors.New("the AI gave no answer, please ask in other words")
-	}
-	if out.Stop == "max_tokens" {
-		answer.WriteString("\n\n(The answer was too long and stops here.)")
-	}
-	return answer.String(), nil
 }

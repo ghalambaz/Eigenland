@@ -159,8 +159,9 @@ export const getAdvice = (question: { line: [number, number][]; weights: number[
 // Describe a place: the AI only makes filters (Wish), the search itself uses no AI.
 // The server accepts no other fields than these.
 export type AiName = 'local' | 'claude';
-// local and claude = this user can use it now. helper, key and friends only for the admin.
-export interface Ai { local: boolean; localName: string; claude: boolean; helper?: boolean; key?: boolean; friends?: boolean }
+// local and claude = this user can use it now. keyEnd = last 4 letters of the own API key, "" = no key.
+// helper only for the admin: the Claude Code login on this computer is connected.
+export interface Ai { local: boolean; localName: string; claude: boolean; keyEnd: string; helper?: boolean }
 export type NearKind = 'station' | 'supermarket' | 'school' | 'kindergarten' | 'culture';
 export interface Region { kind: 'district' | 'town' | 'part' | 'around'; name: string; town: string; lng: number; lat: number }
 export interface Wish {
@@ -171,7 +172,8 @@ export interface Reading { wish: Wish; regions: Region[]; unsure: string[]; left
 export interface WebItem { title: string; url: string; place: string; summary: string; date: string | null }
 export interface WebFound { items: WebItem[]; searchedAt: string }
 export const getAi = () => call<Ai>('/api/ai');
-export const saveAi = (friends: boolean) => call<void>('/api/admin/ai', 'PUT', { friends });
+export const saveKey = (key: string) => call<void>('/api/ai/key', 'PUT', { key });
+export const deleteKey = () => call<void>('/api/ai/key', 'DELETE');
 export const readWish = (text: string, ai: AiName, signal: AbortSignal) => call<Reading>('/api/ai/wish', 'POST', { text, ai }, signal);
 export const findPlaces = (wish: Wish, weights: number[], signal: AbortSignal) => call<Advice & { weights: number[] }>('/api/find', 'POST', { wish, weights }, signal);
 export const searchWeb = (places: string[], language: 'en' | 'fa', signal: AbortSignal) => call<WebFound>('/api/ai/web', 'POST', { places, language }, signal);

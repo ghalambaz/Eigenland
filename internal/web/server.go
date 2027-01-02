@@ -33,7 +33,7 @@ type Server struct {
 	assistant Assistant
 	local     LocalModel
 	helper    *agent.Client
-	// One question at a time for the local model, two for Claude.
+	// One question at a time for the local model, two for the Claude login of the admin.
 	localSlots, claudeSlots chan struct{}
 }
 
@@ -88,7 +88,8 @@ func New(jobs context.Context, db *sql.DB, collector *collect.Collector, ui fs.F
 	mux.HandleFunc("PUT /api/admin/book", s.needs(true, s.saveBook))
 	mux.HandleFunc("DELETE /api/admin/book", s.needs(true, s.originalBook))
 	mux.HandleFunc("GET /api/ai", s.needs(false, s.aiState))
-	mux.HandleFunc("PUT /api/admin/ai", s.needs(true, s.saveAI))
+	mux.HandleFunc("PUT /api/ai/key", s.needs(false, s.saveKey))
+	mux.HandleFunc("DELETE /api/ai/key", s.needs(false, s.deleteKey))
 	mux.HandleFunc("POST /api/ai/wish", s.needs(false, s.readWish))
 	mux.HandleFunc("POST /api/ai/web", s.needs(false, s.searchWeb))
 	mux.HandleFunc("POST /api/find", s.needs(false, s.find))

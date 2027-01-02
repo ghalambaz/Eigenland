@@ -106,7 +106,7 @@ Delete everything, also the data: `docker compose down -v`.
 - The book as a zip: every user can download it, an admin can change the texts and upload it
 - Describe a place in your own words (Map > Advisor > Describe): an AI turns the text into filters, and the app searches
   its own data with them. With Claude it can also look for building areas on the web
-- Ask AI: answers questions from the book (needs Claude, see below)
+- Ask AI: answers questions from the book (needs an own API key, see below)
 - Sources: every address the app takes data from, in groups with the date of the last check, and pages where towns
   offer building plots (the app does not read these pages)
 
@@ -116,24 +116,22 @@ The app works without any AI. There are two, and you can use both:
 
 | | Local | Claude |
 | --- | --- | --- |
-| Install | `make ai-local` (about 12 GB on the disk, 3 GB memory while it works) | `make ai-claude` (needs Go and a login in Claude Code) |
+| Install | `make ai-local` (about 12 GB on the disk, 3 GB memory while it works) | nothing: every user adds an own API key in Settings, part "AI" |
 | Describe a place | yes, about 20-60 seconds without a graphics card | yes, about 5 seconds |
-| Web search, questions about the book | no | yes |
+| Web search, questions about the book | no (the book is too long for the small model) | yes |
 | Your text goes to | nobody, it stays on this computer | Anthropic |
-| Who can use it | every user | the admin; other users only with an API key and the switch in Settings |
+| Who pays | free | the user with the key |
 
-`make ai-claude` starts a small helper on your computer. It runs Claude Code with your login, without files and commands.
-Anthropic does not allow that your login answers other people, so their questions need an API key, which costs money.
-The AI can be wrong: the app shows what it understood, and marks what you should check. Salary, savings and plots are never sent.
+Settings, part "AI", explains how to get a key and what a question costs. The key is checked at Anthropic (free) and saved
+in the database as normal text. Other users never see it, but the owner of the computer can read it, and a file of
+`make backup` contains it. So use a key only for this app, with a monthly limit.
 
-Create a key on https://platform.claude.com and write it into the file `.env` in this folder:
+Optional, only for the admin: `make ai-claude` starts a small helper on your computer. It runs Claude Code with your login,
+without files and commands, and is used when the admin has no own key. Anthropic does not allow that your login answers
+other people.
 
-```
-ANTHROPIC_API_KEY=your-key
-```
-
-Then run `make restart`. Git ignores `.env`. Another
-model: `AI_MODEL=claude-opus-5-6` in the same file. Only the questions and the book are sent.
+The AI can be wrong: the app shows what it understood, and marks what you should check. Salary, savings and plots are never
+sent. Another model for the book and the web search: `AI_MODEL=claude-opus-5-6` in the file `.env`, then `make restart`.
 
 ## How it works
 

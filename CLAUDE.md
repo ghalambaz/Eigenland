@@ -63,13 +63,15 @@ and price 30% for house companies, only reviews for the others; the same rule is
 both together. Every number needs a source with a date; without one leave it out. Checked on 30 Dec 2026, check again after
 six months. Own entries of the users stay in the table `company` (tab "Our list").
 Ask AI (`internal/web/ask.go`): sends the whole English book and the question to the Claude API.
-Never send salary, savings or plots. The key is in `.env`; never read or print it.
-Not tested with the real Claude API yet, only with a test server.
+Never send salary, savings or plots. Not tested with the real Claude API yet, only with a test server.
 
 AI (1 Jan 2027): `ai.go` (who may use which AI, web search), `wish.go` (description -> checked filters), `find.go` (search with hard
 limits, no AI), UI in `web/src/components/ai/`. Local = Ollama in Docker (`make ai-local`, qwen3.5:4b). Claude = `internal/agent` and
 `cmd/claude-helper`, a user service on this computer that runs `claude -p` with no tools or only WebSearch (`make ai-claude`, socket in `run/`).
-The login of Claude Code is only for the admin; other users need the admin switch and an API key (rule of Anthropic). The AI never gives
+Own API keys (2 Jan 2027): every user adds an own Anthropic key (`key.go`, column `app_user.ai_key`, plain text, never sent back to the
+browser and never written to the log); `claude.go` asks the API directly, without the helper. `askClaude` in `ai.go` chooses: own key first, else
+only for the admin the login of Claude Code (rule of Anthropic). There is no shared key and no admin switch any more. `strict` changes our forms
+to the rules of the API (no minimum, maximum, maxItems). Never read or print a key from the database. The AI never gives
 places or prices: it fills the form, and a value that is not in the text is marked "please check". Web results are shown only if the
 search really returned their address. After a change of `wishRules` test with the real local model, it is easy to confuse.
 

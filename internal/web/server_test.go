@@ -57,8 +57,8 @@ func TestAPI(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ollama, socket := newOllama(t), t.TempDir()+"/none"
-	handler := New(t.Context(), conn, collector, fstest.MapFS{"index.html": {Data: []byte("ui")}}, text, companies, Assistant{}, LocalModel{URL: ollama.URL, Model: "small"}, agent.NewClient(socket))
+	ollama, claude, socket := newOllama(t), newClaude(t), t.TempDir()+"/none"
+	handler := New(t.Context(), conn, collector, fstest.MapFS{"index.html": {Data: []byte("ui")}}, text, companies, Assistant{URL: claude.URL, Model: "m"}, LocalModel{URL: ollama.URL, Model: "small"}, agent.NewClient(socket))
 
 	var cookie *http.Cookie
 	call := func(method, path, body string, wantCode int) map[string]any {
@@ -167,7 +167,7 @@ func TestAPI(t *testing.T) {
 		t.Fatal(back)
 	}
 	cookie = admin
-	testShared(t, conn, call, &cookie)
+	testShared(t, conn, call, &cookie, claude)
 	cookie = admin
 	testPlots(t, conn, handler, call, admin)
 	testAI(t, conn, call, ollama)
@@ -255,7 +255,7 @@ func TestAPI(t *testing.T) {
 }
 
 // Companies, notes and admin rights. At the start the cookie belongs to the admin.
-func testShared(t *testing.T, conn *sql.DB, call func(method, path, body string, wantCode int) map[string]any, cookie **http.Cookie) {
+func testShared(t *testing.T, conn *sql.DB, call func(method, path, body string, wantCode int) map[string]any, cookie **http.Cookie, claude *fakeClaude) {
 	t.Helper()
 	admin := *cookie
 	login := func(name, password string) *http.Cookie {
@@ -282,7 +282,6 @@ func testShared(t *testing.T, conn *sql.DB, call func(method, path, body string,
 	if got := call("GET", "/api/book", "", 200); got["ai"] != false || len(got["book"].(map[string]any)["parts"].([]any)) != 12 {
 		t.Fatal("bad book")
 	}
-	call("POST", "/api/ask", `{"messages":[{"role":"user","content":"Hi"}]}`, 503) // no key
 	call("POST", "/api/notes", `{"title":" ","body":"","published":true}`, 400)
 	call("POST", "/api/notes", `{"title":"Secret draft","body":"x","published":false}`, 204)
 	var companyID, noteID string
@@ -296,14 +295,7 @@ func testShared(t *testing.T, conn *sql.DB, call func(method, path, body string,
 	call("DELETE", "/api/companies/"+companyID, "", 404)
 	call("PUT", "/api/notes/"+noteID, `{"title":"hacked","body":"","published":true}`, 404)
 	call("PUT", "/api/admin/users", `{"name":"Third","admin":true}`, 403)
-	// The switch is on, but without an API key the login of the admin stays closed for others.
-	call("PUT", "/api/admin/ai", `{"friends":true}`, 403)
-	call("POST", "/api/ai/wish", `{"text":"x","ai":"claude"}`, 403)
-	call("POST", "/api/ai/web", `{"places":["Winsen"],"language":"en"}`, 403)
-	if state := call("GET", "/api/ai", "", 200); state["local"] != true || state["claude"] != false || state["key"] != nil {
-		t.Fatal(state)
-	}
-
+	testKey(t, call, claude)
 	*cookie = admin
 	call("PUT", "/api/companies/"+companyID, strings.Replace(good, "Contacted", "Chosen", 1), 204) // the admin may
 	call("DELETE", "/api/notes/"+noteID, "", 404)                                                  // but a draft is private

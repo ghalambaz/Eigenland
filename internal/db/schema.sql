@@ -123,6 +123,7 @@ CREATE TABLE IF NOT EXISTS app_user (
     admin    boolean NOT NULL DEFAULT false,
     settings jsonb                          -- house and money settings; null = setup not done
 );
+ALTER TABLE app_user ADD COLUMN IF NOT EXISTS ai_key text; -- own API key of Anthropic, null = no key
 CREATE UNIQUE INDEX IF NOT EXISTS app_user_name ON app_user (lower(name));
 
 -- Builders and banks, added by the users. All users see them.
