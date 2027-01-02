@@ -66,7 +66,7 @@ CREATE TABLE IF NOT EXISTS setting (
 CREATE TABLE IF NOT EXISTS place (
     source   text NOT NULL,
     ext_id   text NOT NULL,                 -- id given by the source
-    kind     text NOT NULL,                 -- station, bus, or one of placeKinds in collect/places.go
+    kind     text NOT NULL,                 -- station, bus, locker, or one of placeKinds in collect/places.go
     name     text,
     modes    text,                          -- only stops: "U-Bahn, Bus"
     lines    text,                          -- only stops: "U1, 26, 167", the busiest first

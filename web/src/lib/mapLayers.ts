@@ -5,7 +5,7 @@ import { t } from './i18n';
 
 export const KINDS: [PlaceKind, string][] = [
   ['station', '#1d4e89'], ['bus', '#4a82b8'], ['supermarket', '#b5540f'], ['shopping', '#00796b'], ['restaurant', '#b3261e'],
-  ['fastfood', '#c77700'], ['doctor', '#d6336c'], ['pharmacy', '#2e7d32'], ['service', '#0e7490'], ['fuel', '#444b52'],
+  ['fastfood', '#c77700'], ['doctor', '#d6336c'], ['pharmacy', '#2e7d32'], ['service', '#0e7490'], ['locker', '#7b1f45'], ['fuel', '#444b52'],
   ['kindergarten', '#b0368a'], ['school', '#6b4fbb'], ['culture', '#7a6a3a'],
 ];
 // For a line without an official color.
@@ -32,6 +32,7 @@ function drawIcon(kind: PlaceKind, color: string) {
   else if (kind === 'doctor') { box('#fff', 14.5, 8, 7, 20); box('#fff', 8, 14.5, 20, 7); }
   else if (kind === 'pharmacy') { c.translate(18, 18); c.rotate(-Math.PI / 4); c.beginPath(); c.roundRect(-11, -5.5, 22, 11, 5.5); c.fill(); box(color, -1, -5.5, 2, 11); }
   else if (kind === 'service') { c.font = 'bold 22px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('€', 18, 19); }
+  else if (kind === 'locker') { box('#fff', 9, 11, 18, 16); box(color, 16.5, 11, 3, 16); box(color, 9, 16, 18, 2); }
   else if (kind === 'kindergarten') { dot(18, 11.5, 4.5); shape([18, 16, 26, 28, 10, 28]); c.fill(); }
   else if (kind === 'school') { shape([6, 15, 18, 9, 30, 15, 18, 21]); c.fill(); box('#fff', 12, 20, 12, 6); box('#fff', 27, 15, 2, 9); }
   else if (kind === 'culture') { shape([8, 15, 18, 8, 28, 15]); c.fill(); for (const x of [11, 16.5, 22]) box('#fff', x, 17, 3, 8); box('#fff', 8, 26, 20, 3); }

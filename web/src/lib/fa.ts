@@ -841,4 +841,8 @@ export const FA: Record<string, string> = {
   '1 bank or post office': '۱ بانک یا پست',
   '{n} banks and post offices': '{n} بانک و پست',
   'No bank or post office within {n} min': 'تا {n} دقیقه هیچ بانک یا پستی نیست',
+  // Parcel lockers
+  'Parcel locker': 'کمد بسته پستی', 'Parcel lockers (OpenStreetMap)': 'کمدهای بسته پستی (OpenStreetMap)',
+  '1 parcel locker': '۱ کمد بسته', '{n} parcel lockers': '{n} کمد بسته', 'No parcel locker within {n} min': 'تا {n} دقیقه هیچ کمد بسته‌ای نیست',
+  'Volunteers collect the OpenStreetMap data, so a parcel locker can be missing.': 'داده‌های OpenStreetMap را داوطلبان جمع می‌کنند، پس ممکن است یک کمد بسته در آن نباشد.',
 };

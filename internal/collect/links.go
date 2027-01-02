@@ -21,6 +21,8 @@ func readable(address string) string {
 		return address + "?SERVICE=WFS&REQUEST=GetCapabilities"
 	case strings.HasSuffix(address, "/package_search"):
 		return address + "?q=hvv+gtfs&sort=metadata_modified+desc"
+	case strings.HasSuffix(address, "/api/interpreter"): // Overpass only answers questions: show what it is
+		return "https://wiki.openstreetmap.org/wiki/Overpass_API"
 	case strings.HasSuffix(address, "/1/query"): // an ArcGIS service: show its description
 		return strings.TrimSuffix(address, "/1/query")
 	}

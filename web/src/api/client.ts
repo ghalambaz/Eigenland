@@ -4,7 +4,7 @@ import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import type { Values } from '../lib/calc';
 
 export interface Source {
-  key: string; kind: 'land' | 'transport' | 'places' | 'flood' | 'noise'; state: string; title: string; attribution: string;
+  key: string; kind: 'land' | 'transport' | 'places' | 'lockers' | 'flood' | 'noise'; state: string; title: string; attribution: string;
   status: 'none' | 'running' | 'ok' | 'failed'; message: string; zones: number;
   lastOk: string | null; finishedAt: string | null; inArea: boolean;
   links: string[];
@@ -20,7 +20,7 @@ export interface Zone {
   id: string; source: string; state: string; name: string | null; municipality: string | null; value: number;
   kind: 'house' | 'flat' | 'other'; use: string | null; plotSize: number | null; refDate: string | null; priceScore: number | null;
 }
-export type PlaceKind = 'station' | 'bus' | 'supermarket' | 'shopping' | 'restaurant' | 'fastfood' | 'doctor' | 'pharmacy' | 'service' | 'fuel' | 'kindergarten' | 'school' | 'culture';
+export type PlaceKind = 'station' | 'bus' | 'supermarket' | 'shopping' | 'restaurant' | 'fastfood' | 'doctor' | 'pharmacy' | 'service' | 'locker' | 'fuel' | 'kindergarten' | 'school' | 'culture';
 export interface Near { name: string | null; distance: number; walk: number; // walk = minutes, an estimate
   modes: string | null; lines: string | null; perHour: number | null }
 export interface Place {

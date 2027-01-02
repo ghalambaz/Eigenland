@@ -18,12 +18,19 @@ const SUMMARY: Record<PlaceKind, [string, string, string]> = {
   doctor: ['1 doctor or hospital', '{n} doctors and hospitals', 'No doctor or hospital within {n} min'],
   pharmacy: ['1 pharmacy', '{n} pharmacies', 'No pharmacy within {n} min'],
   service: ['1 bank or post office', '{n} banks and post offices', 'No bank or post office within {n} min'],
+  locker: ['1 parcel locker', '{n} parcel lockers', 'No parcel locker within {n} min'],
   fuel: ['1 gas station', '{n} gas stations', 'No gas station within {n} min'],
   kindergarten: ['1 kindergarten', '{n} kindergartens', 'No kindergarten within {n} min'],
   school: ['1 school', '{n} schools', 'No school within {n} min'],
   culture: ['1 culture place', '{n} culture places', 'No culture place within {n} min'],
 };
-const SECTIONS: PlaceKind[] = ['supermarket', 'shopping', 'restaurant', 'fastfood', 'doctor', 'pharmacy', 'service', 'fuel', 'kindergarten', 'school', 'culture'];
+const SECTIONS: PlaceKind[] = ['supermarket', 'shopping', 'restaurant', 'fastfood', 'doctor', 'pharmacy', 'service', 'locker', 'fuel', 'kindergarten', 'school', 'culture'];
+export const OSM_GAPS = 'Volunteers collect the OpenStreetMap data, so a parcel locker can be missing.';
+// Which collector must be ready, so that "none" is a true answer for this kind.
+export const placesReady = (state: AppState, kind: PlaceKind) => {
+  const source = kind === 'station' || kind === 'bus' ? 'transport' : kind === 'locker' ? 'lockers' : 'places';
+  return state.sources.some(s => s.kind === source && s.lastOk);
+};
 export const knownLines = (around: Around | undefined): Known => new Map(around?.lines.map(l => [l.line, l]));
 // The around answer of one point, kept like all other answers.
 export const useAround = (point: [number, number], count: number, version: string) =>
@@ -42,7 +49,7 @@ export default function Report({ point, saved, state, onSave, onShown, onFocus, 
   const around = asked.value;
   useEffect(() => { onShown(around ? { point, around } : null); }, [around]); // eslint-disable-line react-hooks/exhaustive-deps
   const keep = () => { if (count !== saved) onSave(count); }; // only when the slider is let go
-  const ready = (kind: PlaceKind) => state.sources.some(s => s.kind === (kind === 'station' || kind === 'bus' ? 'transport' : 'places') && s.lastOk);
+  const ready = (kind: PlaceKind) => placesReady(state, kind);
   const known = knownLines(around), found = (kind: PlaceKind) => around?.places[kind] ?? [];
   const summary = (Object.keys(SUMMARY) as PlaceKind[]).flatMap(kind => {
     const n = found(kind).length;
@@ -75,7 +82,7 @@ export default function Report({ point, saved, state, onSave, onShown, onFocus, 
         <small><bdi>{l.stop}</bdi> · {t('≈ {n} min', { n: l.walk })}</small></li>)}</ul>
         : <p className="note">{ready('station') ? t('No public transport within {n} min', { n: count }) : `${t('Public transport')}: ${t('No data')}`}</p>}
       {(['station', 'bus'] as const).map(kind => found(kind).length > 0 && <div key={kind}><b className="around-kind">{t(KIND_NAMES[kind])} <bdi>({raw(found(kind).length)})</bdi></b>{list(kind)}</div>)}
-      {SECTIONS.map(kind => <div key={kind}><h3 className="advice-title">{t(KIND_NAMES[kind])}{found(kind).length > 0 && <> <bdi>({raw(found(kind).length)})</bdi></>}</h3>{found(kind).length ? list(kind) : none(kind)}</div>)}
+      {SECTIONS.map(kind => <div key={kind}><h3 className="advice-title">{t(KIND_NAMES[kind])}{found(kind).length > 0 && <> <bdi>({raw(found(kind).length)})</bdi></>}</h3>{found(kind).length ? list(kind) : none(kind)}{kind === 'locker' && <p className="tiny">{t(OSM_GAPS)}</p>}</div>)}
     </div>}
   </>;
 }

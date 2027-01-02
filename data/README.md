@@ -21,6 +21,7 @@ The data belongs to these sources. Coordinates are rounded to about 10 cm, and s
 | Land values Niedersachsen | Landesamt für Geoinformation und Landesvermessung Niedersachsen (LGLN), © GDI-NI | [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0) |
 | Public transport | Hamburger Verkehrsverbund GmbH | [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0) |
 | Shops, schools, culture | © OpenStreetMap contributors, files from Geofabrik | [ODbL](https://opendatacommons.org/licenses/odbl/) |
+| Parcel lockers | © OpenStreetMap contributors, asked with Overpass | [ODbL](https://opendatacommons.org/licenses/odbl/) |
 | Flood risk Hamburg | Freie und Hansestadt Hamburg, BUKEA | [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0) |
 | Flood risk Niedersachsen | NLWKN Niedersachsen | [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0) |
 | Flood risk Schleswig-Holstein | Umweltdaten, Land Schleswig-Holstein (MEKUN) | no limits, no fees |

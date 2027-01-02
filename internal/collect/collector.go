@@ -152,6 +152,8 @@ func (c *Collector) job(ctx context.Context, src Source) {
 		collect = c.collectTransport
 	case "places":
 		collect = c.collectPlaces
+	case "lockers":
+		collect = c.collectLockers
 	case "flood":
 		collect = c.collectFlood
 	case "noise":

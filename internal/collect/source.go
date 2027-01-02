@@ -24,7 +24,7 @@ const userAgent = "Eigenland/0.1 (private land finder)"
 // To add land values of a state: add one Source here. The core does not change.
 type Source struct {
 	Key         string    `json:"key"`
-	Kind        string    `json:"kind"`   // land, transport, places, flood or noise
+	Kind        string    `json:"kind"`   // land, transport, places, lockers, flood or noise
 	State       string    `json:"state"`  // empty = more than one state, see States
 	States      []string  `json:"states"` // where it has data; empty = all of Germany
 	Title       string    `json:"title"`
@@ -51,7 +51,7 @@ func (s Source) In(state string) bool {
 // table is the database table of this kind of data.
 func (s Source) table() string {
 	switch s.Kind {
-	case "transport", "places":
+	case "transport", "places", "lockers":
 		return "place"
 	case "flood":
 		return "flood"
@@ -96,6 +96,11 @@ var Sources = []Source{
 		Since:       time.Date(2027, 1, 2, 0, 0, 0, 0, time.UTC), // restaurants, doctors and more are new
 		Attribution: "© OpenStreetMap contributors (ODbL), files from Geofabrik",
 		URL:         geofabrik,
+	},
+	{
+		Key: "lockers", Kind: "lockers", Title: "Parcel lockers (OpenStreetMap)",
+		Attribution: "© OpenStreetMap contributors (ODbL), asked with Overpass",
+		URL:         "https://overpass-api.de/api/interpreter",
 	},
 	{
 		Key: "flood-hamburg", Kind: "flood", State: "Hamburg", Title: "Flood risk Hamburg",

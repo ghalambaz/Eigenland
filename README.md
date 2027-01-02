@@ -83,8 +83,8 @@ Delete everything, also the data: `docker compose down -v`.
   own line, or compares up to 5 points, and says why
 - Map: public transport lines, and when you zoom in stations, stops, supermarkets, schools,
   kindergartens, culture and gas stations
-- Near a clicked point: also restaurants, fast food, shopping centers and markets, doctors, pharmacies, banks and post
-  offices. On the big map these are off at first, because there are thousands
+- Near a clicked point: also restaurants, fast food, shopping centers and markets, doctors, pharmacies, banks, post
+  offices and parcel lockers. On the big map these are off at first, because there are thousands
 - Directions between two places by public transport (hvv timetable, up to 5 ways), car, bicycle or on foot, and
   travel times from any point to your own places
 - Report for a place: lines, stops, supermarkets, schools ... within 1 to 30 minutes on foot
@@ -182,6 +182,7 @@ TEST_DATABASE_URL='postgres://eigenland:eigenland@localhost:5432/eigenland_test?
 - Niedersachsen: Landesamt für Geoinformation und Landesvermessung Niedersachsen (LGLN), © GDI-NI (dl-de/by-2-0)
 - Public transport: Hamburger Verkehrsverbund GmbH (dl-de/by-2-0)
 - Shops, schools, culture: © OpenStreetMap contributors (ODbL), files from Geofabrik
+- Parcel lockers: © OpenStreetMap contributors (ODbL), asked with Overpass
 - Flood risk: Freie und Hansestadt Hamburg, BUKEA; NLWKN Niedersachsen (dl-de/by-2-0);
   Umweltdaten, Land Schleswig-Holstein (MEKUN)
 - Noise: Umweltbundesamt; © Eisenbahn-Bundesamt (dl-de/by-2-0)

@@ -37,14 +37,20 @@ const read = <T,>(key: string, other: T): T => { try { return JSON.parse(localSt
 const write = (key: string, value: unknown) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ } };
 
 // Restaurants, doctors and so on are so many that they would cover the general map. They start
-// hidden, also for a list that was saved before they existed (once: the second key marks it).
-const CROWDED = ['shopping', 'restaurant', 'fastfood', 'doctor', 'pharmacy', 'service'];
+// hidden, also for a list that was saved before they existed: once for each group, its key marks it.
+const CROWDED: [string, string[]][] = [
+  ['eigenland.map.hidden.crowded', ['shopping', 'restaurant', 'fastfood', 'doctor', 'pharmacy', 'service']],
+  ['eigenland.map.hidden.locker', ['locker']],
+];
 function startHidden() {
-  const saved = read<string[]>('eigenland.map.hidden', []), list = Array.isArray(saved) ? saved : [];
-  if (read<unknown>('eigenland.map.hidden.crowded', false) === true) return list;
-  const next = [...new Set([...list, ...CROWDED])];
-  write('eigenland.map.hidden', next); write('eigenland.map.hidden.crowded', true);
-  return next;
+  const saved = read<string[]>('eigenland.map.hidden', []);
+  let list = Array.isArray(saved) ? saved : [];
+  for (const [marker, kinds] of CROWDED) {
+    if (read<unknown>(marker, false) === true) continue;
+    list = [...new Set([...list, ...kinds])];
+    write('eigenland.map.hidden', list); write(marker, true);
+  }
+  return list;
 }
 
 export default function MapPage(props: {
