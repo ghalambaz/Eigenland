@@ -471,14 +471,9 @@ html[dir=rtl] {
 .around-place small{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .nearby .around li,.nearby-sheet .around li{gap:6px}.nearby a.btn,.nearby-sheet a.btn{flex:none;text-decoration:none;color:#34433c}
 .place-card .maplibregl-popup-content{padding:10px 28px 10px 12px}.place-card .maplibregl-popup-content>div{display:grid;gap:3px;justify-items:start}.place-card .card-link{color:#27745b;font-weight:700;text-decoration:underline}
-/* Map legend with the priorities of the area score */
+/* Map legend and the card with the priorities */
 .legend-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.legend-head .btn{flex:none}
-.map-legend.editing{width:min(300px,calc(100% - 30px));max-height:calc(100% - 250px);overflow:auto;overscroll-behavior:contain;z-index:4}
-.legend-weights{border-top:1px solid #edf0ed;margin-top:10px;padding-top:10px;line-height:1.5}.legend-weights .btn{font-size:12px}.legend-weights>.row{position:sticky;bottom:-11px;background:#fff;padding:8px 0;margin:0}
 .people-help{margin:0;padding:0 13px 10px;line-height:1.55;display:grid;gap:5px}.guide ul.people-help li{padding-inline-start:0}
-@media(min-width:721px){.map-card.has-nearby .map-legend.editing{width:min(300px,calc(100% - 405px));min-width:190px}}
-@media(min-width:721px) and (max-width:1050px){.map-card.has-nearby .map-legend.editing{width:min(300px,calc(100% - 345px))}}
-@media(max-width:720px){.map-card .map-legend.editing{inset-inline:10px;width:auto;max-height:calc(100% - 170px);z-index:6}.map-card.has-weights .map-spot{display:none}}
 /* The list of priorities */
 .priorities{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:8px 0 12px;font-size:12.5px}.priorities .tiny,.panel .priorities .tiny{margin:0}
 .priority-list{position:relative;list-style:none;margin:4px 0 10px;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
@@ -489,3 +484,16 @@ html[dir=rtl] {
 .priority-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}.priority-chips button{display:flex;align-items:center;gap:5px;border:1px solid #dbe3dc;border-radius:999px;background:#fafbf9;color:#34433c;padding:4px 9px;font-size:12px}
 .priorities dl{margin:0;padding:0 13px 10px;display:grid;gap:6px;line-height:1.5}.priorities dt{font-weight:700}.priorities dd{margin:0}
 .advice-scroll{overflow-x:auto}
+.map-row{display:flex;flex-wrap:wrap;gap:8px}.map-toolbar .priority-button{display:flex;align-items:center;gap:6px;color:#27745b}
+.map-tools.editing{bottom:155px;inset-inline-end:50px;grid-template-rows:auto minmax(0,1fr);align-content:start;z-index:6;pointer-events:none}.map-tools.editing>*{pointer-events:auto}
+html[dir=rtl] .map-tools.editing{inset-inline-end:10px}
+.priority-card{background:#fff;border:1px solid #e4e9e4;border-radius:12px;padding:12px 13px;font-size:12px;line-height:1.5;min-width:0}.priority-card:focus{outline:none}
+.map-tools .priority-card{align-self:start;width:min(320px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;box-shadow:0 10px 35px #24302c2e}
+.priority-card .btn{font-size:12px}.priority-end{position:sticky;bottom:-12px;background:#fff;padding:8px 0;margin:0}.panel .priority-card{margin-bottom:12px}.panel .priority-end{bottom:-20px}
+.map-card.has-editor .nearby{display:none}
+.point-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.point-actions .btn{padding:9px 10px;font-size:12.5px;gap:6px}
+.point-score{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;margin-inline-end:auto;width:100%}.point-score .score{font-size:30px}
+.advice-priorities{width:100%;margin-bottom:10px;text-align:start}.advice-priorities svg{flex:none}
+/* Small windows: the card gets the whole height, the legend waits. */
+@media(max-width:1050px),(max-height:760px){.map-tools.editing{bottom:15px}.map-card.has-editor .map-legend{display:none}}
+@media(max-width:720px){.map-tools.editing{bottom:40px}.map-card.has-editor .map-actions{display:none}.panel .priority-end{bottom:-24px}}

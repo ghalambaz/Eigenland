@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { ArrowDown, ArrowUp, Euro, GripVertical, Plus, VolumeX, X } from 'lucide-react';
 import { ICONS } from '../lib/mapLayers';
 import { useMoveList } from '../lib/motion';
@@ -83,8 +83,23 @@ export default function Priorities({ priorities, onChange }: Props) {
   </div>;
 }
 
-// The list with the button to keep it. children = more buttons
-export function PrioritiesForm({ testing, onSave, children, ...list }: Props & { testing: boolean; onSave: () => void; children?: ReactNode }) {
-  return <><Priorities {...list} />
-    <div className="row"><button type="button" className="btn primary" disabled={!testing} onClick={onSave}>{t('Save as my default')}</button>{children}</div></>;
+// The card with the list: at the top of the map or of the side panel. Only one is open at a time.
+export function PriorityEditor({ testing, onSave, onClose, ...list }: Props & { testing: boolean; onSave: () => void; onClose: () => void }) {
+  const card = useRef<HTMLElement>(null), opener = useRef(document.activeElement as HTMLElement | null); // opener = gets the focus again
+  const close = () => { onClose(); const back = opener.current; setTimeout(() => back?.focus()); }; // after the render: the button can be hidden now
+  const latest = useRef(close);
+  latest.current = close;
+  useEffect(() => {
+    card.current?.focus({ preventScroll: true });
+    // Capture: this runs before the window "nearby", which leaves a used Escape alone.
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); latest.current(); } };
+    addEventListener('keydown', key, true);
+    return () => removeEventListener('keydown', key, true);
+  }, []);
+  return <section className="priority-card" ref={card} tabIndex={-1} aria-label={t('What is important to you?')}>
+    <b>{t('What is important to you?')}</b>
+    {testing && <div><span className="tag warn">{t('Testing - not saved')}</span></div>}
+    <Priorities {...list} />
+    <div className="row priority-end"><button type="button" className="btn primary" disabled={!testing} onClick={onSave}>{t('Save as my default')}</button><button type="button" className="btn" onClick={close}>{t('Close')}</button></div>
+  </section>;
 }

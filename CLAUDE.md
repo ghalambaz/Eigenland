@@ -43,7 +43,8 @@ Area score: rules in `area_scores` (`schema.sql`), 16 criteria with 0-100 points
 calculated by `score.go` after the last collector (or at the start, if zones have none). `cell` = squares of 300 m in all states where no house
 zone is: in Hamburg house zones are only narrow plots along the streets. The user has an order, no percentages (2 Jan 2027, Mohammad's wish):
 `priorities` in the user settings, the first of n counts n times, the last one once. Same formula in `total_score` and `web/src/lib/score.ts`,
-same names in `criteria` (`advice.go`). Old `weights` are changed to an order in `prioritiesOf`. UI: `Priorities.tsx`, `MapLegend.tsx`.
+same names in `criteria` (`advice.go`). Old `weights` are changed to an order in `prioritiesOf`. UI: `Priorities.tsx`, opened
+at the top of the map ("My priorities") or of the side panel; only one is open at a time (`editor` in `MapPage.tsx`).
 Plots with votes: `plots.go`.
 Book (English, Farsi, German terms): text files in `internal/book/chapters`, format in `book.go`.
 Facts were checked on 29 Dec 2026 (`internal/book/chapters/checked.txt`). On 30 Dec 2026 the whole book was reviewed: theory part `01b-basics.md` and the chapters power, permit, builder-bankrupt and rent-out are new. "≈" = guide value without a source.

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Compass, ListChecks, MapPinPlus, Route, SlidersHorizontal, Star } from 'lucide-react';
+import { ArrowLeft, Compass, House, ListChecks, ListOrdered, MapPinPlus, Route, Star } from 'lucide-react';
 import MapView from '../components/MapView';
 import Advisor, { type Marker, type Tool } from '../components/Advisor';
 import AreaScore from '../components/AreaScore';
@@ -10,6 +10,7 @@ import Ground from '../components/Ground';
 import NearBy from '../components/NearBy';
 import People from '../components/People';
 import MapLegend from '../components/MapLegend';
+import { PriorityEditor } from '../components/Priorities';
 import NearbyWindow, { type Shown } from '../components/NearbyWindow';
 import SettingsPanel from '../components/SettingsPanel';
 import OwnPrice from '../components/OwnPrice';
@@ -20,7 +21,7 @@ import { useMedia, usePanelDrag } from '../lib/motion';
 import { AVERAGES, AVERAGES_SOURCE } from '../lib/averages';
 import { getPlace, getPlots, type AppState, type Districts, type Place, type PlaceKind } from '../api/client';
 import { calculate, MAX_SAVED, money, savedAt, type Finance, type Values, ownPrice } from '../lib/calc';
-import type { Parts } from '../lib/score';
+import { areaScore, scoreText, type Parts } from '../lib/score';
 import type { Point } from '../lib/shape';
 import { ICONS, KINDS, type Area, type Part } from '../lib/mapLayers';
 import { KIND_NAMES } from '../lib/travel';
@@ -66,7 +67,7 @@ export default function MapPage(props: {
   const [point, setPoint] = useState<[number, number] | null>(props.view.point), [place, setPlace] = useState<Place | null>(null);
   const [panel, setPanel] = useState<'area' | 'settings' | 'advisor' | 'directions'>('area'), [open, setOpen] = useState(false), [error, setError] = useState('');
   const [color, setColor] = useState<'price' | 'area'>('price');
-  const [weighing, setWeighing] = useState(false); // weighing = the sliders in the map legend are open
+  const [editor, setEditor] = useState<'map' | 'panel' | null>(null); // editor = where the priorities are open
   const drag = usePanelDrag(setOpen);
   const [plots, setPlots] = useState<[number, number][]>([]);
   useEffect(() => { getPlots().then(all => setPlots(all.flatMap(p => p.lng !== null && p.lat !== null ? [[p.lng, p.lat] as [number, number]] : []))).catch(e => setError((e as Error).message)); }, []);
@@ -78,7 +79,9 @@ export default function MapPage(props: {
   const closeAdvisor = () => { setAdvisor(false); setTool('none'); setLine([]); setPoints([]); setMarkers([]); setPanel('area'); };
   // A click on the map also opens the window "nearby"; the details of an advisor place do not.
   const [nearby, setNearby] = useState(false), phone = useMedia('(max-width:720px)');
-  const showPlace = (lng: number, lat: number, window = true) => { setPoint([lng, lat]); setNearby(window); setPanel('area'); setOpen(true); if (phone) setWeighing(false); };
+  const showPlace = (lng: number, lat: number, window = true) => { setPoint([lng, lat]); setNearby(window); setPanel('area'); setOpen(true); if (phone) setEditor(null); };
+  // On a phone the open sheet would cover the card on the map.
+  useEffect(() => { if (phone && open) setEditor(e => e === 'map' ? null : e); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const [lines, setLines] = useState(() => read<unknown>('eigenland.map.lines', false) === true);
   const [hidden, setHidden] = useState<string[]>(startHidden);
   const [kinds, setKinds] = useState(false); // kinds = is the list "Places" open?
@@ -142,17 +145,28 @@ export default function MapPage(props: {
   const toggleStar = () => spot && props.onKeep({ savedPoints: star ? finance.savedPoints.filter(p => p !== star)
     : [...finance.savedPoints, { name: zone?.name ?? zone?.municipality ?? spot.district, lng: spot.point[0], lat: spot.point[1] }] });
 
+  // The priorities open on the map or in the side panel. The same button closes them again.
+  const edit = (where: 'map' | 'panel') => {
+    if (editor === where) { setEditor(null); return; }
+    setEditor(where);
+    if (where === 'map') { setColor('area'); setKinds(false); if (phone) setOpen(false); }
+  };
+  const priorityEditor = <PriorityEditor priorities={finance.priorities} testing={props.testing} onChange={priorities => props.onChange({ ...finance, priorities })} onSave={props.onSave} onClose={() => setEditor(null)} />;
+  const parts = place?.inside ? { ...place.score, price: zone?.priceScore ?? null } as Parts : null, total = parts && areaScore(parts, finance.priorities);
+
   const nearbyWindow = showNearby && <NearbyWindow point={point} place={answered.current === point ? place : null} state={state} saved={finance.walkMinutes}
     onSave={walkMinutes => props.onKeep({ walkMinutes })} onShown={setReported} onOnly={setOnly} onFocus={setFocus} onClose={() => setNearby(false)}
     onDetails={phone ? () => { setNearby(false); setOpen(true); } : undefined}
     onDirections={(name, p) => { setWay('transit'); openDirections([{ name: '', lng: point[0], lat: point[1] }, { name, lng: p.lng, lat: p.lat }]); }} />;
 
   return <div className="content full"><div className="map-layout" ref={drag}>
-    <div className={`map-card ${showNearby ? 'has-nearby' : ''} ${weighing ? 'has-weights' : ''}`}>
+    <div className={`map-card ${showNearby ? 'has-nearby' : ''} ${editor === 'map' ? 'has-editor' : ''}`}>
       <MapView state={state} districts={districts} finance={finance} values={values} color={color} plots={plots} point={point} center={props.view.point} selected={zone?.id ?? null} onPick={(lng, lat) => { setKinds(false); if (directing) clickDirections(lng, lat); else if (tool !== 'points') showPlace(lng, lat); else if (panel === 'advisor' && points.length < 5) setPoints([...points, [lng, lat]]); else if (panel !== 'advisor') showPlace(lng, lat); }}
         tool={panel === 'advisor' ? tool : 'none'} line={line} onLine={setLine} markers={markers} onMarker={text => { setPicked({ text }); setPanel('advisor'); setOpen(true); }} fit={fit} lines={lines} hidden={showNearby && only ? ALL_KINDS : hidden} route={shownRoute} ends={marks} area={area} focus={area ? focus : null} />
-      <div className="map-tools">
-        <Sliding className="map-toolbar">{(['price', 'area'] as const).map(c => <button key={c} className={color === c ? 'active' : ''} aria-pressed={color === c} onClick={() => { setColor(c); if (c === 'price') setWeighing(false); }}>{c === 'price' ? t('Price score') : t('Area score')}</button>)}</Sliding>
+      <div className={`map-tools ${editor === 'map' ? 'editing' : ''}`}>
+        <div className="map-row"><Sliding className="map-toolbar">{(['price', 'area'] as const).map(c => <button key={c} className={color === c ? 'active' : ''} aria-pressed={color === c} onClick={() => { setColor(c); if (c === 'price') setEditor(e => e === 'map' ? null : e); }}>{c === 'price' ? t('Price score') : t('Area score')}</button>)}</Sliding>
+          <div className="map-toolbar"><button className={`priority-button ${editor === 'map' ? 'active' : ''}`} aria-expanded={editor === 'map'} onClick={() => edit('map')}><ListOrdered size={15} />{t('My priorities')}</button></div></div>
+        {editor === 'map' ? priorityEditor : <>
         <div className="map-toolbar"><button className={lines ? 'active' : ''} aria-pressed={lines} onClick={toggleLines}>{t('Lines')}</button>
           <button className={kinds ? 'active' : ''} aria-expanded={kinds} onClick={() => setKinds(!kinds)}>{t('Places')}</button></div>
         {kinds && <div className="map-kinds">{KINDS.map(([kind]) => <label key={kind}><input type="checkbox" checked={!hidden.includes(kind)} onChange={() => toggleKind(kind)} /><img src={ICONS[kind].toDataURL()} alt="" />{t(KIND_NAMES[kind])}</label>)}
@@ -162,19 +176,19 @@ export default function MapPage(props: {
           <button className="map-advisor second" aria-pressed={!!star} disabled={!star && finance.savedPoints.length >= MAX_SAVED} title={star ? t('Remove from saved places') : undefined} onClick={toggleStar}><Star size={17} fill={star ? 'currentColor' : 'none'} /><span>{star ? t('Saved') : t('Save this place')}</span></button>
           {!star && finance.savedPoints.length >= MAX_SAVED && <span className="tag warn">{t('You have {n} saved places. Remove one first.', { n: MAX_SAVED })}</span>}
         </div>}
+        </>}
       </div>
       <div className="map-actions">
         {!advisor && <button className="map-advisor" onClick={openAdvisor}><Compass size={19} /><span>{t('Advisor')}</span></button>}
         {!directing && <button className="map-advisor second" onClick={() => openDirections()}><Route size={19} /><span>{t('Directions')}</span></button>}
       </div>
-      <MapLegend color={color} typePrice={state.missingStates.includes('Schleswig-Holstein')} editing={weighing} priorities={finance.priorities} testing={props.testing} onPriorities={priorities => props.onChange({ ...finance, priorities })} onSave={props.onSave}
-        onEditing={next => { setWeighing(next); if (next && phone) { setOpen(false); setKinds(false); } }} />
+      <MapLegend color={color} typePrice={state.missingStates.includes('Schleswig-Holstein')} editing={editor === 'map'} onEdit={() => edit('map')} />
       {!phone && nearbyWindow && <section className="nearby" aria-label={t('What is nearby?')}>{nearbyWindow}</section>}
     </div>
     {advisor && <div className={`panel map-panel ${open ? 'open' : ''}`} style={panel === 'advisor' ? undefined : { display: 'none' }}>
       <button className="panel-pull" onClick={() => setOpen(!open)} aria-label={open ? t('Make the panel small') : t('Open the panel')} />
-      <Advisor hidden={panel !== 'advisor'} state={state} finance={finance} values={values} testing={props.testing} line={line} points={points} tool={tool} onTool={next => { setTool(next); if (next !== 'none' && innerWidth <= 720) setOpen(false); }} onLine={setLine} onPoints={setPoints}
-        onMarkers={setMarkers} onFit={setFit} picked={picked} onDetails={([lng, lat]) => showPlace(lng, lat, false)} onPriorities={priorities => props.onChange({ ...finance, priorities })} onSave={props.onSave} onClose={closeAdvisor} /></div>}
+      <Advisor hidden={panel !== 'advisor'} state={state} finance={finance} values={values} line={line} points={points} tool={tool} onTool={next => { setTool(next); if (next !== 'none' && innerWidth <= 720) setOpen(false); }} onLine={setLine} onPoints={setPoints}
+        onMarkers={setMarkers} onFit={setFit} picked={picked} onDetails={([lng, lat]) => showPlace(lng, lat, false)} onEditPriorities={() => edit('map')} onClose={closeAdvisor} /></div>}
     {directing && <div className={`panel map-panel ${open ? 'open' : ''}`}>
       <button className="panel-pull" onClick={() => setOpen(!open)} aria-label={open ? t('Make the panel small') : t('Open the panel')} />
       <Directions ends={ends} aim={aim} changing={changing} onChanging={setChanging} places={finance.places} version={state.version} way={way} onWay={setWay} onEnds={setEnds} onRoute={setRoute}
@@ -184,8 +198,13 @@ export default function MapPage(props: {
       {nearbyWindow}</div>}
     {panel === 'advisor' || directing || phone && showNearby ? null : panel === 'settings' ? <SettingsPanel {...props} onClose={() => setPanel('area')} /> : <div className={`panel map-panel ${open ? 'open' : ''}`} data-turn={turn}>
       <div className="panel-head" onClick={() => setOpen(!open)}><div><div className="eyebrow"><bdi>{zone ? zone.municipality && zone.name ? `${zone.municipality} · ${zone.state}` : zone.state : place?.district ? `${place.district.name} · ${place.district.state}` : areaName(state.area.label)}</bdi></div>
-        <h2><bdi>{zone ? zone.name ?? zone.municipality ?? t('Selected zone') : place ? t('This place') : t('Click the map')}</bdi></h2></div>
-        <button className="btn" onClick={e => { e.stopPropagation(); setPanel('settings'); }}><SlidersHorizontal size={14} />{t('Settings')}</button></div>
+        <h2><bdi>{zone ? zone.name ?? zone.municipality ?? t('Selected zone') : place ? t('This place') : t('Click the map')}</bdi></h2></div></div>
+      <div className="point-actions">
+        {parts && <div className="point-score"><b className="score" style={{ color: total == null ? undefined : scoreText(total, 20, 80) }}>{total == null ? '–' : raw(total)}</b><span>{t('Area score')}</span></div>}
+        <button className="btn soft" aria-expanded={editor === 'panel'} onClick={() => edit('panel')}><ListOrdered size={15} />{t('Change priorities')}</button>
+        <button className="btn" onClick={() => { setEditor(null); setPanel('settings'); }}><House size={15} />{t('House and money')}</button>
+      </div>
+      {editor === 'panel' && priorityEditor}
       {props.testing && <p className="tag warn">{t('Testing - not saved')}</p>}
       {error && <p className="tag warn">{error}</p>}
       {props.view.plotId && <p className="note"><b>{t('Click the place of your plot')}</b>{t(', then click the button.')}</p>}
@@ -209,7 +228,7 @@ export default function MapPage(props: {
           landText={finance.loanFamilies > 1 ? t('Land, {n} × {size} m² (value +{percent}%)', { n: finance.loanFamilies, size: finance.plotSize, percent: Math.round((values.landMarketFactor - 1) * 100) }) : t('Land, {size} m² (value +{percent}%)', { size: finance.plotSize, percent: Math.round((values.landMarketFactor - 1) * 100) })} />
         <p className="tiny">{zone.use && <>{t('Use: {use}', { use: zone.use })}{MIXED[zone.use] && <> ({t(MIXED[zone.use])}). {t('Houses are normally allowed here. It can be louder than a pure living area.')}</>}<br /></>}{zone.plotSize && <>{t('Value is for a typical plot of {n} m²', { n: zone.plotSize })}<br /></>}{t('Value from {date} · collected {collected}', { date: day(zone.refDate), collected: day(source?.lastOk ?? null) })}<br />{rich('Source: {source}', { source: <bdi dir="ltr">{source?.attribution}</bdi> })}</p>
       </>}
-      {place?.inside && <><AreaScore parts={{ ...place.score, price: zone?.priceScore ?? null } as Parts} priorities={finance.priorities} testing={props.testing} onPriorities={priorities => props.onChange({ ...finance, priorities })} onSave={props.onSave} /><NearBy place={place} state={state} /><People place={place} state={state} /></>}
+      {place?.inside && <><AreaScore parts={parts!} priorities={finance.priorities} /><NearBy place={place} state={state} /><People place={place} state={state} /></>}
       {point && place?.district && <GetThere point={point} pointName={zone?.name ?? place.district.name} places={finance.places} version={state.version} onPlaces={places => props.onKeep({ places })}
         onOpen={target => { setWay('transit'); openDirections([{ name: '', lng: point[0], lat: point[1] }, target]); }} />}
       {place && point && <Ground place={place} point={point} basement={finance.basement} />}

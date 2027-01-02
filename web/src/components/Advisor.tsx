@@ -1,14 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Check, MapPin, Minus, PenLine, Search, Sparkles, X } from 'lucide-react';
+import { Check, ListOrdered, MapPin, Minus, PenLine, Search, Sparkles, X } from 'lucide-react';
 import { getAdvice, getPlace, type AppState } from '../api/client';
 import { maxValues, nameOf, option, ranking, reasons, whyFirst, type Found, type Option } from '../lib/advice';
 import { budgetOf, money, type Finance, type Values } from '../lib/calc';
-import { NAMES, scoreText, type Criterion } from '../lib/score';
+import { NAMES, scoreText } from '../lib/score';
 import { num, raw, t } from '../lib/i18n';
 import { enterInTurn, reduced } from '../lib/motion';
 import { crossesItself, type Point } from '../lib/shape';
 import { placeName } from '../lib/travel';
-import { PrioritiesForm } from './Priorities';
 import Describe, { type Wished } from './ai/Describe';
 import useAi from './ai/useAi';
 import WebSearch, { townNames } from './ai/WebSearch';
@@ -19,11 +18,11 @@ type Mode = 'find' | 'compare' | 'describe';
 
 const LETTERS = 'ABC';
 
-export default function Advisor({ hidden, state, finance, values, testing, line, points, tool, onTool, onLine, onPoints, onMarkers, onFit, picked, onDetails, onPriorities, onSave, onClose }: {
-  hidden: boolean; state: AppState; finance: Finance; values: Values; testing: boolean;
+export default function Advisor({ hidden, state, finance, values, line, points, tool, onTool, onLine, onPoints, onMarkers, onFit, picked, onDetails, onEditPriorities, onClose }: {
+  hidden: boolean; state: AppState; finance: Finance; values: Values;
   line: Point[]; points: Point[]; tool: Tool; onTool: (tool: Tool) => void; onLine: (line: Point[]) => void; onPoints: (points: Point[]) => void;
   onMarkers: (markers: Marker[]) => void; onFit: (points: Point[]) => void; picked: { text: string } | null; // picked = a click on a number in the map
-  onDetails: (point: Point) => void; onPriorities: (priorities: Criterion[]) => void; onSave: () => void; onClose: () => void;
+  onDetails: (point: Point) => void; onEditPriorities: () => void; onClose: () => void;
 }) {
   const [mode, setMode] = useState<Mode>('find'), [inside, setInside] = useState(false);
   const [budgetOnly, setBudgetOnly] = useState(false), [avoidFlood, setAvoidFlood] = useState(true);
@@ -115,8 +114,7 @@ export default function Advisor({ hidden, state, finance, values, testing, line,
     </> : mode === 'compare' && <p className="note">{points.length < 2 ? t('Click 2 to 5 places on the map. The advisor ranks them for you.') : points.length < 5 ? t('Click the map to add one more place (up to 5).') : t('This is the maximum: 5 places.')}
       {points.length > 0 && <> <button className="chapter-link" onClick={() => onPoints([])}>{t('Remove all')}</button></>}</p>}
 
-    {mode !== 'describe' && <details className="guide"><summary>{t('Your priorities: {list}', { list: priorities.slice(0, 3).map(key => t(NAMES[key])).join(t(', ')) + (priorities.length > 3 ? ' …' : '') })}</summary><div style={{ padding: '0 14px 12px' }}>
-      <PrioritiesForm priorities={priorities} onChange={onPriorities} testing={testing} onSave={onSave} /></div></details>}
+    {mode !== 'describe' && <button type="button" className="btn soft advice-priorities" onClick={onEditPriorities}><ListOrdered size={15} /><span>{t('Your priorities: {list}', { list: priorities.slice(0, 3).map(key => t(NAMES[key])).join(t(', ')) + (priorities.length > 3 ? ' …' : '') })}</span></button>}
     {mode === 'find' && <>
       <label className="advice-check"><input type="checkbox" checked={avoidFlood} onChange={e => setAvoidFlood(e.target.checked)} />{t('No places in official flood areas')}</label>
       <label className="advice-check"><input type="checkbox" checked={budgetOnly} disabled={budget <= 0} onChange={e => setBudgetOnly(e.target.checked)} />{t('Only places that fit my budget ({amount})', { amount: money(budget) })}</label>

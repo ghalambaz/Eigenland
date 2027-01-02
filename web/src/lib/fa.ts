@@ -867,9 +867,7 @@ export const FA: Record<string, string> = {
   'Move up': 'بالا',
   'Move down': 'پایین',
   'Add: {name}': 'افزودن: {name}',
-  'Change the priorities': 'تغییر اولویت‌ها',
   'How are the points calculated?': 'امتیازها چطور حساب می‌شوند؟',
-  'How good is the place, with your priorities': 'این محل با اولویت‌های شما چقدر خوب است',
   '{points} of 100': '{points} از ۱۰۰',
   'All other places': 'بقیه مکان‌ها',
   '400 m or less = 100, 2.5 km = 0.': '۴۰۰ متر یا کمتر = ۱۰۰، ۲٫۵ کیلومتر = ۰.',
@@ -884,4 +882,8 @@ export const FA: Record<string, string> = {
   '{kind}: {distance} away': '{kind}: در فاصله {distance}',
   '{kind}: the nearest is {distance} away': '{kind}: نزدیک‌ترین مورد در فاصله {distance} است',
   '{kind}: none within 5 km': '{kind}: تا ۵ کیلومتر موردی نیست',
+  'My priorities': 'اولویت‌های من',
+  'Change priorities': 'تغییر اولویت‌ها',
+  'House and money': 'خانه و پول',
+  'Points for each priority': 'امتیاز هر اولویت',
 };
