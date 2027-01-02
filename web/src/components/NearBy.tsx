@@ -17,7 +17,7 @@ export const FLOOD = {
   planned: 'Planned flood area (vorläufig gesichert). The same rules can already count.',
   risk: 'Flood risk area (Risikogebiet). Water can come here in a strong or very rare flood.',
 };
-export const far = (metres: number) => metres < 1000 ? `${raw(Math.round(metres / 10) * 10)} m` : `${raw((metres / 1000).toFixed(1))} km`;
+export const far = (metres: number) => metres < 1000 ? t('{n} m', { n: raw(Math.round(metres / 10) * 10) }) : t('{n} km', { n: raw((metres / 1000).toFixed(1)) });
 export const noiseText = (level: number) => {
   const range = { from: level, to: level + 4 };
   return level >= 75 ? t('75 dB(A) or more, extremely loud') : level >= 70 ? t('{from}-{to} dB(A), very loud', range) : level >= 65 ? t('{from}-{to} dB(A), loud', range)

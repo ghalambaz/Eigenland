@@ -33,7 +33,7 @@ export default function Compare({ plots, finance, values, sources }: { plots: Pl
 
   const lines: Line[] = [
     numbers(t('Asking price'), chosen.map(p => p.price), money, true),
-    { label: t('Size'), cells: chosen.map(p => `${num(p.size)} m²`) },
+    { label: t('Size'), cells: chosen.map(p => t('{n} m²', { n: num(p.size) })) },
     numbers(t('Price per m²'), facts.map(f => f.perMetre), money, true),
     { label: t('Official land value'), cells: cells(chosen.map(p => p.landValue), value => t('{value}/m²', { value: money(value) })) },
     numbers(t('Asking price compared with land value'), facts.map(f => f.difference), differenceText, true),

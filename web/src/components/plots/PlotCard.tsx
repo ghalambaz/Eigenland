@@ -20,7 +20,7 @@ export default function PlotCard({ plot: p, user, finance, values, onChanged, on
 
   return <div className={`tile plot-card ${p.status === 'rejected' ? 'rejected' : ''}`} data-key={p.id}><h3 dir="auto">{p.address}</h3>
     {flood && <p className="tag warn" style={{ display: 'block', color: '#b74e45', lineHeight: 1.5 }}>{t(FLOOD[flood])}</p>}
-    <div className="stat-grid"><div className="stat"><small>{t('Asking price')}</small><strong>{money(p.price)}</strong></div><div className="stat"><small>{t('Size')}</small><strong>{num(p.size)} m²</strong></div>
+    <div className="stat-grid"><div className="stat"><small>{t('Asking price')}</small><strong>{money(p.price)}</strong></div><div className="stat"><small>{t('Size')}</small><strong>{t('{n} m²', { n: num(p.size) })}</strong></div>
       <div className="stat"><small>{t('Price per m²')}</small><strong>{money(perMetre)}</strong></div><div className="stat"><small>{t('Area score')}</small><strong className={score === null ? 'muted' : ''} style={score === null ? undefined : { color: scoreText(score, 20, 80) }}>{score === null ? t('No data') : raw(score)}</strong></div></div>
     <p>{difference === null ? point ? t('No official land value for this place.') : t('Choose the place on the map to see the official land value.')
       : rich('Official land value: {value}/m². The asking price is {difference}.', { value: money(p.landValue!), difference: <b>{differenceText(difference)}</b> })}</p>
