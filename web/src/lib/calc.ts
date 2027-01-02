@@ -1,3 +1,4 @@
+import { DEFAULT_PRIORITIES, type Criterion } from './score';
 import { language, rtlNumber, type Language } from './i18n';
 import { metres } from './shape';
 
@@ -24,7 +25,7 @@ export interface Finance {
   houses: number; attached: boolean; houseSize: number; plotSize: number;
   basement: boolean; garage: boolean; flatRoof: boolean;
   heatPump: boolean; solar: boolean; workshop: boolean;
-  weights: number[]; // area score: land price, transport, supermarkets, culture, quiet; the sum is 100
+  priorities: Criterion[]; // area score: what counts, the most important first
   workshopTools: number; // € for foundation, power and machines of the workshop
   offer: Offer;
   language: Language; // the language of the screens, saved for each user
@@ -88,7 +89,7 @@ export const DEFAULT_FINANCE: Finance = {
   loanFamilies: 1, estimated: false,
   houses: 2, attached: true, houseSize: 130, plotSize: 350, basement: false, garage: false, flatRoof: false,
   language: 'en', places: DEFAULT_PLACES, mainPlace: null, walkMinutes: 10, landPrices: [], savedPoints: [],
-  heatPump: false, solar: false, workshop: false, workshopTools: 0, weights: [30, 30, 15, 10, 15],
+  heatPump: false, solar: false, workshop: false, workshopTools: 0, priorities: DEFAULT_PRIORITIES,
   offer: { on: false, total: 0, old: false, government: null, interest: null, governmentInterest: null, repayment: null, freeMonths: null },
 };
 
@@ -182,11 +183,4 @@ export function calculate(f: Finance, v: Values, landValue: number, state: strin
 export function plotTotal(price: number, state: string | null, f: Finance, v: Values): number | null {
   if (!state || !(state in PURCHASE_TAX)) return null;
   return price * f.loanFamilies / f.houses * (1 + feePercent(state) / 100) + buildingCost(f, v).sum;
-}
-
-// Change one weight and spread the rest, so the sum stays 100.
-export function changeWeight(weights: number[], index: number, value: number) {
-  const rest = weights.reduce((sum, n, i) => (i === index ? sum : sum + n), 0);
-  return weights.map((n, i) =>
-    i === index ? value : rest === 0 ? (100 - value) / (weights.length - 1) : (n / rest) * (100 - value));
 }

@@ -3,9 +3,10 @@ import { X } from 'lucide-react';
 import type { NearKind, Region, Wish } from '../../api/client';
 import { raw, t } from '../../lib/i18n';
 import { useMoveList } from '../../lib/motion';
-import { PARTS } from '../../lib/score';
 import { KIND_NAMES, placeName } from '../../lib/travel';
 
+// The five things that a description can weigh, in the order of Wish.importance.
+const TOPICS = ['Land price', 'Transport', 'Supermarkets', 'Culture', 'Quiet'];
 const IMPORTANCE = ['not said', 'a little', 'wanted', 'very important'];
 const REGIONS: Record<Region['kind'], string> = { district: 'District', town: 'Town', part: 'Part of town', around: '3 km around a stop' };
 const kindName = (kind: NearKind) => t(KIND_NAMES[kind]);
@@ -70,7 +71,7 @@ export default function Filters({ wish, regions, unsure, left, onChange }: {
         <Remove name={name} onClick={() => set({ travel: null }, 'travel')} /></span></div>; })()}
       <div className="ai-filter" data-key="flood" key="flood"><label className="advice-check"><input type="checkbox" checked={wish.avoidFlood} onChange={e => set({ avoidFlood: e.target.checked })} />{t('No places in official flood areas')}</label></div>
       {wish.importance.some(n => n > 0) ? <details className="ai-filter ai-priorities" data-key="importance" key="importance"><summary>{t('Priorities of this search')}</summary><div>
-        {PARTS.map(([key, part], i) => <label key={key}><span>{t(part)}</span><select value={wish.importance[i]} onChange={e => set({ importance: wish.importance.map((n, j) => j === i ? +e.target.value : n) })}>
+        {TOPICS.map((part, i) => <label key={part}><span>{t(part)}</span><select value={wish.importance[i]} onChange={e => set({ importance: wish.importance.map((n, j) => j === i ? +e.target.value : n) })}>
           {IMPORTANCE.map((word, n) => <option key={n} value={n}>{raw(n)} · {t(word)}</option>)}</select></label>)}
         <button type="button" className="chapter-link" onClick={() => set({ importance: [0, 0, 0, 0, 0] })}>{t('Use my own priorities')}</button></div></details>
         : <p className="tiny" data-key="own" key="own">{t('No priority was said: your own priorities are used.')}</p>}

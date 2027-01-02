@@ -83,13 +83,13 @@ func testAI(t *testing.T, conn *sql.DB, call func(method, path, body string, wan
 
 	find := func(part string, want int) map[string]any {
 		t.Helper()
-		out := call("POST", "/api/find", fmt.Sprintf(`{"weights":[30,30,15,10,15],"wish":{"maxValue":null,"minValue":null,"importance":[0,0,0,0,0],"avoidFlood":false,"near":[],"travel":null,"region":null%s}}`, part), 200)
+		out := call("POST", "/api/find", fmt.Sprintf(`{"priorities":["price","station","noise"],"wish":{"maxValue":null,"minValue":null,"importance":[0,0,0,0,0],"avoidFlood":false,"near":[],"travel":null,"region":null%s}}`, part), 200)
 		if n := len(out["places"].([]any)); n != want {
 			t.Fatalf("%s: %d places, want %d", part, n, want)
 		}
 		return out
 	}
-	if _, err := conn.Exec(`UPDATE zone SET s_price = 50, s_transport = 50 WHERE kind = 'house'`); err != nil {
+	if _, err := conn.Exec(`UPDATE zone SET scores = '{"price": 50, "station": 50}' WHERE kind = 'house'`); err != nil {
 		t.Fatal(err)
 	}
 	// There is one zone for houses: 435 €, in Hamburg, its middle is at 10.15, 53.575.
@@ -103,11 +103,11 @@ func testAI(t *testing.T, conn *sql.DB, call func(method, path, body string, wan
 	find(`,"near":[{"kind":"station","minutes":60}]`, 1) // "Stop 1" is 2.9 km away
 	find(`,"near":[{"kind":"station","minutes":40}]`, 0)
 	find(`,"near":[{"kind":"station","minutes":60},{"kind":"kindergarten","minutes":60}]`, 0)
-	if out := find(`,"importance":[1,3,0,0,0]`, 1); fmt.Sprint(out["weights"]) != "[25 75 0 0 0]" {
-		t.Fatal(out["weights"])
+	if out := find(`,"importance":[1,3,0,0,0]`, 1); fmt.Sprint(out["priorities"]) != "[station bus price]" {
+		t.Fatal(out["priorities"])
 	}
-	call("POST", "/api/find", `{"weights":[30,30,15,10,15],"wish":{"importance":[9,0,0,0,0]}}`, 400)
-	call("POST", "/api/find", `{"weights":[30,30,15,10,15],"wish":{"near":[{"kind":"pool","minutes":5}]}}`, 400)
+	call("POST", "/api/find", `{"priorities":["price","station","noise"],"wish":{"importance":[9,0,0,0,0]}}`, 400)
+	call("POST", "/api/find", `{"priorities":["price","station","noise"],"wish":{"near":[{"kind":"pool","minutes":5}]}}`, 400)
 }
 
 type fakeOllama struct {

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { Plot, Source } from '../../api/client';
 import { budgetOf, money, type Finance, type Values } from '../../lib/calc';
-import { PARTS } from '../../lib/score';
+import { NAMES } from '../../lib/score';
 import { num, raw, t } from '../../lib/i18n';
 import { differenceText, plotFacts, statusName } from './shared';
 
@@ -28,7 +28,7 @@ export default function Compare({ plots, finance, values, sources }: { plots: Pl
   const cells = <T,>(list: (T | null)[], show: (value: T) => ReactNode) => list.map(value => value === null ? noData : show(value));
   const numbers = (label: string, list: (number | null)[], show: (value: number) => ReactNode, lower?: boolean): Line => ({ label, cells: cells(list, show), best: best(list, lower) });
   // The score counts only as "best" when no plot misses a part that the user wants.
-  const complete = chosen.every(p => PARTS.every(([key], i) => finance.weights[i] < 1 || p.score[key] !== null));
+  const complete = chosen.every(p => finance.priorities.every(key => p.score[key] != null));
   const scores = facts.map(f => f.score);
 
   const lines: Line[] = [
@@ -40,7 +40,7 @@ export default function Compare({ plots, finance, values, sources }: { plots: Pl
     numbers(t('Your total'), facts.map(f => f.total), money, true),
     { label: t('Your budget'), cells: cells(facts.map(f => f.total), total => total <= budget ? t('Fits your budget.') : t('{amount} missing.', { amount: money(total - budget) })) },
     { label: t('Area score'), cells: cells(scores, raw), best: complete ? best(scores) : undefined },
-    ...PARTS.map(([key, name]) => numbers(t(name), chosen.map(p => p.score[key]), raw)),
+    ...finance.priorities.map(key => numbers(t(NAMES[key]), chosen.map(p => p.score[key] ?? null), raw)),
     // "No shape" is only an answer when the flood data of this state is collected.
     { label: t('Flood risk'), cells: chosen.map((p, i) => facts[i].flood ? <span className="bad">{t(FLOODS[facts[i].flood!])}</span>
       : facts[i].point && sources.some(s => s.kind === 'flood' && s.state === p.state && s.lastOk) ? t('No flood shape here') : noData) },

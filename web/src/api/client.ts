@@ -1,10 +1,10 @@
-import type { Parts } from '../lib/score';
+import type { Criterion, Parts } from '../lib/score';
 import { serverText, t } from '../lib/i18n';
 import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import type { Values } from '../lib/calc';
 
 export interface Source {
-  key: string; kind: 'land' | 'transport' | 'places' | 'lockers' | 'flood' | 'noise'; state: string; title: string; attribution: string;
+  key: string; kind: 'land' | 'transport' | 'places' | 'lockers' | 'flood' | 'noise' | 'people'; state: string; title: string; attribution: string;
   status: 'none' | 'running' | 'ok' | 'failed'; message: string; zones: number;
   lastOk: string | null; finishedAt: string | null; inArea: boolean;
   links: string[];
@@ -23,11 +23,17 @@ export interface Zone {
 export type PlaceKind = 'station' | 'bus' | 'supermarket' | 'shopping' | 'restaurant' | 'fastfood' | 'doctor' | 'pharmacy' | 'service' | 'locker' | 'fuel' | 'kindergarten' | 'school' | 'culture';
 export interface Near { name: string | null; distance: number; walk: number; // walk = minutes, an estimate
   modes: string | null; lines: string | null; perHour: number | null }
+// square = census 2022, the square kilometre around the place. town.source = key of the source.
+export interface People {
+  square: { age: number | null; under18: number | null; over65: number | null; year: number } | null;
+  town: { name: string; level: 'neighborhood' | 'town' | 'district'; income: number | null; median: number | null; incomeYear: number | null; source: string } | null;
+}
 export interface Place {
   inside: boolean; district: { id: string; name: string; state: string } | null; zones: Zone[];
   score: Omit<Parts, 'price'>;
   near: Partial<Record<PlaceKind, Near[]>>; flood: { kind: 'legal' | 'planned' | 'risk'; name: string | null }[];
   noise: { kind: 'road' | 'rail'; level: number }[]; // 55 = 55-59 dB(A), only main roads and railways
+  people?: People | null;
 }
 
 // Asked live from the official services. nosource = this state has no open data.
@@ -154,7 +160,7 @@ export const ask = (messages: Message[]) => call<{ answer: string }>('/api/ask',
 // minutes = public transport to the destination, only after a wish with a destination.
 export interface AdvicePlace { lng: number; lat: number; score: number; place: Place; minutes?: number }
 export interface Advice { checked: number; median: number | null; places: AdvicePlace[]; noPrice: AdvicePlace[] }
-export const getAdvice = (question: { line: [number, number][]; weights: number[]; maxValues: Record<string, number>; avoidFlood: boolean }) => call<Advice>('/api/advice', 'POST', question);
+export const getAdvice = (question: { line: [number, number][]; priorities: Criterion[]; maxValues: Record<string, number>; avoidFlood: boolean }) => call<Advice>('/api/advice', 'POST', question);
 
 // Describe a place: the AI only makes filters (Wish), the search itself uses no AI.
 // The server accepts no other fields than these.
@@ -165,7 +171,7 @@ export interface Ai { local: boolean; localName: string; claude: boolean; keyEnd
 export type NearKind = 'station' | 'supermarket' | 'school' | 'kindergarten' | 'culture';
 export interface Region { kind: 'district' | 'town' | 'part' | 'around'; name: string; town: string; lng: number; lat: number }
 export interface Wish {
-  maxValue: number | null; minValue: number | null; importance: number[]; avoidFlood: boolean; // importance 0-3, in the order of the weights
+  maxValue: number | null; minValue: number | null; importance: number[]; avoidFlood: boolean; // importance 0-3, price, transport, shops, culture, quiet
   near: { kind: NearKind; minutes: number }[]; travel: { name: string; lng: number; lat: number; minutes: number } | null; region: Region | null;
 }
 export interface Reading { wish: Wish; regions: Region[]; unsure: string[]; left: string[] }
@@ -175,5 +181,5 @@ export const getAi = () => call<Ai>('/api/ai');
 export const saveKey = (key: string) => call<void>('/api/ai/key', 'PUT', { key });
 export const deleteKey = () => call<void>('/api/ai/key', 'DELETE');
 export const readWish = (text: string, ai: AiName, signal: AbortSignal) => call<Reading>('/api/ai/wish', 'POST', { text, ai }, signal);
-export const findPlaces = (wish: Wish, weights: number[], signal: AbortSignal) => call<Advice & { weights: number[] }>('/api/find', 'POST', { wish, weights }, signal);
+export const findPlaces = (wish: Wish, priorities: Criterion[], signal: AbortSignal) => call<Advice & { priorities: Criterion[] }>('/api/find', 'POST', { wish, priorities }, signal);
 export const searchWeb = (places: string[], language: 'en' | 'fa', signal: AbortSignal) => call<WebFound>('/api/ai/web', 'POST', { places, language }, signal);

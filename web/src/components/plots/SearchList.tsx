@@ -20,7 +20,7 @@ const daysAgo = (text: string) => {
 // The places that the advisor finds best for this user.
 function WhereToSearch({ finance, values, onShow }: { finance: Finance; values: Values; onShow: (point: [number, number]) => void }) {
   const [advice, setAdvice] = useState<Advice | null>(null), [error, setError] = useState('');
-  const load = () => { setError(''); getAdvice({ line: [], weights: finance.weights, maxValues: {}, avoidFlood: true }).then(setAdvice).catch(e => setError((e as Error).message)); };
+  const load = () => { setError(''); getAdvice({ line: [], priorities: finance.priorities, maxValues: {}, avoidFlood: true }).then(setAdvice).catch(e => setError((e as Error).message)); };
   useEffect(load, []); // eslint-disable-line react-hooks/exhaustive-deps
   return <section className="search-part"><h2 className="section-title">{t('Where to search')}</h2>
     <p className="note">{t('The best areas for your priorities, without official flood areas. These are areas, not plots for sale.')}</p>
@@ -28,8 +28,8 @@ function WhereToSearch({ finance, values, onShow }: { finance: Finance; values: 
       : !advice ? <Skeleton cards={3} />
         : !advice.places.length ? <p className="note">{t('No place with a land price found.')}</p>
           : <div className="page-grid enter-list">{advice.places.slice(0, 5).map((found, i) => {
-            const o = option(found.lng, found.lat, found.place, finance.weights), name = nameOf(o), zone = houseZone(found.place); // o = one place of the ranking
-            const { good, bad } = reasons(o, finance.weights, finance, values, advice.median);
+            const o = option(found.lng, found.lat, found.place, finance.priorities), name = nameOf(o), zone = houseZone(found.place); // o = one place of the ranking
+            const { good, bad } = reasons(o, finance.priorities, finance, values, advice.median);
             return <div className="tile area-card" key={`${o.lng} ${o.lat}`}>
               <div className="area-head"><span className="advice-number">{raw(i + 1)}</span><span><b><bdi>{name.title}</bdi></b><small><bdi>{name.near}</bdi></small></span></div>
               <div className="stat-grid"><div className="stat"><small>{t('Area score')}</small><strong style={{ color: o.score === null ? undefined : scoreText(o.score, 20, 80) }}>{o.score === null ? t('No data') : raw(o.score)}</strong></div>

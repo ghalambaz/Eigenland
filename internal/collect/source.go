@@ -24,14 +24,14 @@ const userAgent = "Eigenland/0.1 (private land finder)"
 // To add land values of a state: add one Source here. The core does not change.
 type Source struct {
 	Key         string    `json:"key"`
-	Kind        string    `json:"kind"`   // land, transport, places, lockers, flood or noise
+	Kind        string    `json:"kind"`   // land, transport, places, lockers, flood, noise or people
 	State       string    `json:"state"`  // empty = more than one state, see States
 	States      []string  `json:"states"` // where it has data; empty = all of Germany
 	Title       string    `json:"title"`
 	Attribution string    `json:"attribution"` // the licence says we must show this
 	URL         string    `json:"-"`
 	Type        string    `json:"-"` // name of the list to read; empty = find it, see findTypes
-	Layers      []Layer   `json:"-"` // only for flood
+	Layers      []Layer   `json:"-"` // for flood the lists of shapes, for people the files with numbers
 	Since       time.Time `json:"-"` // a run before this moment misses something new, so it does not count
 	YearField   string    `json:"-"` // a field with a number. Set it if one list holds all years: we then ask only for the newest year
 }
@@ -57,6 +57,8 @@ func (s Source) table() string {
 		return "flood"
 	case "noise":
 		return "noise"
+	case "people":
+		return "people"
 	}
 	return "zone"
 }
@@ -64,6 +66,8 @@ func (s Source) table() string {
 const (
 	hamburgFlood  = "https://geodienste.hamburg.de/HH_WFS_HWRM_2_Zyklus"
 	holsteinWater = "https://umweltgeodienste.schleswig-holstein.de/WFS_UWAT"
+	censusFiles   = "https://www.destatis.de/static/DE/zensus/gitterdaten/"
+	borderService = "https://sgx.geodatenzentrum.de/wfs_vg250" // borders of all towns and districts, BKG
 )
 
 var Sources = []Source{
@@ -142,6 +146,36 @@ var Sources = []Source{
 		URL:         "https://geoinformation.eisenbahn-bundesamt.de/wfs/eba/services/wfs",
 		Type:        "app:Isophonenbaender",
 		YearField:   "isophonenart_id", // not a year: the kind of noise, see ldenMainLines
+	},
+	// Who lives where, see people.go. The licences were checked on 2 Jan 2027.
+	{
+		Key: "census", Kind: "people", Title: "Age of the people (census 2022)",
+		Attribution: "Statistische Ämter des Bundes und der Länder, Zensus 2022, dl-de/by-2-0",
+		Layers: []Layer{
+			{URL: censusFiles + "Durchschnittsalter_in_Gitterzellen.zip", Name: "average age"},
+			{URL: censusFiles + "Anteil_unter_18-jaehrige_in_Gitterzellen.zip", Name: "under 18"},
+			{URL: censusFiles + "Anteil_ab_65-jaehrige_in_Gitterzellen.zip", Name: "65 and older"},
+		},
+	},
+	{
+		Key: "income-hamburg", Kind: "people", State: "Hamburg", Title: "Income in Hamburg (neighborhoods)",
+		Attribution: "Statistisches Amt für Hamburg und Schleswig-Holstein, Hamburger Stadtteil-Profile, dl-de/by-2-0",
+		URL:         "https://geodienste.hamburg.de/wfs_regionalstatistische_daten_stadtteile",
+		Type:        "de.hh.up:regionalstatistische_daten_stadtteile",
+		Layers:      []Layer{{URL: "https://www.statistik-nord.de/fileadmin/Dokumente/Stadtteilprofile2026.xlsx"}},
+	},
+	{
+		Key: "income-schleswig-holstein", Kind: "people", State: "Schleswig-Holstein", Title: "Income in Schleswig-Holstein (towns)",
+		Attribution: "© Statistisches Amt für Hamburg und Schleswig-Holstein, Hamburg 2026; borders © BKG 2027 dl-de/by-2-0",
+		URL:         borderService, Type: "vg250:vg250_gem",
+		Layers: []Layer{{URL: "https://www.statistik-nord.de/fileadmin/Dokumente/Lohn-_und_Einkommensteuerstatistik_in_Schleswig-Holstein_2022_nach_Gemeinden.xlsx"}},
+	},
+	{
+		// The state has a free file only for whole districts.
+		Key: "income-niedersachsen", Kind: "people", State: "Niedersachsen", Title: "Income in Niedersachsen (districts)",
+		Attribution: "© Landesamt für Statistik Niedersachsen, Hannover 2026 (L IV 3 - j / 2019); borders © BKG 2027 dl-de/by-2-0",
+		URL:         borderService, Type: "vg250:vg250_krs",
+		Layers: []Layer{{URL: "https://www.statistik.niedersachsen.de/download/226002"}},
 	},
 }
 

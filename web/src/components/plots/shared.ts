@@ -15,7 +15,7 @@ export function plotFacts(p: Plot, finance: Finance, values: Values) {
     perMetre,
     difference: p.landValue ? Math.round((perMetre / p.landValue - 1) * 100) : null,
     total: plotTotal(p.price, p.state, finance, values),
-    score: areaScore(p.score, finance.weights),
+    score: areaScore(p.score, finance.priorities),
     flood: (['legal', 'planned', 'risk'] as const).find(kind => p.flood.includes(kind)), // the worst one
     point: p.lng !== null && p.lat !== null ? [p.lng, p.lat] as [number, number] : null,
   };

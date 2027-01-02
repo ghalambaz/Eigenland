@@ -37,7 +37,7 @@ func TestAPI(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer conn.Close()
-	if _, err := conn.Exec(`TRUNCATE zone, job, collection_area, setting, place, flood, noise, transport_line, timetable, cell, book_file, app_user, company, note, plot, plot_vote, search_page;
+	if _, err := conn.Exec(`TRUNCATE people, zone, job, collection_area, setting, place, flood, noise, transport_line, timetable, cell, book_file, app_user, company, note, plot, plot_vote, search_page;
 		INSERT INTO collection_area SELECT 1, name, geom, with_margin(geom) FROM district WHERE id = 'DE600';
 		INSERT INTO zone (source, ext_id, state, name, value, kind, job_id, geom) VALUES
 		('hamburg', 'big', 'Hamburg', 'Big', 900, 'flat', 1, ST_Multi(ST_MakeEnvelope(10.1, 53.5, 10.2, 53.65, 4326))),
@@ -235,8 +235,10 @@ func TestAPI(t *testing.T) {
 	call("POST", "/api/login", `{"name":"علی رضا","password":"new1"}`, 200)
 	call("POST", "/api/login", `{"name":"علی رضا","password":"new2"}`, 403)
 	cookie = admin
-	call("POST", "/api/advice", `{"weights":[0,0,0,0]}`, 400)
-	if got := call("POST", "/api/advice", `{"weights":[35,35,20,10],"line":[],"maxValues":{},"avoidFlood":true}`, 200); got["places"] == nil {
+	call("POST", "/api/advice", `{"priorities":[]}`, 400)
+	call("POST", "/api/advice", `{"priorities":["price","price"]}`, 400)
+	call("POST", "/api/advice", `{"priorities":["pool"]}`, 400)
+	if got := call("POST", "/api/advice", `{"priorities":["price","station","supermarket","culture"],"line":[],"maxValues":{},"avoidFlood":true}`, 200); got["places"] == nil {
 		t.Fatal(got)
 	}
 	call("POST", "/api/logout", "", 204)
@@ -250,7 +252,7 @@ func TestAPI(t *testing.T) {
 	if w.Code != http.StatusForbidden {
 		t.Fatal("another website could change data:", w.Code)
 	}
-	call("POST", "/api/advice", `{"weights":[1,1,1,1]}`, 401)
+	call("POST", "/api/advice", `{"priorities":["price"]}`, 401)
 	testAdvice(t, conn)
 }
 
@@ -342,10 +344,10 @@ func testPlots(t *testing.T, conn *sql.DB, handler http.Handler, call func(metho
 	score := p["score"].(map[string]any)
 	// Station at 111 m with 12 departures per hour: 60 + 40 points. A school is no supermarket: 0.
 	if p["landValue"] != 435.0 || p["state"] != "Hamburg" || p["votes"].(map[string]any)["Mohammad"] != "maybe" ||
-		p["flood"].([]any)[0] != "legal" || score["transport"] != 100.0 || score["shops"] != 0.0 || score["culture"] != 0.0 {
+		p["flood"].([]any)[0] != "legal" || score["station"] != 100.0 || score["supermarket"] != 0.0 || score["locker"] != nil || score["culture"] != 0.0 {
 		t.Fatal(p)
 	}
-	if empty["landValue"] != nil || empty["lng"] != nil || empty["score"].(map[string]any)["transport"] != nil {
+	if empty["landValue"] != nil || empty["lng"] != nil || empty["score"].(map[string]any)["station"] != nil {
 		t.Fatal(empty)
 	}
 	if p["status"] != "found" || p["nextStep"] != "" || p["nextDate"] != nil {

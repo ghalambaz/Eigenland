@@ -62,7 +62,7 @@ func TestNoise(t *testing.T) {
 
 	points := func(x float64) (score *int) {
 		t.Helper()
-		if err := conn.QueryRow(`SELECT noise FROM area_score(ST_Transform(ST_SetSRID(ST_MakePoint($1, 5935200), 25832), 4326))`, x).Scan(&score); err != nil {
+		if err := conn.QueryRow(`SELECT (area_scores(ST_Transform(ST_SetSRID(ST_MakePoint($1, 5935200), 25832), 4326)) ->> 'noise')::int`, x).Scan(&score); err != nil {
 			t.Fatal(err)
 		}
 		return score

@@ -53,6 +53,9 @@ func (c *Collector) Run(ctx context.Context) {
 		if err := c.StartDue(ctx); err != nil {
 			log.Printf("collector: %v", err)
 		}
+		if err := c.missingScores(ctx); err != nil {
+			log.Printf("area score: %v", err)
+		}
 		select {
 		case <-ctx.Done():
 			return
@@ -158,6 +161,8 @@ func (c *Collector) job(ctx context.Context, src Source) {
 		collect = c.collectFlood
 	case "noise":
 		collect = c.collectNoise
+	case "people":
+		collect = c.collectPeople
 	}
 	message, err := collect(ctx, src, id)
 	status := "ok"

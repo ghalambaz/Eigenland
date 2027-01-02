@@ -78,7 +78,8 @@ Delete everything, also the data: `docker compose down -v`.
   noise of main roads and railways (all of Germany)
 - Click a place: building plan with PDF (Hamburg), groundwater (Hamburg, Niedersachsen; soil type in
   Schleswig-Holstein) and land prices since 2010 (Hamburg), asked live from the official services
-- Area score with own weights: land price, transport, supermarkets, culture, quiet
+- Area score with own priorities: 16 criteria (land price, quiet, train, bus, shops, doctors, schools ...), sorted by dragging
+- "Who lives here?": age (census 2022) and average income of the area, not part of the score
 - Advisor on the map: ranks the best places for your priorities, in the whole area or inside your
   own line, or compares up to 5 points, and says why
 - Map: public transport lines, and when you zoom in stations, stops, supermarkets, schools,
@@ -189,6 +190,8 @@ TEST_DATABASE_URL='postgres://eigenland:eigenland@localhost:5432/eigenland_test?
 - Noise: Umweltbundesamt; © Eisenbahn-Bundesamt (dl-de/by-2-0)
 - Average land prices of the districts in Schleswig-Holstein: Statistikamt Nord, report M I 6 - j 25 SH
 - Not used: land values of Schleswig-Holstein. Copying them needs a written permission.
+- Age: Statistische Ämter des Bundes und der Länder, Zensus 2022 (dl-de/by-2-0)
+- Income: © Statistisches Amt für Hamburg und Schleswig-Holstein; © Landesamt für Statistik Niedersachsen; town and district borders: © BKG (dl-de/by-2-0)
 - District borders: © EuroGeographics (Eurostat GISCO, NUTS 2024, via Nuts2json). They are simplified and can be 1-2 km off, so the app also collects 2.5 km around chosen districts.
 - Map background: OpenFreeMap, © OpenStreetMap contributors
 

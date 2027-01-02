@@ -4,9 +4,21 @@ import (
 	"context"
 	"log"
 	"time"
-
-	"github.com/lib/pq"
 )
+
+// missingScores calculates the area score if land values have none, for example after
+// "make load-map" or a new version. A running collector does it at its end.
+func (c *Collector) missingScores(ctx context.Context) error {
+	c.mu.Lock()
+	busy := len(c.running) > 0
+	c.mu.Unlock()
+	var missing bool
+	err := c.db.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM zone WHERE kind = 'house' AND scores IS NULL)`).Scan(&missing)
+	if err != nil || busy || !missing {
+		return err
+	}
+	return c.updateScores(ctx)
+}
 
 // updateScores calculates the parts of the area score for every land value for
 // houses. It runs when the last collector is finished, because it needs all data.
@@ -20,36 +32,29 @@ func (c *Collector) updateScores(ctx context.Context) error {
 	// The slow part writes into its own table, so nobody has to wait for it.
 	if _, err := tx.ExecContext(ctx, `
 		CREATE TEMP TABLE new_score ON COMMIT DROP AS
-		SELECT z.source, z.ext_id, s.transport, s.shops, s.culture, s.noise,
+		SELECT z.source, z.ext_id, area_scores(ST_PointOnSurface(z.geom)) || jsonb_build_object('price',
 		       -- cheapest 5% = 100, most expensive 5% = 0
-		       CASE WHEN p.high > p.low THEN round(100 * greatest(0, least(1, (p.high - z.value::float8) / (p.high - p.low))))::int END AS price
+		       CASE WHEN p.high > p.low THEN round(100 * greatest(0, least(1, (p.high - z.value::float8) / (p.high - p.low))))::int END) AS scores
 		FROM zone z
 		CROSS JOIN (SELECT percentile_cont(0.05) WITHIN GROUP (ORDER BY value::float8) AS low,
 		                   percentile_cont(0.95) WITHIN GROUP (ORDER BY value::float8) AS high FROM zone WHERE kind = 'house') p
-		CROSS JOIN LATERAL area_score(ST_PointOnSurface(z.geom)) s
 		WHERE z.kind = 'house'`); err != nil {
 		return err
 	}
-	// States without land values: squares of 300 m, but only where a stop, a shop or
-	// a school is near. Nobody looks for a house in the middle of a forest.
-	covered := []string{}
-	for _, src := range c.sources {
-		if src.Kind == "land" {
-			covered = append(covered, src.State)
-		}
-	}
+	// Places without a land value for houses: squares of 300 m, but only where a stop, a shop
+	// or a school is near. Nobody looks for a house in the middle of a forest. Hamburg needs
+	// them too: its official shapes are narrow plots and cover less than 10% of the city.
 	if _, err := tx.ExecContext(ctx, `
 		CREATE TEMP TABLE new_cell ON COMMIT DROP AS
-		SELECT g.state, s.transport, s.shops, s.culture, s.noise, g.geom FROM (
+		SELECT g.state, area_scores(m) AS scores, g.geom FROM (
 			SELECT x.state, ST_Transform((ST_SquareGrid(300, x.part)).geom, 4326) AS geom FROM (
 				SELECT d.state, ST_Transform((ST_Dump(ST_CollectionExtract(ST_Intersection(d.geom, a.geom), 3))).geom, 25832) AS part
-				FROM district d, collection_area a WHERE NOT d.state = ANY($1) AND ST_Intersects(d.geom, a.geom)) x) g
+				FROM district d, collection_area a WHERE ST_Intersects(d.geom, a.geom)) x) g
 		CROSS JOIN LATERAL ST_Centroid(g.geom) m
-		CROSS JOIN LATERAL area_score(m) s
 		WHERE EXISTS (SELECT 1 FROM district d WHERE d.state = g.state AND ST_Intersects(d.geom, m))
 		  AND EXISTS (SELECT 1 FROM collection_area a WHERE ST_Intersects(a.geom, m))
-		  AND EXISTS (SELECT 1 FROM place p WHERE p.geom && ST_Expand(m, 0.009, 0.0054) AND ST_DistanceSphere(p.geom, m) < 600)`,
-		pq.Array(covered)); err != nil {
+		  AND EXISTS (SELECT 1 FROM place p WHERE p.geom && ST_Expand(m, 0.009, 0.0054) AND ST_DistanceSphere(p.geom, m) < 600)
+		  AND NOT EXISTS (SELECT 1 FROM zone z WHERE z.kind = 'house' AND ST_Intersects(z.geom, m))`); err != nil {
 		return err
 	}
 	// Without this lock a collector and this update could wait for each other forever.
@@ -57,16 +62,15 @@ func (c *Collector) updateScores(ctx context.Context) error {
 		return err
 	}
 	res, err := tx.ExecContext(ctx, `
-		UPDATE zone z SET s_price = n.price, s_transport = n.transport, s_shops = n.shops, s_culture = n.culture, s_noise = n.noise
-		FROM new_score n WHERE z.source = n.source AND z.ext_id = n.ext_id
-		AND (z.s_price, z.s_transport, z.s_shops, z.s_culture, z.s_noise) IS DISTINCT FROM (n.price, n.transport, n.shops, n.culture, n.noise)`) // res = result
+		UPDATE zone z SET scores = n.scores
+		FROM new_score n WHERE z.source = n.source AND z.ext_id = n.ext_id AND z.scores IS DISTINCT FROM n.scores`) // res = result
 	if err != nil {
 		return err
 	}
 	// Two districts can share a square on their border.
 	if _, err := tx.ExecContext(ctx, `
 		DELETE FROM cell;
-		INSERT INTO cell (state, s_transport, s_shops, s_culture, s_noise, geom)
+		INSERT INTO cell (state, scores, geom)
 		SELECT DISTINCT ON (ST_SnapToGrid(ST_Centroid(geom), 0.0001)) * FROM new_cell`); err != nil {
 		return err
 	}

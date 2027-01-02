@@ -83,7 +83,7 @@ export default function MapView({ state, districts, finance, values, color, plot
         // Far away: one color per district. Close: one color per zone.
         m.addLayer({ id: 'outside', type: 'fill', source: 'districts', filter: ['!', ['get', 'active']], paint: { 'fill-color': '#7d8781', 'fill-opacity': .22 } }, below);
         m.addLayer({ id: 'district-fill', type: 'fill', source: 'districts', maxzoom: 8, filter: ['get', 'active'], paint: { 'fill-opacity': .55 } }, below);
-        // Squares without price, for states that give no land values to apps.
+        // Squares without price, for places with no house zone. They lie below the zones.
         m.addLayer({ id: 'cell-fill', type: 'fill', source: 'zones', 'source-layer': 'cells', minzoom: 8, layout: { visibility: 'none' }, paint: { 'fill-opacity': .55, 'fill-antialias': false } }, below);
         m.addLayer({ id: 'zone-fill', type: 'fill', source: 'zones', 'source-layer': 'zones', minzoom: 8, paint: { 'fill-opacity': .55 } }, below);
         m.addLayer({ id: 'zone-line', type: 'line', source: 'zones', 'source-layer': 'zones', minzoom: 11, paint: { 'line-color': '#fff', 'line-width': 1 } }, below);
@@ -123,9 +123,9 @@ export default function MapView({ state, districts, finance, values, color, plot
   useEffect(() => {
     if (!map) return;
     const priceColor = scoreColor(finance, values);
-    map.setPaintProperty('zone-fill', 'fill-color', color === 'price' ? priceColor : areaColor(finance.weights, NO_DATA));
+    map.setPaintProperty('zone-fill', 'fill-color', color === 'price' ? priceColor : areaColor(finance.priorities, NO_DATA));
     map.setLayoutProperty('cell-fill', 'visibility', color === 'area' ? 'visible' : 'none');
-    map.setPaintProperty('cell-fill', 'fill-color', areaColor(finance.weights, NO_DATA));
+    map.setPaintProperty('cell-fill', 'fill-color', areaColor(finance.priorities, NO_DATA));
     map.setPaintProperty('district-fill', 'fill-color', ['case', ['==', ['get', 'value'], null], NO_DATA, color === 'price' ? priceColor : NO_DATA]);
   }, [map, finance, values, color]);
   // Black dots = plots of the users, white dot = the place you clicked.

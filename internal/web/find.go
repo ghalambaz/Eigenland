@@ -3,7 +3,6 @@ package web
 import (
 	"context"
 	"fmt"
-	"math"
 	"net/http"
 	"slices"
 	"sync"
@@ -11,10 +10,10 @@ import (
 	"eigenland/internal/travel"
 )
 
-// findInput is a wish plus the normal weights of the user, for a wish without own priorities.
+// findInput is a wish plus the normal priorities of the user, for a wish without own priorities.
 type findInput struct {
-	Wish    wish       `json:"wish"`
-	Weights [5]float64 `json:"weights"`
+	Wish       wish     `json:"wish"`
+	Priorities []string `json:"priorities"`
 }
 
 func (in findInput) problem() string {
@@ -46,16 +45,20 @@ func (in findInput) problem() string {
 	return ""
 }
 
-// advice makes the question for the advisor. The importance 0-3 becomes weights.
+// What the five importances of a wish mean, see wish.Importance.
+var wished = [5][]string{{"price"}, {"station", "bus"}, {"supermarket"}, {"culture"}, {"noise"}}
+
+// advice makes the question for the advisor. The importance 0-3 becomes an order, 0 is left out.
 func (in findInput) advice() adviceInput {
-	out := adviceInput{Weights: in.Weights, AvoidFlood: in.Wish.AvoidFlood}
-	sum := 0
-	for _, n := range in.Wish.Importance {
-		sum += n
-	}
-	if sum > 0 {
-		for i, n := range in.Wish.Importance {
-			out.Weights[i] = math.Round(float64(n) * 100 / float64(sum))
+	out := adviceInput{Priorities: in.Priorities, AvoidFlood: in.Wish.AvoidFlood}
+	if in.Wish.Importance != [5]int{} {
+		out.Priorities = nil
+		for level := 3; level > 0; level-- {
+			for i, n := range in.Wish.Importance {
+				if n == level {
+					out.Priorities = append(out.Priorities, wished[i]...)
+				}
+			}
 		}
 	}
 	return out
@@ -184,6 +187,6 @@ func (s *Server) find(w http.ResponseWriter, r *http.Request, _ *user) {
 		}
 		return
 	}
-	out["weights"] = question.Weights
+	out["priorities"] = question.Priorities
 	send(w, http.StatusOK, out)
 }

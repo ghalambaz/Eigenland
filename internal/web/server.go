@@ -201,7 +201,8 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 		err := s.db.QueryRowContext(ctx, `
 			SELECT coalesce(j.status, 'none'), coalesce(j.message, ''), j.finished_at,
 			       (SELECT count(*) FROM zone WHERE source = $1) + (SELECT count(*) FROM place WHERE source = $1)
-			       + (SELECT count(*) FROM flood WHERE source = $1) + (SELECT count(*) FROM noise WHERE source = $1),
+			       + (SELECT count(*) FROM flood WHERE source = $1) + (SELECT count(*) FROM noise WHERE source = $1)
+			       + (SELECT count(*) FROM people WHERE source = $1),
 			       (SELECT max(finished_at) FROM job WHERE source = $1 AND status = 'ok' AND started_at > $2)
 			FROM (SELECT 1) one LEFT JOIN LATERAL
 			     (SELECT * FROM job WHERE source = $1 ORDER BY id DESC LIMIT 1) j ON true`,
@@ -324,8 +325,8 @@ const placeSQL = `
 		'zones', coalesce((SELECT json_agg(json_build_object(
 			'id', source || '/' || ext_id, 'source', source, 'state', state, 'name', name,
 			'municipality', municipality, 'value', value, 'kind', kind, 'use', use_text,
-			'plotSize', plot_size, 'refDate', ref_date, 'priceScore', s_price)) FROM here), '[]'::json),
-		'score', (SELECT json_build_object('transport', s.transport, 'shops', s.shops, 'culture', s.culture, 'noise', s.noise) FROM p, area_score(p.pt) s),
+			'plotSize', plot_size, 'refDate', ref_date, 'priceScore', scores -> 'price')) FROM here), '[]'::json),
+		'score', (SELECT area_scores(pt) FROM p),
 		-- Distances are straight lines in metres. "near" = the nearest of each kind within 5 km.
 		-- "walk" = minutes, an estimate: see the constants in travel/travel.go.
 		'near', coalesce((SELECT json_object_agg(kind, list) FROM (
@@ -338,11 +339,16 @@ const placeSQL = `
 		'flood', coalesce((SELECT json_agg(json_build_object('kind', kind, 'name', name)) FROM (
 			SELECT DISTINCT f.kind, f.name FROM flood f, p WHERE ST_Intersects(f.geom, p.pt)) f), '[]'::json),
 		'noise', coalesce((SELECT json_agg(json_build_object('kind', kind, 'level', level) ORDER BY level DESC) FROM (
-			SELECT n.kind, max(n.level) AS level FROM noise n, p WHERE ST_Intersects(n.geom, p.pt) GROUP BY n.kind) n), '[]'::json))`
+			SELECT n.kind, max(n.level) AS level FROM noise n, p WHERE ST_Intersects(n.geom, p.pt) GROUP BY n.kind) n), '[]'::json),
+		'people', json_build_object(
+			'square', (SELECT json_build_object('age', age, 'under18', under18, 'over65', over65, 'year', year)
+			           FROM people e, p WHERE level = 'square' AND ST_Intersects(e.geom, p.pt) LIMIT 1),
+			'town', (SELECT json_build_object('name', name, 'level', level, 'income', income, 'median', median, 'incomeYear', year, 'source', source)
+			         FROM people e, p WHERE level <> 'square' AND ST_Intersects(e.geom, p.pt) LIMIT 1)))`
 
 // mapFormat is a part of the data version. Change it when the content of
 // tiles or districts changes, so no browser uses old saved ones.
-const mapFormat = "4"
+const mapFormat = "5"
 
 // cacheVersion lets the browser keep an answer when its address has the data
 // version (?v=...). New data has a new version, so nothing old is shown.
@@ -375,14 +381,14 @@ func (s *Server) tile(w http.ResponseWriter, r *http.Request) {
 		WITH box AS (SELECT ST_TileEnvelope($1, $2, $3) AS b),
 		shapes AS (
 			SELECT DISTINCT ON (z.geom) CASE WHEN $1 >= 11 THEN z.source || '/' || z.ext_id END AS id, z.value::float8 AS value, z.state,
-			       z.s_price AS sp, z.s_transport AS st, z.s_shops AS ss, z.s_culture AS sc, z.s_noise AS sn,
+			       z.scores, -- every key becomes a value of the shape
 			       ST_AsMVTGeom(ST_Transform(z.geom, 3857), box.b, $4, $4 / 16) AS geom
 			FROM zone z, box
 			WHERE z.kind = 'house' AND z.geom && ST_Transform(box.b, 4326)
 			ORDER BY z.geom, z.value)
 		SELECT coalesce((SELECT ST_AsMVT(shapes, 'zones', $4) FROM shapes WHERE geom IS NOT NULL), '')
 		    || coalesce((SELECT ST_AsMVT(squares, 'cells', $4) FROM (
-				SELECT c.s_transport AS st, c.s_shops AS ss, c.s_culture AS sc, c.s_noise AS sn,
+				SELECT c.scores,
 				       ST_AsMVTGeom(ST_Transform(c.geom, 3857), box.b, $4, $4 / 16) AS geom
 				FROM cell c, box WHERE c.geom && ST_Transform(box.b, 4326)) squares WHERE geom IS NOT NULL), '')`, z, x, y, extent).Scan(&body)
 	if err != nil {

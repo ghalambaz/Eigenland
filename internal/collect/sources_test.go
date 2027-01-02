@@ -131,7 +131,10 @@ func TestPlaces(t *testing.T) {
 		return n
 	}
 	before := jobs()
-	c.sources[0].Since = time.Now()
+	// The clock of the database, because the start of a job comes from there.
+	if err := conn.QueryRow(`SELECT clock_timestamp()`).Scan(&c.sources[0].Since); err != nil {
+		t.Fatal(err)
+	}
 	if after := jobs(); after != before+1 || jobs() != after {
 		t.Fatal("an old run must count as not complete, once", before, after)
 	}
@@ -326,17 +329,18 @@ func TestScores(t *testing.T) {
 	c.Start(context.Background(), "osm")
 	c.Wait()
 	var got string
-	if err := conn.QueryRow(`SELECT string_agg(concat_ws('/', s_price, s_transport, s_shops, s_culture, s_noise), ' ' ORDER BY ext_id) FROM zone WHERE ext_id IN ('z1', 'z5')`).Scan(&got); err != nil {
+	if err := conn.QueryRow(`SELECT string_agg(concat_ws('/', scores ->> 'price', scores ->> 'station', scores ->> 'bus', scores ->> 'supermarket', scores ->> 'culture', scores ->> 'noise', scores ->> 'locker'), ' ' ORDER BY ext_id) FROM zone WHERE ext_id IN ('z1', 'z5')`).Scan(&got); err != nil {
 		t.Fatal(err)
 	}
-	// z1: cheapest; station next door with half of the best departures: 60 + 20. z5 is 8 km away.
-	if got != "100/80/100/20 0/0/0/0" {
+	// z1: cheapest, station and supermarket next door, two culture places. z5 is 8 km away.
+	// Noise and parcel lockers have no data, so they are missing.
+	if got != "100/100/0/100/20 0/0/0/0/0" {
 		t.Fatal(got)
 	}
-	// Here Hamburg gives no land values (no source for it), so the map needs squares:
+	// Most of the city has no land value for houses, so the map needs squares:
 	// one near the station with good points, but none far away from everything.
 	var near, far int
-	if err := conn.QueryRow(`SELECT count(*) FILTER (WHERE ST_Intersects(geom, ST_SetSRID(ST_MakePoint(10.03, 53.55), 4326)) AND s_shops = 100 AND s_transport > 50),
+	if err := conn.QueryRow(`SELECT count(*) FILTER (WHERE ST_Intersects(geom, ST_SetSRID(ST_MakePoint(10.03, 53.55), 4326)) AND (scores ->> 'supermarket')::int = 100 AND (scores ->> 'station')::int > 50),
 		count(*) FILTER (WHERE ST_DistanceSphere(ST_Centroid(geom), ST_SetSRID(ST_MakePoint(10.03, 53.5525), 4326)) > 1500) FROM cell`).Scan(&near, &far); err != nil || near != 1 || far != 0 {
 		t.Fatal(err, near, far)
 	}

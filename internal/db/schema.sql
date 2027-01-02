@@ -114,6 +114,20 @@ CREATE TABLE IF NOT EXISTS noise (
 );
 CREATE INDEX IF NOT EXISTS noise_geom ON noise USING gist (geom);
 
+-- Who lives where: the census in squares of 1 km, and the average income. Only information,
+-- it does not count in the area score.
+CREATE TABLE IF NOT EXISTS people (
+    source  text NOT NULL,
+    level   text NOT NULL,                  -- square, neighborhood, town or district
+    name    text,
+    year    int NOT NULL,
+    age     numeric, under18 numeric, over65 numeric, -- average age, % of the people; only squares
+    income  numeric, median numeric,        -- € per taxpayer and year; not for squares
+    job_id  bigint NOT NULL,
+    geom    geometry(Geometry, 4326) NOT NULL
+);
+CREATE INDEX IF NOT EXISTS people_geom ON people USING gist (geom);
+
 -- The users of the first page. The first one is the admin.
 CREATE TABLE IF NOT EXISTS app_user (
     id       bigserial PRIMARY KEY,
@@ -152,48 +166,60 @@ CREATE TABLE IF NOT EXISTS note (
 
 CREATE INDEX IF NOT EXISTS place_source ON place (source);
 
--- Area score, 0 to 100 for each part. null = no data. The user's weights are not
--- in here: the browser combines the parts, so a new weight needs no new data.
+-- Area score: 0 to 100 points for each criterion, null = no data. The user's priorities are
+-- not in here: the browser combines the points, so a new order needs no new data.
+-- The columns s_... are not used any more. They stay, because older files of "make save-map" have them.
 ALTER TABLE zone ADD COLUMN IF NOT EXISTS s_price int, ADD COLUMN IF NOT EXISTS s_transport int,
     ADD COLUMN IF NOT EXISTS s_shops int, ADD COLUMN IF NOT EXISTS s_culture int,
     ADD COLUMN IF NOT EXISTS s_noise int;
-
--- 9999 = nothing found. Without it, least() ignores the empty value and gives full points.
--- The rules, also explained in the app (web/src/lib/score.ts):
--- transport: up to 60 points for the nearest station (all up to 400 m, none from 3 km) and
---            up to 40 for one good stop (all up to 200 m with 12 departures per hour, none from 1 km)
--- shops:     nearest supermarket: 100 up to 400 m, 0 from 2.5 km
--- culture:   10 points for each place within 2 km
--- noise:     the louder one of road and railway: less than 55 dB(A) = 100, 55 = 60, 60 = 35, 65 = 15, from 70 = 0
--- DROP is needed because an older version had no noise.
+ALTER TABLE zone ADD COLUMN IF NOT EXISTS scores jsonb; -- {"price": 40, "station": 80, ...}
 DROP FUNCTION IF EXISTS area_score(geometry);
-CREATE FUNCTION area_score(p geometry, OUT transport int, OUT shops int, OUT culture int, OUT noise int) LANGUAGE sql STABLE AS $$
-SELECT
-    CASE WHEN EXISTS (SELECT 1 FROM public.place WHERE source = 'hvv') THEN round(
-        60 * (SELECT greatest(0, least(1, 1 - (coalesce(min(public.ST_DistanceSphere(geom, p)), 9999) - 400) / 2600))
-            FROM public.place WHERE kind = 'station' AND geom OPERATOR(public.&&) public.ST_Expand(p, 0.048, 0.028))
-      + 40 * coalesce((SELECT max(greatest(0, least(1, 1 - (public.ST_DistanceSphere(geom, p) - 200) / 800)) * least(1, per_hour / 12))
-            FROM public.place WHERE kind IN ('bus', 'station') AND geom OPERATOR(public.&&) public.ST_Expand(p, 0.016, 0.0095)), 0))::int END,
-    CASE WHEN EXISTS (SELECT 1 FROM public.place WHERE source = 'osm') THEN round(
-        100 * (SELECT greatest(0, least(1, 1 - (coalesce(min(public.ST_DistanceSphere(geom, p)), 9999) - 400) / 2100))
-            FROM public.place WHERE kind = 'supermarket' AND geom OPERATOR(public.&&) public.ST_Expand(p, 0.04, 0.023)))::int END,
-    CASE WHEN EXISTS (SELECT 1 FROM public.place WHERE source = 'osm') THEN least(100, 10 * (SELECT count(*)
-            FROM public.place WHERE kind = 'culture' AND geom OPERATOR(public.&&) public.ST_Expand(p, 0.032, 0.0185)
-              AND public.ST_DistanceSphere(geom, p) <= 2000))::int END,
-    -- Without both maps we do not know enough.
-    CASE WHEN (SELECT count(DISTINCT source) FROM public.job WHERE source IN ('noise-road', 'noise-rail') AND status = 'ok') = 2 THEN
+
+-- The rules, also explained in the app (web/src/lib/score.ts):
+-- station: 100 up to 400 m, 0 from 3 km
+-- bus:     the best stop: 100 up to 200 m with 12 departures per hour, 0 from 1 km
+-- culture: 10 points for each place within 2 km
+-- noise:   the louder one of road and railway: less than 55 dB(A) = 100, 55 = 60, 60 = 35, 65 = 15, from 70 = 0
+-- others:  the nearest one: 100 up to 400 m, 0 from 2.5 km
+-- price:   only for a land value, see score.go
+-- OFFSET 0: calculate each distance once, not again for every use (2 times faster).
+CREATE OR REPLACE FUNCTION area_scores(p geometry) RETURNS jsonb LANGUAGE sql STABLE STRICT PARALLEL SAFE COST 10000 AS $$
+WITH near AS (
+    SELECT kind, min(d) AS d, count(*) FILTER (WHERE d <= 2000) AS many,
+           max(greatest(0, least(1, 1 - (d - 200) / 800)) * least(1, coalesce(per_hour, 0) / 12)) AS stop
+    FROM (SELECT kind, per_hour, public.ST_DistanceSphere(geom, p) AS d FROM public.place
+          WHERE geom OPERATOR(public.&&) public.ST_Expand(p, 0.048, 0.028) OFFSET 0) x GROUP BY kind),
+ready AS (SELECT ARRAY(SELECT s FROM unnest(ARRAY['hvv', 'osm', 'lockers']) s WHERE EXISTS (SELECT 1 FROM public.place WHERE source = s)) AS list)
+SELECT jsonb_object_agg(k.kind, CASE WHEN k.source = ANY (ready.list) THEN round(CASE k.kind
+           WHEN 'bus' THEN 100 * coalesce(n.stop, 0)
+           WHEN 'culture' THEN least(100, 10 * coalesce(n.many, 0))
+           WHEN 'station' THEN 100 * greatest(0, least(1, 1 - (coalesce(n.d, 9999) - 400) / 2600))
+           ELSE 100 * greatest(0, least(1, 1 - (coalesce(n.d, 9999) - 400) / 2100)) END)::int END)
+    -- Without both noise maps we do not know enough.
+    || jsonb_build_object('noise', CASE WHEN (SELECT count(DISTINCT source) FROM public.job WHERE source IN ('noise-road', 'noise-rail') AND status = 'ok') = 2 THEN
         (SELECT CASE WHEN max(level) >= 70 THEN 0 WHEN max(level) >= 65 THEN 15 WHEN max(level) >= 60 THEN 35 WHEN max(level) >= 55 THEN 60 ELSE 100 END
-            FROM public.noise WHERE public.ST_Intersects(geom, p)) END
+            FROM public.noise WHERE public.ST_Intersects(geom, p)) END)
+FROM (VALUES ('station', 'hvv'), ('bus', 'hvv'), ('locker', 'lockers'), ('supermarket', 'osm'), ('shopping', 'osm'), ('restaurant', 'osm'),
+             ('fastfood', 'osm'), ('doctor', 'osm'), ('pharmacy', 'osm'), ('service', 'osm'), ('fuel', 'osm'), ('kindergarten', 'osm'),
+             ('school', 'osm'), ('culture', 'osm')) k (kind, source)
+CROSS JOIN ready LEFT JOIN near n ON n.kind = k.kind
 $$;
 
--- Squares of 300 m with an area score, only for states that do not give us land
--- values. Without them these states would be gray on the map.
+-- The points together, with a weight for each criterion: {"price": 2, "station": 1}. The same
+-- formula as areaScore() in web/src/lib/score.ts: a criterion without data is left out.
+CREATE OR REPLACE FUNCTION total_score(scores jsonb, weights jsonb) RETURNS float8 LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+SELECT sum((scores ->> key)::float8 * value::float8) / sum(value::float8) FROM jsonb_each_text(weights) WHERE scores ->> key IS NOT NULL
+$$;
+
+-- Squares of 300 m with an area score, for all places without a land value for houses.
+-- Without them these places would be gray on the map.
 CREATE TABLE IF NOT EXISTS cell (
     state       text NOT NULL,
     s_transport int, s_shops int, s_culture int, s_noise int,
     geom        geometry(Polygon, 4326) NOT NULL
 );
 CREATE INDEX IF NOT EXISTS cell_geom ON cell USING gist (geom);
+ALTER TABLE cell ADD COLUMN IF NOT EXISTS scores jsonb;
 
 -- Plots for sale, typed in by the users. All users see them.
 CREATE TABLE IF NOT EXISTS plot (

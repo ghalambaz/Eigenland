@@ -18,6 +18,7 @@ import NotesPage from './pages/NotesPage';
 import PlotsPage from './pages/PlotsPage';
 import SourcesPage from './pages/SourcesPage';
 import Wizard from './pages/Wizard';
+import { prioritiesOf } from './lib/score';
 
 const PAGES = [['Map', MapIcon], ['Plots', MapPin], ['Companies', Building2], ['Notes', NotebookPen], ['Book', BookOpen], ['Ask AI', MessageCircle], ['Sources', Link2], ['Settings', Settings], ['Admin', Shield]] as const;
 type Page = typeof PAGES[number][0];
@@ -32,9 +33,9 @@ function upgradeFinance(old: Record<string, unknown>) {
 const Brand = () => <div className="brand" dir="ltr"><span className="brand-mark">e</span><span>eigenland</span></div>;
 
 const merged = (settings: Record<string, unknown>) => {
-  const finance = { ...DEFAULT_FINANCE, ...upgradeFinance(settings) } as Finance;
-  // Saved before "quiet" was a priority: it gets 15%, the old four share the rest as before.
-  return finance.weights.length === 4 ? { ...finance, weights: [...finance.weights.map(w => w * 0.85), 15] } : finance;
+  // weights = saved before the priority list existed: turned into a list.
+  const { weights, ...rest } = upgradeFinance(settings) as Record<string, unknown>;
+  return { ...DEFAULT_FINANCE, ...rest, priorities: prioritiesOf(rest.priorities, weights) } as Finance;
 };
 
 // Before the login existed, the settings were in this browser. The first login

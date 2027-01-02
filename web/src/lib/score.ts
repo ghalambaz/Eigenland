@@ -1,29 +1,46 @@
 import type { ExpressionSpecification } from 'maplibre-gl';
+import type { PlaceKind } from '../api/client';
 
-// Area score: how good is the place? Each part has 0 to 100 points (null = no
-// data) and a weight of the user. The parts come from the server (area_score in schema.sql).
-export interface Parts { price: number | null; transport: number | null; shops: number | null; culture: number | null; noise: number | null }
-export const PARTS: [keyof Parts, string, string][] = [
-  ['price', 'Land price', 'Compared with the whole collection area: the cheapest places get 100, the most expensive 0.'],
-  ['transport', 'Transport', 'Up to 60 points for the nearest station (400 m or less = 60, 3 km = 0) and up to 40 for a stop with many departures (200 m or less and 12 per hour = 40, 1 km = 0).'],
-  ['shops', 'Supermarkets', 'Nearest supermarket: 400 m or less = 100, 2.5 km = 0.'],
-  ['culture', 'Culture', '10 points for each library, museum, theatre, cinema or arts centre within 2 km.'],
-  ['noise', 'Quiet', 'Main roads and main railways, the louder one counts: less than 55 dB(A) = 100, 55 = 60, 60 = 35, 65 = 15, 70 or more = 0. Small streets, buses, planes and neighbours are not in the map.'],
-];
+// Area score: how good is the place? Each criterion has 0 to 100 points (null = no data).
+// The points come from the server (area_scores in schema.sql). The user only says the order.
+export type Criterion = 'price' | 'noise' | PlaceKind;
+export type Parts = Record<Criterion, number | null>;
+export const NAMES: Record<Criterion, string> = {
+  price: 'Land price', noise: 'Quiet', station: 'Train', bus: 'Bus, ferry', supermarket: 'Supermarket', shopping: 'Shopping', restaurant: 'Restaurant',
+  fastfood: 'Fast food', doctor: 'Doctor', pharmacy: 'Pharmacy', service: 'Bank, post', locker: 'Parcel locker', fuel: 'Gas station',
+  kindergarten: 'Kindergarten', school: 'School', culture: 'Culture',
+};
+export const CRITERIA = Object.keys(NAMES) as Criterion[];
+export const DEFAULT_PRIORITIES: Criterion[] = ['price', 'station', 'noise', 'supermarket', 'bus', 'school', 'doctor', 'culture'];
 
-// Parts without data are left out, so they do not make the score worse. No part = no score.
-export function areaScore(parts: Parts, weights: number[]): number | null {
+// The saved list without unknown and double entries. Settings from before the list had weights:
+// land price, transport, supermarkets, culture and (later) quiet. The biggest weight comes first.
+export function prioritiesOf(saved: unknown, weights?: unknown): Criterion[] {
+  let list = Array.isArray(saved) ? saved : [];
+  if (!Array.isArray(saved) && Array.isArray(weights)) {
+    const all = weights.length === 4 ? [...weights.map(w => Number(w) * .85), 15] : weights.map(Number);
+    const old: Criterion[][] = [['price'], ['station', 'bus'], ['supermarket'], ['culture'], ['noise']];
+    list = old.map((keys, i) => ({ keys, weight: all[i] })).filter(o => o.weight > 0).sort((a, b) => b.weight - a.weight).flatMap(o => o.keys);
+  }
+  const clean = [...new Set(list.filter((key): key is Criterion => CRITERIA.includes(key as Criterion)))];
+  return clean.length ? clean : DEFAULT_PRIORITIES;
+}
+
+// The first of n priorities counts n times, the last one once.
+export const weightOf = (priorities: Criterion[], key: Criterion) => priorities.includes(key) ? priorities.length - priorities.indexOf(key) : 0;
+
+// Criteria without data are left out, so they do not make the score worse. No data at all = no score.
+export function areaScore(parts: Parts, priorities: Criterion[]): number | null {
   let sum = 0, used = 0;
-  PARTS.forEach(([key], i) => { const points = parts[key]; if (points !== null) { sum += points * weights[i]; used += weights[i]; } });
+  priorities.forEach(key => { const points = parts[key], weight = weightOf(priorities, key); if (points != null) { sum += points * weight; used += weight; } });
   return used > 0 ? Math.round(sum / used) : null;
 }
 
-// The same formula for the map. The names are the short names in the tiles.
-const TILE = ['sp', 'st', 'ss', 'sc', 'sn'];
-export function areaColor(weights: number[], noData: string): ExpressionSpecification {
-  const has = (i: number, value: unknown) => ['case', ['has', TILE[i]], value, 0];
-  const used = ['+', ...TILE.map((_, i) => has(i, weights[i]))];
-  const sum = ['+', ...TILE.map((name, i) => has(i, ['*', ['to-number', ['get', name]], weights[i]]))];
+// The same formula for the map. The tiles have the properties with the names of the criteria.
+export function areaColor(priorities: Criterion[], noData: string): ExpressionSpecification {
+  const has = (key: Criterion, value: unknown) => ['case', ['has', key], value, 0];
+  const used = ['+', ...priorities.map(key => has(key, weightOf(priorities, key)))];
+  const sum = ['+', ...priorities.map(key => has(key, ['*', ['to-number', ['get', key]], weightOf(priorities, key)]))];
   return ['case', ['>', used, 0], ['interpolate', ['linear'], ['/', sum, ['max', used, 0.001]], 20, '#d75a55', 50, '#e7bd54', 80, '#4c9a70'], noData] as unknown as ExpressionSpecification;
 }
 export const scoreText = (score: number, low: number, high: number) => `hsl(${Math.max(0, Math.min(1, (score - low) / (high - low))) * 150} 55% 36%)`;

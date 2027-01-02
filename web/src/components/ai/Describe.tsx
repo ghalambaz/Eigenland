@@ -3,6 +3,7 @@ import { Sparkles } from 'lucide-react';
 import { findPlaces, readWish, type Ai, type AiName, type Reading, type Wish } from '../../api/client';
 import { ranking, type Found } from '../../lib/advice';
 import { t } from '../../lib/i18n';
+import type { Criterion } from '../../lib/score';
 import { reduced } from '../../lib/motion';
 import Filters, { limits } from './Filters';
 import Wait from './Wait';
@@ -18,8 +19,8 @@ const EXAMPLES = [
 const KEY = 'eigenland.ai';
 const saved = (): AiName | null => { try { const v = localStorage.getItem(KEY); return v === 'local' || v === 'claude' ? v : null; } catch { return null; } };
 
-export default function Describe({ ai, weights, version, onAsked, onFound }: {
-  ai: Ai | null; weights: number[]; version: string; onAsked: () => void; onFound: (found: Wished | null) => void;
+export default function Describe({ ai, priorities, version, onAsked, onFound }: {
+  ai: Ai | null; priorities: Criterion[]; version: string; onAsked: () => void; onFound: (found: Wished | null) => void;
 }) {
   const [text, setText] = useState(''), [choice, setChoice] = useState<AiName | null>(saved);
   const [waiting, setWaiting] = useState<AiName | null>(null), [error, setError] = useState('');
@@ -59,16 +60,16 @@ export default function Describe({ ai, weights, version, onAsked, onFound }: {
 
   // Search without AI: at once after an answer, and a short pause after a change of the filters.
   // The cleanup stops the older search, so an old answer never replaces a newer one.
-  const wish = reading?.wish, question = reading && JSON.stringify([reading.turn, reading.wish, weights, version, retry]);
+  const wish = reading?.wish, question = reading && JSON.stringify([reading.turn, reading.wish, priorities, version, retry]);
   useEffect(() => {
     if (!wish) return;
     const controller = new AbortController(), fresh = searched.current !== reading.turn;
     setSearching(true); setFailed('');
     const timer = setTimeout(() => {
       searched.current = reading.turn;
-      findPlaces(wish, weights, controller.signal).then(a => {
+      findPlaces(wish, priorities, controller.signal).then(a => {
         if (controller.signal.aborted) return;
-        const next = ranking(a, a.weights);
+        const next = ranking(a, a.priorities);
         onFound({ ...next, to: wish.travel?.name, limited: wish.maxValue !== null || wish.minValue !== null });
         setEmpty(!next.places.length && !next.noPrice.length); setSearching(false); setArrived(reading.turn);
       }).catch(e => { if (!controller.signal.aborted) { onFound(null); setEmpty(false); setFailed((e as Error).message); setSearching(false); setArrived(reading.turn); } });

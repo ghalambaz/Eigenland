@@ -44,12 +44,11 @@ func (s *Server) plots(w http.ResponseWriter, r *http.Request, u *user) {
 			'by', a.name, 'mine', p.created_by = $1 OR $2, 'status', p.status, 'nextStep', p.next_step, 'nextDate', p.next_date,
 			'state', (SELECT d.state FROM district d WHERE ST_Intersects(d.geom, p.geom) LIMIT 1),
 			'landValue', z.value, 'zoneName', z.name, 'refDate', z.ref_date,
-			'score', json_build_object('price', z.s_price, 'transport', s.transport, 'shops', s.shops, 'culture', s.culture, 'noise', s.noise),
+			'score', coalesce(area_scores(p.geom), '{}') || jsonb_build_object('price', z.scores -> 'price'),
 			'flood', coalesce((SELECT json_agg(DISTINCT f.kind) FROM flood f WHERE ST_Intersects(f.geom, p.geom)), '[]'::json),
 			'votes', coalesce((SELECT json_object_agg(v.name, pv.vote) FROM plot_vote pv JOIN app_user v ON v.id = pv.user_id
 			          WHERE pv.plot_id = p.id), '{}'::json)) ORDER BY p.created_at DESC, p.id DESC), '[]'::json)
 		FROM plot p LEFT JOIN app_user a ON a.id = p.created_by
-		LEFT JOIN LATERAL area_score(p.geom) s ON p.geom IS NOT NULL
 		LEFT JOIN LATERAL (SELECT * FROM zone WHERE kind = 'house' AND ST_Intersects(geom, p.geom)
 			ORDER BY ST_Area(geom), ext_id LIMIT 1) z ON true`, u.ID, u.Admin)
 }

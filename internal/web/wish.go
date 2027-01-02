@@ -81,7 +81,7 @@ type travelWish struct {
 type wish struct {
 	MaxValue   *float64    `json:"maxValue"`
 	MinValue   *float64    `json:"minValue"`
-	Importance [5]int      `json:"importance"` // price, transport, shops, culture, quiet: like the weights. All 0 = use the own weights
+	Importance [5]int      `json:"importance"` // price, transport, shops, culture, quiet: see wished in find.go. All 0 = use the own priorities
 	AvoidFlood bool        `json:"avoidFlood"`
 	Near       []nearWish  `json:"near"`
 	Travel     *travelWish `json:"travel"`

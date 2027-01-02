@@ -39,8 +39,12 @@ The full plan (phases P0-P9) is in Notion: "Grund — Land Finder by Building" (
 Done: P1 and P2 (map, collection area, land values), setup with separate or shared
 loans, cost calculation, pros/cons/tips (`web/src/lib/guide.ts`).
 Companies, notes and users with own settings are real and in the database.
-Area score: rules in `area_score` (`schema.sql`), calculated for all house zones by `score.go` after the
-last collector; the weights are in the user settings. Plots with votes: `plots.go`.
+Area score: rules in `area_scores` (`schema.sql`), 16 criteria with 0-100 points in the column `scores` (jsonb) of `zone` and `cell`,
+calculated by `score.go` after the last collector (or at the start, if zones have none). `cell` = squares of 300 m in all states where no house
+zone is: in Hamburg house zones are only narrow plots along the streets. The user has an order, no percentages (2 Jan 2027, Mohammad's wish):
+`priorities` in the user settings, the first of n counts n times, the last one once. Same formula in `total_score` and `web/src/lib/score.ts`,
+same names in `criteria` (`advice.go`). Old `weights` are changed to an order in `prioritiesOf`. UI: `Priorities.tsx`, `MapLegend.tsx`.
+Plots with votes: `plots.go`.
 Book (English, Farsi, German terms): text files in `internal/book/chapters`, format in `book.go`.
 Facts were checked on 29 Dec 2026 (`internal/book/chapters/checked.txt`). On 30 Dec 2026 the whole book was reviewed: theory part `01b-basics.md` and the chapters power, permit, builder-bankrupt and rent-out are new. "≈" = guide value without a source.
 The admin can download the book as a zip, change it and upload it (`internal/book/zip.go`, `internal/web/book.go`,
@@ -141,6 +145,10 @@ in the running app.
 Window "nearby" (2 Jan 2027, Mohammad's wish: less text): a click on the map opens `NearbyWindow.tsx`, tiles for each kind within `walkMinutes`
 (default 10). A tile shows only this kind on the map. On a phone it is the bottom sheet, never two sheets. Google Maps is only a link (`lib/maps.ts`):
 no key, no script, no ratings in our app. `savedPoints` (user settings, private) are the stars on the map; plots are seen by all users.
+
+"Who lives here?" (2 Jan 2027, `people.go`, table `people`, `People.tsx`): census 2022 in squares of 1 km (age) and income per taxpayer:
+Hamburg neighborhoods 2022, Schleswig-Holstein towns 2022 (also the median), Niedersachsen only whole districts 2019 (the service with towns
+needs a login). All are open data. Shown only as information, never in the area score.
 
 Languages: every UI text goes through `t('English text', {vars})` in `web/src/lib/i18n.ts`; the English text is
 the key in `fa.ts`. A new text needs a Farsi line there. Numbers: `num`, `raw`, `money`; dates: `date`. Saved
