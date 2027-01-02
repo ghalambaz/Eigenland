@@ -52,7 +52,8 @@ type Point struct {
 const (
 	wayFactor       = 1.3
 	metresPerMinute = 80
-	maxWalk         = 1500 // metres in a straight line to the first stop and from the last stop
+	maxWalk         = 1500.0 // metres in a straight line to the first stop and from the last stop
+	farWalk         = 5000.0 // only if there is no closer stop with a ride: as far as the app shows stops near a place
 	firstStart      = 7*60 + 30
 	lastStart       = 8*60 + 30
 	FirstHop        = 7 * 60  // the collector keeps the rides between these times
@@ -123,10 +124,19 @@ func NewRouter(t *Timetable) *Router {
 	return r
 }
 
-func (r *Router) near(p Point) []access {
+// near lists the stops up to limit metres away. In the country there can be none: then it
+// takes the nearest one and those up to 1 km farther, but never more than farWalk.
+func (r *Router) near(p Point, limit float64) []access {
+	nearest := math.Inf(1)
+	for _, stop := range r.Stops {
+		nearest = min(nearest, metres(p, Point{stop.Lng, stop.Lat}))
+	}
+	if nearest > limit {
+		limit = min(nearest+1000, farWalk)
+	}
 	var list []access
 	for i, stop := range r.Stops {
-		if m := metres(p, Point{stop.Lng, stop.Lat}); m <= maxWalk { // m = metres
+		if m := metres(p, Point{stop.Lng, stop.Lat}); m <= limit { // m = metres
 			list = append(list, access{int32(i), walkMinutes(m)})
 		}
 	}
@@ -154,7 +164,20 @@ func (r *Router) Find(from Point, targets []Point) []Answer {
 		m := metres(from, target)
 		answers[i] = Answer{Metres: int(math.Round(m)), Walk: walkMinutes(m)}
 	}
-	for i, list := range r.search(from, targets, nil) {
+	lists := r.search(from, targets, nil, maxWalk)
+	var far []int // targets without a ride: the stops near the start can have no bus at this time
+	var farTargets []Point
+	for i, list := range lists {
+		if answers[i].Metres > maxWalk && !slices.ContainsFunc(list, func(f found) bool { return f.key() != "" }) {
+			far, farTargets = append(far, i), append(farTargets, targets[i])
+		}
+	}
+	if len(far) > 0 {
+		for i, list := range r.search(from, farTargets, nil, farWalk) {
+			lists[far[i]] = list
+		}
+	}
+	for i, list := range lists {
 		best := -1
 		for j, trip := range list {
 			if best < 0 || trip.minutes() < list[best].minutes() {
@@ -209,6 +232,7 @@ const mostWays = 5
 func (r *Router) Ways(from, to Point) []Trip {
 	all := map[string][]found{} // key -> trips with these lines
 	tried := map[string]bool{}
+	limit := float64(maxWalk)
 	add := func(without []string) (fresh []string) { // fresh = keys that we did not know
 		slices.Sort(without)
 		without = slices.Compact(without)
@@ -217,7 +241,7 @@ func (r *Router) Ways(from, to Point) []Trip {
 		} else {
 			tried[name] = true
 		}
-		for _, trip := range r.search(from, []Point{to}, without)[0] {
+		for _, trip := range r.search(from, []Point{to}, without, limit)[0] {
 			key := trip.key()
 			if key == "" {
 				continue
@@ -242,6 +266,11 @@ func (r *Router) Ways(from, to Point) []Trip {
 		return keys
 	}
 	add(nil)
+	if len(all) == 0 && metres(from, to) > maxWalk { // the same as in Find
+		limit = farWalk
+		clear(tried)
+		add(nil)
+	}
 	if len(all) == 0 {
 		return []Trip{}
 	}
@@ -286,14 +315,15 @@ func (r *Router) Ways(from, to Point) []Trip {
 }
 
 // search returns all useful trips to each target: a later start or an earlier arrival
-// than the others. It does not use the lines in without.
-func (r *Router) search(from Point, targets []Point, without []string) [][]found {
+// than the others. It does not use the lines in without. walk = metres on foot to the
+// first stop.
+func (r *Router) search(from Point, targets []Point, without []string, walk float64) [][]found {
 	trips := make([][]found, len(targets)) // one for each different arrival
 	ends := make([][]access, len(targets))
 	for i, target := range targets {
-		ends[i] = r.near(target)
+		ends[i] = r.near(target, maxWalk)
 	}
-	starts := r.near(from)
+	starts := r.near(from, walk)
 	if len(starts) == 0 {
 		return trips
 	}

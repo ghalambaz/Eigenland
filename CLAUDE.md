@@ -128,6 +128,8 @@ the soil type; its plan service forbids building a second data set, so we only l
 Public transport: `lines.go` reads line paths, rides and change times from the hvv file; the route search
 is `internal/travel` (connection scan, start 7:30-8:30 on one working day, tested against a slow simple
 search). Walking is an estimate: straight line + 30%, 80 m per minute. `/api/travel`, `/api/lines`.
+First and last stop: up to 1.5 km on foot. If there is no stop or no ride, up to 5 km (`farWalk`): on 2 Jan 2027 32 of 180 random points outside Hamburg
+had no way to the central station, with this rule all have one, some with a long walk.
 On 30 Dec 2026 the same method gave good times with the real timetable, for example Ahrensburg-Hbf 24 min.
 `/api/road`: car, bicycle and walking on real roads, asked live from routing.openstreetmap.de (FOSSGIS). Its
 rules: one request per second (`turn` in `roads.go`), show the source and a link to "fix the map". No traffic jams.

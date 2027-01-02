@@ -73,6 +73,22 @@ func TestFind(t *testing.T) {
 }
 
 // Compares the search with a slow and simple one on random timetables.
+// In the country the next stop can be far away: then a long walk is better than no answer.
+func TestFarStop(t *testing.T) {
+	r := NewRouter(town())
+	from, to := Point{9.96, 53.5}, Point{10.1, 53.5} // 2.6 km to A = 44 minutes
+	trip := r.Find(from, []Point{to})[0].Trip
+	if trip == nil || trip.Legs[0].Line != "" || trip.Legs[0].Minutes < 44 || trip.Minutes != trip.Legs[0].Minutes+20 {
+		t.Fatalf("%+v", trip)
+	}
+	if ways := r.Ways(from, to); len(ways) == 0 || ways[0].Minutes != trip.Minutes {
+		t.Fatalf("%+v", ways)
+	}
+	if r.Find(Point{9.9, 53.5}, []Point{to})[0].Trip != nil {
+		t.Fatal("more than 5 km is too far")
+	}
+}
+
 func TestAgainstSimple(t *testing.T) {
 	random := rand.New(rand.NewPCG(1, 2))
 	ways := 0
